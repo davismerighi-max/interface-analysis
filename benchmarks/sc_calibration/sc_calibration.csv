@@ -1,0 +1,56 @@
+category,pdb,label,chains,area,sc,gap_index,gap_volume,n_dots
+antibody-antigen,1FDL,D1.3 Fab-lysozyme,LH|Y,608.8,0.527,2.884,1756.0,5313
+antibody-antigen,1MLC,D44.1-lysozyme,CD|F,698.5,0.574,2.849,1989.875,6721
+antibody-antigen,1VFB,D1.3 Fv-lysozyme,AB|C,684.6,0.546,2.853,1953.0,5987
+antibody-antigen,1YQV,HyHEL-5-lysozyme,LH|Y,806.0,0.547,2.843,2291.375,7212
+antibody-antigen,3HFM,HyHEL-10-lysozyme,LH|Y,797.3,0.588,2.859,2279.25,7549
+enzyme-inhibitor,1ACB,chymotrypsin-eglin c,E|I,750.8,0.606,2.768,2078.25,6891
+enzyme-inhibitor,1BRS,barnase-barstar,B|E,781.2,0.588,2.883,2252.0,7554
+enzyme-inhibitor,1CHO,chymotrypsin-OMTKY3,G|I,498.6,0.573,2.638,1315.25,4393
+enzyme-inhibitor,1CSE,subtilisin-eglin c,E|I,736.5,0.632,2.896,2132.625,6875
+enzyme-inhibitor,1EMV,colicin E9 DNase-Im9,B|A,753.7,0.56,2.751,2073.375,7307
+enzyme-inhibitor,2PTC,trypsin-BPTI,E|I,695.3,0.647,2.911,2024.0,6894
+enzyme-inhibitor,3SGB,SGPB-OMTKY3,E|I,612.8,0.662,2.8,1716.0,5696
+obligate,1GSE,GST A1-1 dimer,A|B,1524.7,0.584,2.807,4280.5,14137
+obligate,1KX5,histone H2A-H2B,C|D,2572.3,0.599,2.413,6206.625,24927
+obligate,1KX5,histone H3-H3,A|E,598.0,0.595,2.583,1544.375,5356
+obligate,1KX5,histone H3-H4,E|F,2570.8,0.613,2.356,6057.125,24472
+obligate,1KX5,histone H4-H2B,F|H,490.0,0.548,2.675,1310.625,4492
+obligate,1LUC,luciferase alpha-beta,A|B,2068.0,0.612,2.772,5732.625,20365
+obligate,1VFB,Fv VH-VL (D1.3),A|B,808.7,0.65,2.919,2361.0,7607
+obligate,1YQV,Fab VH-VL (HyHEL-5),L|H,1616.9,0.544,2.913,4710.625,14425
+obligate,4HHB,haemoglobin a1b1,C|D,825.1,0.606,2.773,2288.0,7871
+obligate,4HHB,haemoglobin a1b2,A|D,668.9,0.487,2.599,1738.5,5942
+obligate,7TIM,TIM dimer,A|B,1639.4,0.568,2.83,4638.875,15953
+weak/transient,1A0O,CheY-CheA P2,E|F,580.4,0.48,2.699,1566.375,5044
+weak/transient,1AO7,A6 TCR-Tax/HLA-A2,DE|ABC,994.9,0.536,2.83,2815.5,8983
+weak/transient,1EWY,FNR-ferredoxin,A|C,826.7,0.417,2.88,2380.75,6814
+weak/transient,1QA9,CD2-CD58,A|B,674.0,0.413,2.735,1843.125,5716
+weak/transient,2BTF,actin-profilin,A|P,1009.0,0.564,2.883,2909.0,9487
+weak/transient,2MTA,MADH-amicyanin,HL|A,712.3,0.439,3.009,2143.625,6316
+weak/transient,2MTA,amicyanin-cyt c551i,A|C,412.3,0.577,3.043,1254.375,3557
+weak/transient,2PCC,CCP-cyt c,A|B,559.6,0.435,2.868,1605.25,4195
+crystal contact,193L,193L lattice,"-y+1/2,x+1/2,z+3/4 +(0, 0, -1)",249.2,0.495,3.494,870.625,1998
+crystal contact,193L,193L lattice,"y+1/2,-x+1/2,z+1/4 +(-1, 0, -1)",149.7,0.397,2.343,350.625,1045
+crystal contact,193L,193L lattice,"-y,-x,-z+1/2 +(0, 0, 0)",371.8,0.368,2.444,908.625,3155
+crystal contact,193L,193L lattice,"y,x,-z +(0, 0, 1)",552.5,0.43,2.819,1557.375,4996
+crystal contact,1UBQ,1UBQ lattice,"x+1/2,-y+1/2,-z +(-1, 1, 1)",290.0,0.385,3.025,877.25,2013
+crystal contact,1UBQ,1UBQ lattice,"-x,y+1/2,-z+1/2 +(1, -1, 0)",263.1,0.338,2.892,760.75,1878
+crystal contact,1UBQ,1UBQ lattice,"-x,y+1/2,-z+1/2 +(1, -1, 1)",285.0,0.443,2.936,836.75,2366
+crystal contact,4PTI,4PTI lattice,"-x+1/2,-y,z+1/2 +(0, 2, -1)",320.1,0.524,2.494,798.375,2764
+crystal contact,4PTI,4PTI lattice,"-x+1/2,-y,z+1/2 +(0, 2, 0)",326.5,0.507,2.439,796.125,2798
+crystal contact,4PTI,4PTI lattice,"x+1/2,-y+1/2,-z +(-1, 1, 0)",238.6,0.463,2.598,619.875,1885
+crystal contact,4PTI,4PTI lattice,"x+1/2,-y+1/2,-z +(0, 2, 0)",166.2,0.469,2.787,463.125,1279
+crystal contact,7RSA,7RSA lattice,"x,y,z +(-1, 0, 0)",216.2,0.364,3.526,762.375,1312
+crystal contact,7RSA,7RSA lattice,"-x,y+1/2,-z +(2, -1, 1)",197.8,0.478,2.783,550.625,1614
+crystal contact,7RSA,7RSA lattice,"-x,y+1/2,-z +(2, 0, 0)",209.5,0.533,2.777,581.875,1745
+crystal contact,1HRC,1HRC lattice,"-y,x,z+3/4 +(1, 0, -1)",375.5,0.548,2.94,1104.125,3211
+crystal contact,1HRC,1HRC lattice,"-x,-y,z+1/2 +(2, 1, -1)",244.9,0.433,2.37,580.5,1845
+crystal contact,1HRC,1HRC lattice,"-x,-y,z+1/2 +(2, 1, 0)",234.1,0.418,2.542,595.0,1839
+crystal contact,2CI2,2CI2 lattice,"x-y,x,z +(0, 0, 0)",564.6,0.507,2.801,1581.5,4928
+crystal contact,2CI2,2CI2 lattice,"y,-x+y,z +(0, 0, 0)",554.9,0.484,2.828,1569.125,4958
+crystal contact,2CI2,2CI2 lattice,"-x,-x+y,-z +(0, 0, 0)",268.9,0.422,3.184,856.125,1918
+crystal contact,1CRN,1CRN lattice,"x,y,z +(0, 0, -1)",191.3,0.496,2.82,539.375,1546
+crystal contact,1CRN,1CRN lattice,"-x,y+1/2,-z +(0, 0, 0)",210.9,0.439,2.58,544.125,1706
+crystal contact,1CRN,1CRN lattice,"-x,y+1/2,-z +(1, -1, 1)",160.8,0.497,2.593,417.0,1306
+crystal contact,1CRN,1CRN lattice,"-x,y+1/2,-z +(1, 0, 1)",166.2,0.481,2.461,409.125,1280
