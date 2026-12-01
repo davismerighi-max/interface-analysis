@@ -150,7 +150,11 @@ state a number that is not in the output.
   program, so never compare them with published Sc without saying so. S_c is fit, not
   affinity; for a cryo-EM model, also state the resolution (benchmark is crystal
   structures at 1.2–3.2 Å).
-- S_c rises with interface size: compare categories at matched size.
+- S_c rises with interface size: compare categories at matched size. `fig_packing_size`
+  plots each interface (S_c vs buried area per side, log) over the 51-interface crystal
+  benchmark (filled grey = specific complexes, open grey = weak complexes and lattice
+  contacts) and prints Spearman rho for the run. Values within ±0.02 of a class edge are
+  on the edge (same contact measured from either side differs by up to 0.022).
 
 ### 3.9 Interaction networks — `fig_interaction_networks*`
 - Residue-to-residue map of each symmetry-unique interface. Colour = interaction type;
