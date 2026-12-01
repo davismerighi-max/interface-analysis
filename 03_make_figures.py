@@ -1552,6 +1552,147 @@ with RPT.guard('fig_packing', ok_detail='written'):
                  fontsize=5.3, color='#8A8A8A', va='bottom', linespacing=1.5)
         save(fig, 'fig_packing')
 
+# ============================================================ avidity
+with RPT.guard('fig_avidity', ok_detail='written'):
+    # Sc and the per-interface numbers describe ONE contact. A molecule held by many weak
+    # contacts at once can be anchored more firmly than one held by a single good contact,
+    # because the contacts act in parallel: to leave, it must break all of them together.
+    # a/b accumulate the contacts of each category strongest-first (solvation term, then
+    # specific bonds); c sums everything that must break together for one subunit, or for
+    # all copies of one molecule, to leave the complex. Sums assume the partners move as
+    # rigid bodies and the contacts act independently; they are not binding free energies.
+    if not {'dg_solv', 'n_hbond', 'n_saltbridge'} <= set(S.columns):
+        RPT.skip('fig_avidity', 'interfaces_summary.csv lacks dg_solv / bond counts')
+        raise runlog.Skip()
+    if len(S) < 3:
+        RPT.skip('fig_avidity', f'only {len(S)} interface(s): nothing acts in parallel')
+        raise runlog.Skip()
+    AV = S.copy()
+    _ss = collections.Counter()
+    _LK = pd.read_csv('interface_links.csv') if os.path.exists('interface_links.csv') \
+        else pd.DataFrame(columns=['kind', 'bonded', 'c1', 'c2'])
+    if len(_LK) and 'kind' in _LK.columns:
+        for _r in _LK.itertuples():
+            if str(_r.kind) == 'disulfide' and bool(getattr(_r, 'bonded', True)):
+                _ss[frozenset((_r.c1, _r.c2))] += 1
+    AV['n_ss'] = [_ss.get(frozenset((a_, b_)), 0) for a_, b_ in zip(AV.c1, AV.c2)]
+    AV['bonds'] = AV.n_hbond + AV.n_saltbridge + AV.n_ss
+    AV['gain'] = -AV.dg_solv                        # favourable = positive
+    order = list(AV.groupby('ctg').gain.sum().sort_values(ascending=False).index)
+    _nrow = len(ENVORD) + (1 if len(ENTS) == 2 else (len(ENTS) if len(ENTS) > 2 else 0))
+    _ch = 0.16 * _nrow + 0.55                       # inches for panel c
+    _FH = 2.55 + _ch + 0.85
+    fig = plt.figure(figsize=(7.2, _FH))
+    _top_b = 1 - 0.30 / _FH; _top_h = 1.75 / _FH
+    axa = fig.add_axes([0.085, _top_b - _top_h, 0.29, _top_h])
+    axb = fig.add_axes([0.455, _top_b - _top_h, 0.29, _top_h])
+    axc = fig.add_axes([0.175, 0.86 / _FH, 0.57, (_ch - 0.45) / _FH])
+
+    def _cum(ax, col, ylab, title, fmt):
+        ends = []
+        for c in order:
+            v = np.sort(AV[AV.ctg == c][col].to_numpy(float))[::-1]
+            y = np.concatenate([[0.0], np.cumsum(v)])
+            x = np.arange(len(y))
+            ax.plot(x, y, color=CATCOL[c], lw=1.5, zorder=3, solid_capstyle='round')
+            ax.scatter(x[1:], y[1:], s=7, color=CATCOL[c], edgecolor='white',
+                       linewidth=0.3, zorder=4)
+            ends.append((x[-1], y[-1], c))
+        ax.axhline(0, color='#BBBBBB', lw=0.6, zorder=1)
+        ax.set_xlabel('contacts acting together (strongest first)')
+        ax.set_ylabel(ylab)
+        ax.set_title(title, fontsize=8, loc='left', pad=4, color=fs.INK)
+        xm = max(e[0] for e in ends)
+        ax.set_xlim(0, xm * 1.22 + 1)
+        _y0, _y1 = ax.get_ylim()
+        ax.set_ylim(_y0, _y1 + (_y1 - _y0) * 0.08)
+        # end labels, nudged apart vertically so they never overlap
+        ys = sorted(ends, key=lambda e: e[1])
+        span = (ax.get_ylim()[1] - ax.get_ylim()[0]) or 1.0
+        placed = []
+        for x_, y_, c in ys:
+            yy = y_
+            while any(abs(yy - p) < span * 0.075 for p in placed):
+                yy += span * 0.075
+            placed.append(yy)
+            ax.text(x_ + xm * 0.03, yy, fmt(y_), fontsize=5.2, va='center', ha='left',
+                    color=tuple(0.62 * np.array(mpl.colors.to_rgb(CATCOL[c]))))
+        tidy(ax)
+
+    _cum(axa, 'gain', '−ΣΔG$_\\mathrm{solv}$ (kcal/mol)', 'a   Solvation, in parallel',
+         lambda v: f'{v:.0f}')
+    _cum(axb, 'bonds', 'Σ specific bonds', 'b   Specific bonds, in parallel',
+         lambda v: f'{v:.0f}')
+
+    # c: what must break together
+    rows = []
+    def _sum(sel):
+        d = AV[sel]
+        return dict(gain=d.gain.sum(), bonds=int(d.bonds.sum()), n=len(d), area=d.area.sum())
+    for x in ENVORD:
+        ch = x[0]
+        r_ = _sum((AV.c1 == ch) | (AV.c2 == ch))
+        r_.update(label=f'one {ENVLAB.get(x, x)}', kind='subunit',
+                  col=ENVCOL.get(x, '#999999'))
+        rows.append(r_)
+    if len(ENTS) == 2:                         # one cut separates the two molecules
+        sel = AV.e1 != AV.e2
+        if sel.any():
+            r_ = _sum(sel)
+            r_.update(label=f'{ENTS[0]} from {ENTS[1]}', kind='molecule', col='#9A9A9A')
+            rows.append(r_)
+    elif len(ENTS) > 2:
+        for e in ENTS:
+            sel = (AV.e1 != AV.e2) & ((AV.e1 == e) | (AV.e2 == e))
+            if sel.any():
+                r_ = _sum(sel)
+                r_.update(label=f'all {e} vs rest', kind='molecule',
+                          col=PALS[e].get('pal', '#777777') if isinstance(PALS[e], dict)
+                          else '#777777')
+                rows.append(r_)
+    RW = pd.DataFrame(rows)
+    yy = np.arange(len(RW))[::-1]
+    axc.barh(yy, RW.gain, height=0.62, color=RW.col, edgecolor='white', linewidth=0.5,
+             zorder=3)
+    axc.axvline(0, color='#888888', lw=0.6, zorder=2)
+    axc.set_yticks(yy)
+    axc.set_yticklabels(RW.label, fontsize=5.8)
+    axc.set_ylim(-0.6, len(RW) - 0.4)
+    for k_, r_ in RW.reset_index(drop=True).iterrows():
+        x0 = max(r_.gain, 0)
+        axc.text(x0 + abs(RW.gain).max() * 0.015, yy[k_],
+                 f'{r_.n} contacts · {r_.bonds} bonds · {r_.area:,.0f} Å²',
+                 fontsize=5.0, color='#555555', va='center', ha='left')
+    lo_ = min(0, RW.gain.min()) * 1.1
+    axc.set_xlim(lo_, RW.gain.max() * 1.55 if RW.gain.max() > 0 else 1)
+    if (RW.kind == 'molecule').any() and (RW.kind == 'subunit').any():
+        _sep = yy[(RW.kind == 'molecule').to_numpy()].max() + 0.5
+        axc.axhline(_sep, color='#CCCCCC', lw=0.6, ls=(0, (3, 2)))
+    axc.set_xlabel('−ΣΔG$_\\mathrm{solv}$ of everything that must break together (kcal/mol)')
+    axc.set_title('c   What must break for one subunit, or all copies of a molecule, to leave',
+                  fontsize=8, loc='left',
+                  pad=4, color=fs.INK)
+    tidy(axc)
+
+    hh = [mpl.lines.Line2D([], [], color=CATCOL[c], lw=1.6, marker='o', ms=3,
+                           mec='white', mew=0.3, label=c) for c in order]
+    lg = fig.legend(handles=hh, frameon=False, fontsize=6.0, loc='upper left',
+                    bbox_to_anchor=(0.77, _top_b + 0.01), labelspacing=0.5, handletextpad=0.5,
+                    title='a, b: interface', title_fontsize=6.4)
+    lg._legend_box.align = 'left'
+    fig.text(0.085, 0.012,
+             'Specific bonds = hydrogen bonds + salt bridges + disulfides. ΔG$_\\mathrm{solv}$: '
+             'Eisenberg–McLachlan solvation term only (no hydrogen-bond, electrostatic or '
+             'entropy terms).\nSums assume rigid partners and independent contacts: they rank '
+             'how much must break together, they are not binding free energies.\nCurves end at '
+             'the total for all copies in the model.',
+             fontsize=5.2, color='#8A8A8A', va='bottom', linespacing=1.5)
+    AV.to_csv('interface_avidity.csv', index=False,
+              columns=['c1', 'c2', 'ctg', 'area', 'dg_solv', 'n_hbond', 'n_saltbridge',
+                       'n_ss', 'bonds', 'sc'] if 'sc' in AV.columns else None)
+    RW.drop(columns=['col']).to_csv('avidity_cuts.csv', index=False)
+    save(fig, 'fig_avidity')
+
 # ============================================================ all interfaces
 with RPT.guard('figS1_contact_maps_all', ok_detail='written'):
     REPs = REP.sort_values('area', ascending=False).reset_index(drop=True)
