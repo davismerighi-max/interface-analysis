@@ -157,6 +157,11 @@ state a number that is not in the output.
   on the edge (same contact measured from either side differs by up to 0.022). The gap
   index is in interface_shape.csv but not plotted (AUC 0.56 for specific vs non-specific
   over the benchmark); low values mark intertwined interfaces (histone handshakes ~2.4).
+- `fig_avidity` (+ interface_avidity.csv, avidity_cuts.csv): a/b cumulative solvation gain
+  and specific bonds per category (strongest contact first); c sums all contacts that must
+  break for one subunit or all copies of a molecule to leave. Use it when many small, low-
+  Sc contacts act together (e.g. a ring around a rod). Additive, rigid-body, solvation-only:
+  rank with it, never convert to a Kd.
 
 ### 3.9 Interaction networks — `fig_interaction_networks*`
 - Residue-to-residue map of each symmetry-unique interface. Colour = interaction type;
