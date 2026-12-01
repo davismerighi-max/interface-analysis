@@ -36,7 +36,7 @@ appear in the notebook and a zip of every table and figure downloads.*
 | **Assemblies** | which parts of the model could exist on their own: the model is taken apart weakest interface first, every piece is classified with a written reason, disulfides are tracked separately, and each candidate is saved as its own PDB |
 | **Run report** | `run_report.txt`: every part of every step marked ok / DEFAULT / WARNING / SKIPPED / FAILED with the reason, so a problem is found in seconds and one failed figure never stops the rest |
 | **Statistics** | the symmetry copies are used as genuine replicates; category comparisons come with non-parametric tests and effect sizes |
-| **Figures** | per-protein interface footprints, contact maps, interaction networks with bond lengths to scale, architecture, area partition, chemistry and packing panels |
+| **Figures** | per-protein interface footprints, contact maps, interaction networks with bond lengths to scale, architecture, area partition, chemistry and packing panels, and packing against interface size over a crystal benchmark |
 | **ChimeraX** | the model with buried area in the B-factor column, plus two ready-to-run `.cxc` command files |
 
 <p align="center">
@@ -223,17 +223,21 @@ the pipeline writes.
    for asking how exposed a residue really is.
 2. **Shape complementarity** is computed here on a grid-based solvent-excluded surface.
    The three classes in `fig_packing` are calibrated with **this** code (same radii,
-   heavy atoms, 0.5 Å grid) on 31 interfaces of known biology and 24 crystal-lattice
+   heavy atoms, 0.5 Å grid) on 31 interfaces of known biology and 20 crystal-lattice
    contacts (`benchmarks/sc_calibration/`):
    **tight ≥ 0.60** (trypsin–BPTI 2PTC 0.65, SGPB–OMTKY3 3SGB 0.66, histone H3–H4 0.61,
    haemoglobin α1β1 0.61); **typical complex 0.50–0.60** (five antibody–lysozyme
    complexes 0.53–0.59, barnase–barstar 0.59, GST and TIM dimers); **loose < 0.50**
    (cytochrome c peroxidase–cytochrome c 2PCC 0.43, MADH–amicyanin 2MTA 0.44,
-   FNR–ferredoxin 1EWY 0.42, CD2–CD58 1QA9 0.41, CheY–CheA 1A0O 0.48, and 19 of 24
+   FNR–ferredoxin 1EWY 0.42, CD2–CD58 1QA9 0.41, CheY–CheA 1A0O 0.48, and 16 of 20
    lattice contacts). 22 of 23 specific interfaces score ≥ 0.50. Values read about
    **0.10 below** the original `sc` program; `--sc-offset -0.10` puts the class edges on
    that scale. *S*<sub>c</sub> measures fit, not affinity: actin–profilin (0.56) is weak
-   but scores as a typical complex. Compare interfaces of similar area at one grid spacing.
+   but scores as a typical complex. The same lattice contact measured from either side
+   differs by 0.015–0.022, so a value within ±0.02 of an edge is on the edge.
+   *S*<sub>c</sub> rises with size (Spearman ρ = 0.62 over the benchmark), so
+   `fig_packing_size` plots every interface of the run against the benchmark at matched
+   buried area.
 3. **ΔG** uses the Eisenberg & McLachlan atomic solvation parameters, which were fitted
    for the twenty amino acids only. Nucleic acid and ligand atoms contribute buried area
    but σ = 0, so a ΔG for an interface involving them is a protein-side figure. It is an
