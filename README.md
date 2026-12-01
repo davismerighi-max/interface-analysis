@@ -36,7 +36,7 @@ appear in the notebook and a zip of every table and figure downloads.*
 | **Assemblies** | which parts of the model could exist on their own: the model is taken apart weakest interface first, every piece is classified with a written reason, disulfides are tracked separately, and each candidate is saved as its own PDB |
 | **Run report** | `run_report.txt`: every part of every step marked ok / DEFAULT / WARNING / SKIPPED / FAILED with the reason, so a problem is found in seconds and one failed figure never stops the rest |
 | **Statistics** | the symmetry copies are used as genuine replicates; category comparisons come with non-parametric tests and effect sizes |
-| **Figures** | per-protein interface footprints, contact maps, interaction networks with bond lengths to scale, architecture, area partition, chemistry and packing panels, and packing against interface size over a crystal benchmark |
+| **Figures** | per-protein interface footprints, contact maps, interaction networks with bond lengths to scale, architecture, area partition, chemistry and packing panels (Sc by category and against interface size over a crystal benchmark) |
 | **ChimeraX** | the model with buried area in the B-factor column, plus two ready-to-run `.cxc` command files |
 
 <p align="center">
@@ -235,9 +235,10 @@ the pipeline writes.
    that scale. *S*<sub>c</sub> measures fit, not affinity: actin–profilin (0.56) is weak
    but scores as a typical complex. The same lattice contact measured from either side
    differs by 0.015–0.022, so a value within ±0.02 of an edge is on the edge.
-   *S*<sub>c</sub> rises with size (Spearman ρ = 0.62 over the benchmark), so
-   `fig_packing_size` plots every interface of the run against the benchmark at matched
-   buried area.
+   *S*<sub>c</sub> rises with size (Spearman ρ = 0.62 over the benchmark), so panel b of
+   `fig_packing` plots every interface of the run against the benchmark at matched buried
+   area. The gap index is written to `interface_shape.csv` but not plotted: over the
+   benchmark it does not separate specific from non-specific interfaces (AUC 0.56).
 3. **ΔG** uses the Eisenberg & McLachlan atomic solvation parameters, which were fitted
    for the twenty amino acids only. Nucleic acid and ligand atoms contribute buried area
    but σ = 0, so a ΔG for an interface involving them is a protein-side figure. It is an
