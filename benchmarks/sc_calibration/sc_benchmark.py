@@ -2,7 +2,7 @@
 
 Computes buried area (Shrake-Rupley, 1.4 A probe, 100 points, half the total buried) and
 Sc / gap index (interface_shape.sc_and_gap, 0.5 A grid, heavy atoms, the radii of step 01)
-for 31 interfaces of known biology and the lattice contacts of 7 monomeric crystals.
+for 31 interfaces of known biology and the 20 unique lattice contacts of 7 monomeric crystals.
 The class edges of fig_packing (tight >= 0.60, typical complex 0.50-0.60, loose < 0.50)
 were set from this table (sc_calibration.csv).
 
@@ -171,13 +171,16 @@ for cat, pid, label, cands in SETS:
         rows.append(r)
 for pid in CRYST:
     if only and pid not in only: continue
-    m = load(pid); chs = list(m); seen = []
+    m = load(pid); chs = list(m); kept = []
     for name, M, v in sym_mates(pid, m):
+        # the contact made through an operator and through its inverse is ONE interface
+        Mi = np.linalg.inv(M); vi = -Mi @ v
+        if any(np.allclose(Mi, K, atol=1e-3) and np.allclose(vi, w, atol=1e-2) for K, w in kept):
+            continue
         mate = transformed(chs, M, v, 'x')
         if contact(chs, mate) < 10: continue
+        kept.append((M, v))
         t0 = time.time(); r = measure(chs, mate)
-        if any(abs(r['area'] - s) < max(3.0, 0.015 * s) for s in seen): continue   # inverse operator
-        seen.append(r['area'])
         r.update(category='crystal contact', pdb=pid, label=f'{pid} lattice', chains=name, secs=round(time.time()-t0, 1))
         print(json.dumps(r), flush=True); rows.append(r)
 json.dump(rows, open(os.path.join(HERE, 'results' + ('_' + '_'.join(sorted(only)) if only else '') + '.json'), 'w'), indent=1)
