@@ -388,9 +388,11 @@ with RPT.guard('packing statistics', ok_detail='reported'):
                 f'(Spearman r = {rs.statistic:.2f}, p = {rs.pvalue:.2g}, n = {len(big)}), '
                 'so compare interfaces of similar area, not categories of different size.')
         say('  Sc is a SURFACE-FIT measure, not an energy: 1.0 is perfect interdigitation. '
-            'This grid implementation reads about 0.05 low against the original sc program '
-            '(0.65 here for trypsin-BPTI, 2PTC) and drifts by ~0.06 between 0.6 and 0.35 A '
-            'grids, so use it to rank interfaces within one run at one spacing.')
+            'Classes calibrated with this code (0.5 A grid) on crystal structures: tight '
+            '>= 0.60 (trypsin-BPTI 0.65), typical complex 0.50-0.60 (antibody-lysozyme '
+            '0.53-0.59), loose < 0.50 (weak electron-transfer and adhesion complexes, most '
+            'crystal-lattice contacts). It reads ~0.10 below the original sc program and '
+            'drifts by ~0.06 between 0.6 and 0.35 A grids, so keep the default spacing.')
         say('  gap index = trapped empty volume between the partners divided by the '
             'interface area; higher means the two surfaces fail to fill each other.')
         tot_unsat = S.n_buried_unsat_polar.sum()
