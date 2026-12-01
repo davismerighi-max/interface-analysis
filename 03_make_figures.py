@@ -72,10 +72,11 @@ ap.add_argument('--phobic-min', type=int, default=3, metavar='N',
 ap.add_argument('--network-per-page', type=int, default=6, metavar='N',
                 help='panels per network figure; the rest spill onto further figures')
 ap.add_argument('--sc-offset', type=float, default=0.0, metavar='X',
-                help='shift the Sc reference bands down by X. The bands are drawn on the '
-                     'scale of the original sc program; this implementation reads about '
-                     '0.05 low against it, so --sc-offset 0.05 puts the band edges on the '
-                     'measured scale instead.')
+                help='shift the Sc class edges down by X (default 0). The edges are '
+                     'calibrated on THIS implementation (0.5 A grid) against 31 interfaces of '
+                     'known biology and 24 crystal-lattice contacts, so no offset is needed; '
+                     'use it only to compare with values from the original sc program, which '
+                     'read about 0.10 higher (--sc-offset -0.10).')
 ap.add_argument('--partner-colours', default='auto', choices=['auto', 'molecule', 'subunit'],
                 help='colour the partner segments of the budget and footprint figures by '
                      'partner MOLECULE, or by partner SUBUNIT (symmetry environment) in shades '
@@ -1410,18 +1411,23 @@ with RPT.guard('fig_packing', ok_detail='written'):
     # surfaces fit. A large interface with a low Sc and a wide gap is a loose contact, which
     # is a different structural claim from a small, tightly interdigitated one.
     #
-    # Reference bands. Lawrence & Colman (1993) report Sc ~0.70-0.76 for the interfaces of
-    # oligomeric proteins and ~0.70-0.74 for protease-inhibitor complexes, ~0.64-0.68 for
-    # antibody-antigen, and clearly lower values for contacts that are not biological. The
-    # bands below are those classes, drawn on the ORIGINAL sc scale. This grid
-    # implementation reads about 0.05 low against that scale (0.65 here for trypsin-BPTI,
-    # 2PTC), so a point sitting just under a band edge is at that edge after calibration;
-    # --sc-offset shifts the bands if you would rather read them on the measured scale.
-    SC_BANDS = [(0.70, 1.00, '#E8F0EA', 'tight'),
-                (0.60, 0.70, '#F2F4EF', 'typical\ncomplex'),
-                (0.45, 0.60, '#FAF3EA', 'loose'),
-                (0.00, 0.45, '#F9EEEB', 'very\nloose')]
-    SC_REF = 0.70
+    # Classes, calibrated with THIS code (same radii, heavy atoms, 0.5 A grid) on crystal
+    # structures of known biology (benchmarks/sc_calibration):
+    #   tight >= 0.60    protease-inhibitor and core obligate interfaces
+    #                    (trypsin-BPTI 2PTC 0.65, SGPB-OMTKY3 3SGB 0.66, histone H3-H4 0.61,
+    #                    haemoglobin a1b1 0.61, D1.3 VH-VL 0.65)
+    #   typical complex  all five antibody-lysozyme complexes (0.53-0.59), barnase-barstar
+    #   0.50-0.60        0.59, GST and TIM dimers 0.58/0.57, colicin E9-Im9 0.56
+    #   loose < 0.50     weak / transient complexes (cyt c peroxidase-cyt c 2PCC 0.43,
+    #                    MADH-amicyanin 2MTA 0.44, FNR-ferredoxin 1EWY 0.42, CD2-CD58 1QA9
+    #                    0.41, CheY-CheA 1A0O 0.48) and 19 of 24 crystal-lattice contacts.
+    # 22 of 23 specific interfaces score >= 0.50 (the exception is haemoglobin a1b2, 0.49).
+    # This implementation reads about 0.10 below Lawrence & Colman's sc program (their
+    # oligomer 0.70-0.76, protease-inhibitor 0.70-0.74, antibody-antigen 0.64-0.68).
+    SC_BANDS = [(0.60, 1.00, '#E8F0EA', 'tight'),
+                (0.50, 0.60, '#F2F4EF', 'typical\ncomplex'),
+                (0.00, 0.50, '#FAF3EA', 'loose')]
+    SC_REF = None                      # no reference line: the class edges are the reference
     SC_MAX = 0.75
 
     if not ('sc' in S.columns and S.sc.notna().any()):
@@ -1445,7 +1451,7 @@ with RPT.guard('fig_packing', ok_detail='written'):
         for lo, hi, col, lab in band_edges():            # white rule between the classes
             if 0 < lo < SC_MAX:
                 ax.axhline(lo, color='white', lw=1.1, zorder=1)
-        if SC_REF - off < SC_MAX:
+        if SC_REF is not None and SC_REF - off < SC_MAX:
             ax.axhline(SC_REF - off, color='#6B6B6B', lw=0.9, ls=(0, (4, 2.5)), zorder=2)
         for i, c in enumerate(order):
             v = SHP[SHP.ctg == c].sc.values
@@ -1485,7 +1491,7 @@ with RPT.guard('fig_packing', ok_detail='written'):
                 ax2.add_patch(mpl.patches.Rectangle((lo, sy0), hi - lo, sy1 - sy0,
                                                     facecolor=col, edgecolor='white',
                                                     linewidth=1.1, zorder=2))
-        if SC_REF - off < SC_MAX:
+        if SC_REF is not None and SC_REF - off < SC_MAX:
             ax2.plot([SC_REF - off] * 2, [sy0, sy1], color='#6B6B6B', lw=0.9,
                      ls=(0, (4, 2.5)), zorder=3)
         ax2.text(0.015, (sy0 + sy1) / 2, 'class on $S_\\mathrm{c}$ only', fontsize=4.8,
@@ -1519,10 +1525,11 @@ with RPT.guard('fig_packing', ok_detail='written'):
             axk.text(0.20, yy, lab, fontsize=6.0, color=fs.INK, va='center', ha='left')
 
         fig.text(0.085, 0.030,
-                 'Classes are those of Lawrence & Colman (1993) on the original sc scale. '
-                 'This grid implementation reads about 0.10 below that scale, so the class '
-                 'names are pessimistic;\nuse the figure to rank interfaces within one run '
-                 'at one grid spacing.',
+                 'Classes calibrated with this code on crystal structures: tight ≥ 0.60 '
+                 '(trypsin–BPTI 0.65), typical complex 0.50–0.60 (antibody–lysozyme '
+                 '0.53–0.59), loose < 0.50\n(cyt c peroxidase–cyt c 0.43, CD2–CD58 0.41, '
+                 'most crystal-lattice contacts). Values read ~0.10 below the original sc '
+                 'program; Sc does not predict affinity.',
                  fontsize=5.3, color='#8A8A8A', va='bottom', linespacing=1.5)
         save(fig, 'fig_packing')
 
