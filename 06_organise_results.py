@@ -37,8 +37,10 @@ LAYOUT = [
      ['fig_chemistry.*', 'interface_composition_by_category.csv',
       'interaction_density_by_category.csv', 'interface_orbit_chemistry.csv',
       'interface_energetics.csv', 'aromatic_interactions.csv', 'stacking_geometry.csv']),
-    ('07_packing', 'shape complementarity against category and interface size; gap index table',
-     ['fig_packing.*', 'interface_shape.csv']),
+    ('07_packing', 'shape complementarity against category and interface size; gap index '
+     'table; avidity (contacts acting in parallel, what must break for each part to leave)',
+     ['fig_packing.*', 'interface_shape.csv', 'fig_avidity.*', 'interface_avidity.csv',
+      'avidity_cuts.csv']),
     ('08_interaction_networks', 'residue-level bond networks and the bond tables',
      ['fig_interaction_networks*.*', 'interface_bonds.csv', 'interface_bonds_unique.csv',
       'interface_hydrophobic.csv', 'interface_links.csv']),
