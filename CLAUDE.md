@@ -142,11 +142,14 @@ state a number that is not in the output.
 
 ### 3.8 Packing — `fig_packing`, `interface_shape.csv`
 - Shape complementarity S_c (Lawrence & Colman 1993) and gap index (Å³ per Å²).
-- **Always state the calibration:** this grid implementation reads about **0.10 below**
-  the original `sc` program (trypsin–BPTI, 2PTC: 0.647; obligate histone-fold
-  heterodimers of the nucleosome, 1KX5: 0.598–0.620; published ≈ 0.70). The class names
-  on the figure ("loose", "very loose") are therefore pessimistic. Use S_c to RANK
-  interfaces within one run; never call an interface "loose" without this caveat.
+- Classes on the figure are calibrated with THIS code on crystal structures
+  (`benchmarks/sc_calibration/`): tight ≥ 0.60 (trypsin–BPTI 0.65), typical complex
+  0.50–0.60 (antibody–lysozyme 0.53–0.59), loose < 0.50 (weak electron-transfer and
+  adhesion complexes such as 2PCC 0.43 and CD2–CD58 0.41; most crystal-lattice contacts).
+  22 of 23 specific interfaces score ≥ 0.50. Values read ~0.10 below the original `sc`
+  program, so never compare them with published Sc without saying so. S_c is fit, not
+  affinity; for a cryo-EM model, also state the resolution (benchmark is crystal
+  structures at 1.2–3.2 Å).
 - S_c rises with interface size: compare categories at matched size.
 
 ### 3.9 Interaction networks — `fig_interaction_networks*`
