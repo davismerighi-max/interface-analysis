@@ -222,13 +222,18 @@ the pipeline writes.
    additionally reports burial inside the complete assembly, which is the right quantity
    for asking how exposed a residue really is.
 2. **Shape complementarity** is computed here on a grid-based solvent-excluded surface.
-   This implementation reads about **0.10 below** the original `sc` program's scale:
-   trypsin–BPTI (2PTC) gives 0.647 and the obligate histone-fold heterodimers of the
-   nucleosome (1KX5) give 0.598–0.620, against ~0.70 published. The class names in the
-   figure are Lawrence & Colman's, drawn on the *original* scale, so they read
-   pessimistically. Use *S*<sub>c</sub> to rank interfaces **within one run at one grid
-   spacing**; do not quote the class name without this caveat. `--sc-offset` shifts the
-   band edges onto the measured scale if you prefer.
+   The three classes in `fig_packing` are calibrated with **this** code (same radii,
+   heavy atoms, 0.5 Å grid) on 31 interfaces of known biology and 24 crystal-lattice
+   contacts (`benchmarks/sc_calibration/`):
+   **tight ≥ 0.60** (trypsin–BPTI 2PTC 0.65, SGPB–OMTKY3 3SGB 0.66, histone H3–H4 0.61,
+   haemoglobin α1β1 0.61); **typical complex 0.50–0.60** (five antibody–lysozyme
+   complexes 0.53–0.59, barnase–barstar 0.59, GST and TIM dimers); **loose < 0.50**
+   (cytochrome c peroxidase–cytochrome c 2PCC 0.43, MADH–amicyanin 2MTA 0.44,
+   FNR–ferredoxin 1EWY 0.42, CD2–CD58 1QA9 0.41, CheY–CheA 1A0O 0.48, and 19 of 24
+   lattice contacts). 22 of 23 specific interfaces score ≥ 0.50. Values read about
+   **0.10 below** the original `sc` program; `--sc-offset -0.10` puts the class edges on
+   that scale. *S*<sub>c</sub> measures fit, not affinity: actin–profilin (0.56) is weak
+   but scores as a typical complex. Compare interfaces of similar area at one grid spacing.
 3. **ΔG** uses the Eisenberg & McLachlan atomic solvation parameters, which were fitted
    for the twenty amino acids only. Nucleic acid and ligand atoms contribute buried area
    but σ = 0, so a ΔG for an interface involving them is a protein-side figure. It is an
