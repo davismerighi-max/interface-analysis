@@ -34,6 +34,11 @@ ap.add_argument('model', nargs='?', default='model.pdb')
 ap.add_argument('--per-line', type=int, default=350, metavar='N',
                 help='residues per line in the footprint figures; long chains are wrapped '
                      'onto several rows so the bars stay readable (default 350)')
+ap.add_argument('--flip-axis', action='store_true',
+                help='show the model upside down: turn the symmetry frame 180 degrees about an '
+                     'axis perpendicular to the symmetry axis (a rotation, not a mirror: height '
+                     'and angle both change sign). Applies to the contact topology plot and '
+                     'the 3D renders.')
 ap.add_argument('--colours', default=None, metavar='SPEC',
                 help='pin protein colours, e.g. "tube=#8CB4DC,belt=#F79E72,fibre=#95C892". '
                      'Unnamed proteins keep the default palette.')
@@ -142,6 +147,15 @@ def env_tag(env, lim=8):
     return '/'.join(ch) if len(ch) <= lim else f'{ch[0]}…{ch[-1]}'
 
 GEO = pd.read_csv('chain_geometry.csv').set_index('chain')
+if args.flip_axis:
+    # 180 degrees about the frame x axis: y -> -y, z -> -z, so theta -> -theta. The renders
+    # get the same turn through frame_rotation below (rows are the frame axes).
+    GEO['z'] = -GEO['z']
+    GEO['theta'] = -GEO['theta']
+    if CFG.get('frame_rotation') is not None:
+        CFG['frame_rotation'] = (np.diag([1.0, -1.0, -1.0])
+                                 @ np.asarray(CFG['frame_rotation'], float)).tolist()
+    RPT.ok('flip axis', 'model shown upside down (180 degrees about the frame x axis)')
 S = pd.read_csv('interfaces_summary.csv')
 ENV = pd.read_csv('footprints_by_environment.csv')
 SS = pd.read_csv('secondary_structure.csv')
