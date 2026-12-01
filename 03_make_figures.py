@@ -74,7 +74,7 @@ ap.add_argument('--network-per-page', type=int, default=6, metavar='N',
 ap.add_argument('--sc-offset', type=float, default=0.0, metavar='X',
                 help='shift the Sc class edges down by X (default 0). The edges are '
                      'calibrated on THIS implementation (0.5 A grid) against 31 interfaces of '
-                     'known biology and 24 crystal-lattice contacts, so no offset is needed; '
+                     'known biology and 20 unique crystal-lattice contacts, so no offset is needed; '
                      'use it only to compare with values from the original sc program, which '
                      'read about 0.10 higher (--sc-offset -0.10).')
 ap.add_argument('--partner-colours', default='auto', choices=['auto', 'molecule', 'subunit'],
@@ -1420,7 +1420,7 @@ with RPT.guard('fig_packing', ok_detail='written'):
     #   0.50-0.60        0.59, GST and TIM dimers 0.58/0.57, colicin E9-Im9 0.56
     #   loose < 0.50     weak / transient complexes (cyt c peroxidase-cyt c 2PCC 0.43,
     #                    MADH-amicyanin 2MTA 0.44, FNR-ferredoxin 1EWY 0.42, CD2-CD58 1QA9
-    #                    0.41, CheY-CheA 1A0O 0.48) and 19 of 24 crystal-lattice contacts.
+    #                    0.41, CheY-CheA 1A0O 0.48) and 16 of 20 unique crystal-lattice contacts.
     # 22 of 23 specific interfaces score >= 0.50 (the exception is haemoglobin a1b2, 0.49).
     # This implementation reads about 0.10 below Lawrence & Colman's sc program (their
     # oligomer 0.70-0.76, protease-inhibitor 0.70-0.74, antibody-antigen 0.64-0.68).
@@ -1532,6 +1532,90 @@ with RPT.guard('fig_packing', ok_detail='written'):
                  'program; Sc does not predict affinity.',
                  fontsize=5.3, color='#8A8A8A', va='bottom', linespacing=1.5)
         save(fig, 'fig_packing')
+
+# ============================================================ packing vs size
+with RPT.guard('fig_packing_size', ok_detail='written'):
+    # Sc rises with interface size (rho ~0.6 over the calibration benchmark): small contacts
+    # cannot reach a high Sc whatever their biology. This figure puts each interface of the
+    # run next to crystal structures of known biology at the SAME size, so a low Sc can be
+    # read as 'small' or as 'poorly fitting for its size'.
+    if not ('sc' in S.columns and S.sc.notna().any()):
+        RPT.skip('fig_packing_size', 'no shape complementarity in step 01')
+        raise runlog.Skip()
+    SHP = S.dropna(subset=['sc'])
+    SHP = SHP[SHP.area > 0]
+    off = args.sc_offset
+    _bench_f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks',
+                            'sc_calibration', 'sc_calibration.csv')
+    BEN = pd.read_csv(_bench_f) if os.path.exists(_bench_f) else None
+    fig = plt.figure(figsize=(7.2, 3.5))
+    ax = fig.add_axes([0.085, 0.15, 0.56, 0.75])
+    for lo, hi, colr, lab in SC_BANDS:
+        lo_, hi_ = max(0.0, lo - off), min(SC_MAX, hi - off)
+        if hi_ > lo_:
+            ax.axhspan(lo_, hi_, facecolor=colr, edgecolor='none', zorder=0)
+            if 0 < lo_ < SC_MAX:
+                ax.axhline(lo_, color='white', lw=1.1, zorder=1)
+    xmin = max(10.0, min(100.0, SHP.area.min() * 0.75))
+    xmax = max(3000.0, SHP.area.max() * 1.3)
+    if BEN is not None:
+        spec_ = BEN.category.isin(['obligate', 'enzyme-inhibitor', 'antibody-antigen'])
+        ax.scatter(BEN.area[spec_], BEN.sc[spec_], s=14, facecolor='#C4C4C4',
+                   edgecolor='white', linewidth=0.4, zorder=2)
+        ax.scatter(BEN.area[~spec_], BEN.sc[~spec_], s=14, facecolor='white',
+                   edgecolor='#A8A8A8', linewidth=0.8, zorder=2)
+    order = list(SHP.groupby('ctg').sc.median().sort_values(ascending=False).index)
+    for c in order:
+        d = SHP[SHP.ctg == c]
+        ax.scatter(d.area, d.sc, s=17, color=CATCOL[c], edgecolor='white',
+                   linewidth=0.4, zorder=4)
+    ax.set_xscale('log')
+    ax.set_xlim(xmin, xmax)
+    ax.set_ylim(0, SC_MAX)
+    ax.set_yticks(np.arange(0, SC_MAX + 0.01, 0.15))
+    _ticks = [t_ for t_ in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000) if xmin <= t_ <= xmax]
+    if len(_ticks) < 3:
+        _ticks = [t_ for t_ in (10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000)
+                  if xmin <= t_ <= xmax]
+    ax.set_xticks(_ticks)
+    ax.set_xticklabels([f'{t_:,}' for t_ in _ticks])
+    ax.xaxis.set_minor_formatter(mpl.ticker.NullFormatter())
+    ax.set_xlabel('buried area per side (Å$^2$)')
+    ax.set_ylabel('shape complementarity  $S_\\mathrm{c}$')
+    ax.set_title('Surface fit against interface size', fontsize=8, loc='left', pad=4,
+                 color=fs.INK)
+    for lo, hi, colr, lab in SC_BANDS:
+        lo_, hi_ = max(0.0, lo - off), min(SC_MAX, hi - off)
+        if hi_ - lo_ > 0.045:
+            ax.text(0.015, (hi_ - 0.012) / SC_MAX, lab.replace('\n', ' '),
+                    transform=ax.transAxes, fontsize=5.4, color='#8A8A8A', ha='left',
+                    va='top', zorder=2)
+    if len(SHP) >= 5 and SHP.area.nunique() > 2:
+        from scipy.stats import spearmanr
+        rho, pv = spearmanr(np.log(SHP.area), SHP.sc)
+        ax.text(0.985, 0.03, f'this model: Spearman ρ = {rho:.2f} (n = {len(SHP)} interfaces)',
+                transform=ax.transAxes, fontsize=5.6, color='#666666', ha='right', va='bottom')
+    tidy(ax)
+    hh = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=CATCOL[c], mec='white',
+                           mew=0.4, label=c) for c in order]
+    lg = fig.legend(handles=hh, frameon=False, fontsize=6.2, loc='upper left',
+                    bbox_to_anchor=(0.665, 0.92), labelspacing=0.5, handletextpad=0.5,
+                    title='interface (this model)', title_fontsize=6.6)
+    lg._legend_box.align = 'left'
+    if BEN is not None:
+        hb = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='#C4C4C4', mec='white',
+                               label='specific complex'),
+              mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='white', mec='#A8A8A8',
+                               mew=0.8, label='weak complex or\ncrystal-lattice contact')]
+        lg2 = fig.legend(handles=hb, frameon=False, fontsize=6.2, loc='lower left',
+                         bbox_to_anchor=(0.665, 0.13), labelspacing=0.6, handletextpad=0.5,
+                         title=f'crystal benchmark ({len(BEN)})', title_fontsize=6.6)
+        lg2._legend_box.align = 'left'
+    fig.text(0.085, 0.015,
+             'Grey: interfaces of known biology measured with the same code '
+             '(benchmarks/sc_calibration). Compare a point with grey points of similar area.',
+             fontsize=5.3, color='#8A8A8A', va='bottom')
+    save(fig, 'fig_packing_size')
 
 # ============================================================ all interfaces
 with RPT.guard('figS1_contact_maps_all', ok_detail='written'):
