@@ -59,6 +59,9 @@ ap.add_argument('--strong-kept', type=float, default=0.67,
                 help='kept share for "strong candidate" (default 0.67)')
 ap.add_argument('--no-pdb', action='store_true', help='do not write per-assembly models')
 ap.add_argument('--render', action='store_true', help='draw fig_assemblies.png')
+ap.add_argument('--flip-axis', action='store_true',
+                help='draw the renders upside down (180 degrees about an axis perpendicular to '
+                     'the symmetry axis), as 03_make_figures.py --flip-axis')
 ap.add_argument('--colours', default=None, metavar='SPEC',
                 help='protein colours, e.g. "tube=#7FA8D4,belt=#E8884A" (default: the '
                      'colours from the --proteins FASTA of step 01, else the palette)')
@@ -379,6 +382,8 @@ else:
         CA = load_ca(args.model)
         try:                     # draw in the symmetry frame, as the step-03 renders do
             _FR = np.asarray(CFG['frame_rotation'], float)
+            if args.flip_axis:
+                _FR = np.diag([1.0, -1.0, -1.0]) @ _FR
             _FO = np.asarray(CFG['frame_origin'], float)
             CA = {k: (v - _FO) @ _FR.T for k, v in CA.items()}
         except Exception:
