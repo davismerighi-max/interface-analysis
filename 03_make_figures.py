@@ -1436,9 +1436,17 @@ with RPT.guard('fig_packing', ok_detail='written'):
         SHP = S.dropna(subset=['sc'])
         off = args.sc_offset
         order = list(SHP.groupby('ctg').sc.median().sort_values(ascending=False).index)
+        # b plots Sc against buried area over the crystal benchmark: Sc rises with interface
+        # size (rho ~0.6 over the benchmark), so a low Sc is read against interfaces of known
+        # biology of the SAME size. The gap index stays in interface_shape.csv and the step
+        # 02 tables; it is not plotted because over the benchmark it does not separate
+        # specific from non-specific interfaces (AUC 0.56) and is uncorrelated with Sc.
+        _bench_f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks',
+                                'sc_calibration', 'sc_calibration.csv')
+        BEN = pd.read_csv(_bench_f) if os.path.exists(_bench_f) else None
         fig = plt.figure(figsize=(7.2, 4.1))
-        gs = fig.add_gridspec(1, 2, width_ratios=[1.16, 1.0], wspace=0.52,
-                              left=0.135, right=0.665, top=0.905, bottom=0.295)
+        gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.30,
+                              left=0.085, right=0.735, top=0.905, bottom=0.295)
 
         def band_edges():
             for lo, hi, col, lab in SC_BANDS:
@@ -1474,148 +1482,75 @@ with RPT.guard('fig_packing', ok_detail='written'):
                         color='#8A8A8A', ha='right', va='top', linespacing=1.25,
                         multialignment='right', zorder=2)
 
-        ax2 = fig.add_subplot(gs[0, 1])
-        for c in order:
-            d = SHP[SHP.ctg == c]
-            ax2.scatter(d.sc, d.gap_index, s=sc_size(d.area), color=CATCOL[c],
-                        edgecolor='white', linewidth=0.4, zorder=3, label=c)
-        ax2.set_xlim(0, SC_MAX)
-        y0, y1 = ax2.get_ylim()
-        ax2.set_ylim(y0 - (y1 - y0) * 0.11, y1)
-        # The classes are defined on Sc ALONE, so they are drawn as a strip under the x axis
-        # rather than as regions of the plane: the gap index is independent information and
-        # a point is not reclassified by moving up or down.
-        sy0, sy1 = ax2.get_ylim()[0], ax2.get_ylim()[0] + (y1 - y0) * 0.070
-        for lo, hi, col, lab in band_edges():
+
+        ax2 = fig.add_subplot(gs[0, 1], sharey=ax)
+        for lo, hi, colr, lab in band_edges():
             if hi > lo:
-                ax2.add_patch(mpl.patches.Rectangle((lo, sy0), hi - lo, sy1 - sy0,
-                                                    facecolor=col, edgecolor='white',
-                                                    linewidth=1.1, zorder=2))
-        if SC_REF is not None and SC_REF - off < SC_MAX:
-            ax2.plot([SC_REF - off] * 2, [sy0, sy1], color='#6B6B6B', lw=0.9,
-                     ls=(0, (4, 2.5)), zorder=3)
-        ax2.text(0.015, (sy0 + sy1) / 2, 'class on $S_\\mathrm{c}$ only', fontsize=4.8,
-                 color='#8A8A8A', ha='left', va='center', zorder=4)
-        ax2.set_xlabel('shape complementarity  $S_\\mathrm{c}$')
-        ax2.set_ylabel('gap index  (Å$^3$ per Å$^2$)')
-        ax2.set_title('b   Fit vs gap', fontsize=8, loc='left',
-                      pad=4, color=fs.INK)
-        ax2.annotate('tighter', xy=(0.985, 0.12), xycoords='axes fraction', ha='right',
-                     va='bottom', fontsize=5.4, color='#9A9A9A')
-        ax2.annotate('looser', xy=(0.02, 0.97), xycoords='axes fraction', ha='left',
-                     va='top', fontsize=5.4, color='#9A9A9A')
+                ax2.axhspan(lo, hi, facecolor=colr, edgecolor='none', zorder=0)
+                if 0 < lo < SC_MAX:
+                    ax2.axhline(lo, color='white', lw=1.1, zorder=1)
+        SHA = SHP[SHP.area > 0]
+        xmin = max(10.0, min(100.0, SHA.area.min() * 0.75))
+        xmax = max(3000.0, SHA.area.max() * 1.3)
+        if BEN is not None:
+            spec_ = BEN.category.isin(['obligate', 'enzyme-inhibitor', 'antibody-antigen'])
+            ax2.scatter(BEN.area[spec_], BEN.sc[spec_], s=13, facecolor='#C4C4C4',
+                        edgecolor='white', linewidth=0.4, zorder=2)
+            ax2.scatter(BEN.area[~spec_], BEN.sc[~spec_], s=13, facecolor='white',
+                        edgecolor='#A8A8A8', linewidth=0.8, zorder=2)
+        for c in order:
+            d = SHA[SHA.ctg == c]
+            ax2.scatter(d.area, d.sc, s=15, color=CATCOL[c], edgecolor='white',
+                        linewidth=0.4, zorder=4)
+        ax2.set_xscale('log')
+        ax2.set_xlim(xmin, xmax)
+        _ticks = [t_ for t_ in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000)
+                  if xmin <= t_ <= xmax]
+        if len(_ticks) < 3:
+            _ticks = [t_ for t_ in (10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000)
+                      if xmin <= t_ <= xmax]
+        ax2.set_xticks(_ticks)
+        ax2.set_xticklabels([f'{t_:,}' for t_ in _ticks])
+        ax2.xaxis.set_minor_formatter(mpl.ticker.NullFormatter())
+        plt.setp(ax2.get_yticklabels(), visible=False)
+        ax2.set_xlabel('buried area per side (Å$^2$)')
+        ax2.set_title('b   Fit vs interface size', fontsize=8, loc='left', pad=4, color=fs.INK)
+        if len(SHA) >= 5 and SHA.area.nunique() > 2:
+            from scipy.stats import spearmanr
+            rho, _pv = spearmanr(np.log(SHA.area), SHA.sc)
+            ax2.text(0.985, 0.03, f'this model: Spearman ρ = {rho:.2f} (n = {len(SHA)})',
+                     transform=ax2.transAxes, fontsize=5.4, color='#666666', ha='right',
+                     va='bottom')
         tidy(ax2)
 
         hh = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=CATCOL[c],
                                mec='white', mew=0.4, label=c) for c in order]
         lg = fig.legend(handles=hh, frameon=False, fontsize=6.2, loc='upper left',
-                        bbox_to_anchor=(0.685, 0.935), labelspacing=0.52,
+                        bbox_to_anchor=(0.75, 0.935), labelspacing=0.52,
                         handletextpad=0.5, title='interface', title_fontsize=6.6)
         lg._legend_box.align = 'left'
-
-        axk = fig.add_axes([0.690, 0.085, 0.30, 0.295]); axk.axis('off')
-        axk.set_xlim(0, 1); axk.set_ylim(0, 1)
-        axk.text(0.02, 0.985, 'buried area (Å$^2$)', fontsize=6.6, color=fs.INK,
-                 va='top', ha='left')
-        for i, (rep, lab) in enumerate([(125, '< 250'), (500, '250 – 750'),
-                                        (1000, '750 – 1250'), (1400, '> 1250')]):
-            yy = 0.78 - i * 0.235
-            axk.scatter([0.085], [yy], s=sc_size(rep), color='#BDBDBD',
-                        edgecolor='white', linewidth=0.4)
-            axk.text(0.20, yy, lab, fontsize=6.0, color=fs.INK, va='center', ha='left')
+        if BEN is not None:
+            hb = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='#C4C4C4',
+                                   mec='white', label='specific complex'),
+                  mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='white',
+                                   mec='#A8A8A8', mew=0.8,
+                                   label='weak complex or\ncrystal-lattice contact')]
+            lg2 = fig.legend(handles=hb, frameon=False, fontsize=6.2, loc='lower left',
+                             bbox_to_anchor=(0.75, 0.29), labelspacing=0.6,
+                             handletextpad=0.5, title=f'b: crystal benchmark ({len(BEN)})',
+                             title_fontsize=6.6)
+            lg2._legend_box.align = 'left'
 
         fig.text(0.085, 0.030,
                  'Classes calibrated with this code on crystal structures: tight ≥ 0.60 '
                  '(trypsin–BPTI 0.65), typical complex 0.50–0.60 (antibody–lysozyme '
                  '0.53–0.59), loose < 0.50\n(cyt c peroxidase–cyt c 0.43, CD2–CD58 0.41, '
-                 'most crystal-lattice contacts). Values read ~0.10 below the original sc '
-                 'program; Sc does not predict affinity.',
+                 'most crystal-lattice contacts). Values within ±0.02 of an edge are on the '
+                 'edge. Sc rises with size: read b against\ngrey points of similar area. '
+                 'Values read ~0.10 below the original sc program; Sc does not predict '
+                 'affinity.',
                  fontsize=5.3, color='#8A8A8A', va='bottom', linespacing=1.5)
         save(fig, 'fig_packing')
-
-# ============================================================ packing vs size
-with RPT.guard('fig_packing_size', ok_detail='written'):
-    # Sc rises with interface size (rho ~0.6 over the calibration benchmark): small contacts
-    # cannot reach a high Sc whatever their biology. This figure puts each interface of the
-    # run next to crystal structures of known biology at the SAME size, so a low Sc can be
-    # read as 'small' or as 'poorly fitting for its size'.
-    if not ('sc' in S.columns and S.sc.notna().any()):
-        RPT.skip('fig_packing_size', 'no shape complementarity in step 01')
-        raise runlog.Skip()
-    SHP = S.dropna(subset=['sc'])
-    SHP = SHP[SHP.area > 0]
-    off = args.sc_offset
-    _bench_f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks',
-                            'sc_calibration', 'sc_calibration.csv')
-    BEN = pd.read_csv(_bench_f) if os.path.exists(_bench_f) else None
-    fig = plt.figure(figsize=(7.2, 3.5))
-    ax = fig.add_axes([0.085, 0.15, 0.56, 0.75])
-    for lo, hi, colr, lab in SC_BANDS:
-        lo_, hi_ = max(0.0, lo - off), min(SC_MAX, hi - off)
-        if hi_ > lo_:
-            ax.axhspan(lo_, hi_, facecolor=colr, edgecolor='none', zorder=0)
-            if 0 < lo_ < SC_MAX:
-                ax.axhline(lo_, color='white', lw=1.1, zorder=1)
-    xmin = max(10.0, min(100.0, SHP.area.min() * 0.75))
-    xmax = max(3000.0, SHP.area.max() * 1.3)
-    if BEN is not None:
-        spec_ = BEN.category.isin(['obligate', 'enzyme-inhibitor', 'antibody-antigen'])
-        ax.scatter(BEN.area[spec_], BEN.sc[spec_], s=14, facecolor='#C4C4C4',
-                   edgecolor='white', linewidth=0.4, zorder=2)
-        ax.scatter(BEN.area[~spec_], BEN.sc[~spec_], s=14, facecolor='white',
-                   edgecolor='#A8A8A8', linewidth=0.8, zorder=2)
-    order = list(SHP.groupby('ctg').sc.median().sort_values(ascending=False).index)
-    for c in order:
-        d = SHP[SHP.ctg == c]
-        ax.scatter(d.area, d.sc, s=17, color=CATCOL[c], edgecolor='white',
-                   linewidth=0.4, zorder=4)
-    ax.set_xscale('log')
-    ax.set_xlim(xmin, xmax)
-    ax.set_ylim(0, SC_MAX)
-    ax.set_yticks(np.arange(0, SC_MAX + 0.01, 0.15))
-    _ticks = [t_ for t_ in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000) if xmin <= t_ <= xmax]
-    if len(_ticks) < 3:
-        _ticks = [t_ for t_ in (10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000)
-                  if xmin <= t_ <= xmax]
-    ax.set_xticks(_ticks)
-    ax.set_xticklabels([f'{t_:,}' for t_ in _ticks])
-    ax.xaxis.set_minor_formatter(mpl.ticker.NullFormatter())
-    ax.set_xlabel('buried area per side (Å$^2$)')
-    ax.set_ylabel('shape complementarity  $S_\\mathrm{c}$')
-    ax.set_title('Surface fit against interface size', fontsize=8, loc='left', pad=4,
-                 color=fs.INK)
-    for lo, hi, colr, lab in SC_BANDS:
-        lo_, hi_ = max(0.0, lo - off), min(SC_MAX, hi - off)
-        if hi_ - lo_ > 0.045:
-            ax.text(0.015, (hi_ - 0.012) / SC_MAX, lab.replace('\n', ' '),
-                    transform=ax.transAxes, fontsize=5.4, color='#8A8A8A', ha='left',
-                    va='top', zorder=2)
-    if len(SHP) >= 5 and SHP.area.nunique() > 2:
-        from scipy.stats import spearmanr
-        rho, pv = spearmanr(np.log(SHP.area), SHP.sc)
-        ax.text(0.985, 0.03, f'this model: Spearman ρ = {rho:.2f} (n = {len(SHP)} interfaces)',
-                transform=ax.transAxes, fontsize=5.6, color='#666666', ha='right', va='bottom')
-    tidy(ax)
-    hh = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=CATCOL[c], mec='white',
-                           mew=0.4, label=c) for c in order]
-    lg = fig.legend(handles=hh, frameon=False, fontsize=6.2, loc='upper left',
-                    bbox_to_anchor=(0.665, 0.92), labelspacing=0.5, handletextpad=0.5,
-                    title='interface (this model)', title_fontsize=6.6)
-    lg._legend_box.align = 'left'
-    if BEN is not None:
-        hb = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='#C4C4C4', mec='white',
-                               label='specific complex'),
-              mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='white', mec='#A8A8A8',
-                               mew=0.8, label='weak complex or\ncrystal-lattice contact')]
-        lg2 = fig.legend(handles=hb, frameon=False, fontsize=6.2, loc='lower left',
-                         bbox_to_anchor=(0.665, 0.13), labelspacing=0.6, handletextpad=0.5,
-                         title=f'crystal benchmark ({len(BEN)})', title_fontsize=6.6)
-        lg2._legend_box.align = 'left'
-    fig.text(0.085, 0.015,
-             'Grey: interfaces of known biology measured with the same code '
-             '(benchmarks/sc_calibration). Compare a point with grey points of similar area.',
-             fontsize=5.3, color='#8A8A8A', va='bottom')
-    save(fig, 'fig_packing_size')
 
 # ============================================================ all interfaces
 with RPT.guard('figS1_contact_maps_all', ok_detail='written'):
