@@ -59,6 +59,10 @@ ap.add_argument('--solvation-track', dest='solvation_track', action='store_true'
                      'by default; use --no-solvation-track to leave it out.')
 ap.add_argument('--no-solvation-track', dest='solvation_track', action='store_false',
                 help='drop the ΔG strip from the footprint figures.')
+ap.add_argument('--dg-colours', default=None, metavar='PAYS,COSTS',
+                help='two colours for the burial-ΔG scale of the footprints: the colour for '
+                     'burial that pays (favourable) and for burial that costs, as hex codes or '
+                     'matplotlib names, e.g. "#2C6FAD,#E08214" (the default) or "teal,crimson"')
 ap.add_argument('--no-interaction-track', action='store_true',
                 help='omit the per-residue interaction-type track from the footprint figures')
 ap.add_argument('--network-min', type=int, default=3, metavar='N',
@@ -95,6 +99,11 @@ ap.add_argument('--render-view', default='62,20', metavar='ELEV,AZIM',
                      'used by 05_assemblies.py)')
 args = ap.parse_args()
 MODEL = args.model
+if args.dg_colours:
+    _dgc = [c_.strip() for c_ in args.dg_colours.split(',') if c_.strip()]
+    if len(_dgc) != 2 or not all(mpl.colors.is_color_like(c_) for c_ in _dgc):
+        sys.exit(f'--dg-colours needs two colours separated by a comma, got {args.dg_colours!r}')
+    fs.SOLV_GOOD, fs.SOLV_BAD = (mpl.colors.to_hex(c_) for c_ in _dgc)
 PERLINE = max(20, args.per_line)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import runlog
@@ -120,6 +129,25 @@ ONE.update({n: n[-1].lower() for n in
 # bound ligands named with --ligand-names in step 01 are labelled by that name
 LIGNAME = dict(CFG.get('ligand_names') or {})
 LIGCOL = dict(CFG.get('ligand_colours') or {})
+# ligand pockets from step 01 (absent for models without ligands or older runs)
+LIGRES = (pd.read_csv('ligand_residues.csv', dtype={'chain': str, 'lig_chain': str})
+          if os.path.exists('ligand_residues.csv') and os.path.getsize('ligand_residues.csv') > 5
+          else None)
+LIGPOC = (pd.read_csv('ligand_pockets.csv', dtype={'chain': str})
+          if os.path.exists('ligand_pockets.csv') and os.path.getsize('ligand_pockets.csv') > 5
+          else None)
+_LIG_DEFAULT = ['#8C6239', '#B5853F', '#5E4A3A', '#A0522D', '#7A6A55']
+
+
+def lig_colour(code):
+    if code in LIGCOL:
+        return LIGCOL[code]
+    codes = sorted(LIGRES.lig_resn.unique()) if LIGRES is not None else [code]
+    return _LIG_DEFAULT[codes.index(code) % len(_LIG_DEFAULT)] if code in codes else _LIG_DEFAULT[0]
+
+
+def lig_label(code):
+    return LIGNAME.get(code, code)
 ONE.update({k: v + ' ' for k, v in LIGNAME.items()})
 CLSORD = ['charged', 'polar', 'aromatic', 'aliphatic', 'Gly / Pro', 'nucleotide',
           'ligand', 'other']
@@ -251,9 +279,15 @@ REP = S.sort_values('area', ascending=False).groupby('orbit').first().reset_inde
 
 p = MMCIFParser(QUIET=True) if MODEL.lower().endswith(('.cif', '.mmcif')) else PDBParser(QUIET=True)
 model = p.get_structure('m', MODEL)[0]
+# bound ligands kept by step 01: their heavy atoms, for the 3D renders
+_LIGSET = set(CFG.get('ligand_resn') or [])
+LIGXYZ = collections.defaultdict(list)
 for ch in model:
     for r in list(ch):
         if r.id[0] != ' ':
+            _nm = r.get_resname().strip().upper()
+            if _nm in _LIGSET:
+                LIGXYZ[_nm].extend(a.coord for a in r if (a.element or '').upper() not in ('H', 'D'))
             ch.detach_child(r.id); continue
         for a in [a for a in r if a.element == 'H']:
             r.detach_child(a.get_id())
@@ -592,12 +626,16 @@ def fit_labels(fig):
             for t in leg.get_texts():
                 t.set_text(_wrap(t.get_text(), 26))
     for leg in getattr(fig, 'legends', []):
+        if getattr(leg, '_interacct_header', False):
+            continue
         for t in leg.get_texts():
             t.set_text(_wrap(t.get_text(), 26))
     # A legend in the right-hand column can still run off the canvas with a long protein
     # name: measure it and wrap narrower until it fits.
     W = fig.get_size_inches()[0] * fig.dpi
     for leg in getattr(fig, 'legends', []):
+        if getattr(leg, '_interacct_header', False):
+            continue
         for width in (20, 16, 13, 10):
             fig.canvas.draw()
             if leg.get_window_extent().x1 <= W - 2:
@@ -656,6 +694,10 @@ def save(fig, name):
         fit_labels(fig)
     except Exception:
         pass                                   # cosmetic only: never block a figure
+    try:
+        _place_letters(fig)
+    except Exception as _e:
+        print(f'  panel letters failed on {name}: {_e}', flush=True)
     if os.environ.get('INTERACCT_CHECK_TEXT'):
         try:
             _report_text_clashes(fig, name)
@@ -663,6 +705,142 @@ def save(fig, name):
             print(f'  text check failed on {name}: {_e}', flush=True)
     fig.savefig(name + '.png', dpi=600); fig.savefig(name + '.pdf'); plt.close(fig)
     print('wrote', name, flush=True)
+
+
+# ---------------------------------------------------------------- page header
+# Every multi-panel figure shares one layout: a figure title at the top left, the legend
+# laid out as groups in columns directly under it (as in the footprint figures), then the
+# panels. Panel letters sit at the left edge of the tick labels and each panel title starts
+# just right of its y axis.
+TITLE_FS = 8.5
+_BLANK = mpl.patches.Patch(fc='none', ec='none', label=' ')
+
+
+def group_title(t):
+    """A legend row that is only a bold group heading."""
+    return mpl.patches.Patch(fc='none', ec='none',
+                             label=r'$\bf{' + t.replace(' ', r'\ ') + '}$')
+
+
+def align_group_titles(leg):
+    """Start bold group headings at the left edge of the swatches, not of the text."""
+    try:
+        for col in leg._legend_handle_box.get_children():
+            for row in col.get_children():
+                kids = row.get_children()
+                if len(kids) >= 2 and kids[1]._text.get_text().startswith('$\\bf{'):
+                    kids[0].width = 0
+                    row.sep = 0
+    except Exception:
+        pass                                       # cosmetic only
+
+
+def grouped_legend(fig, groups, x0, y_top, maxrows=5, fontsize=6.2):
+    """groups = [(heading, [handles])]. Each group fills columns of at most `maxrows`
+    entries under its heading; returns the legend (or None if there is nothing to show)."""
+    cols = []
+    for head, hs in groups:
+        hs = list(hs)
+        if not hs:
+            continue
+        for k in range(0, len(hs), maxrows):
+            cols.append([group_title(head) if k == 0 else _BLANK] + hs[k:k + maxrows])
+    if not cols:
+        return None
+    rows = max(len(c) for c in cols)
+    h = [x for c in cols for x in (c + [_BLANK] * (rows - len(c)))]
+    lg = fig.legend(handles=h, frameon=False, fontsize=fontsize, loc='upper left',
+                    ncol=len(cols), bbox_to_anchor=(x0, y_top), handlelength=1.0,
+                    columnspacing=1.6, handletextpad=0.4, labelspacing=0.30)
+    align_group_titles(lg)
+    lg._interacct_header = True                   # sized by add_header: never re-wrapped
+    return lg
+
+
+def add_header(fig, title, groups=(), x0=None, maxrows=5, gap_in=0.34):
+    """Put a figure title and a grouped legend above every axes of `fig`, growing the
+    canvas at the top so the panels keep their size in inches."""
+    W, H = fig.get_size_inches()
+    vis = [a for a in fig.axes if a.get_visible()]
+    if x0 is None:
+        x0 = min(a.get_position().x0 for a in vis) if vis else 0.08
+    # the legend may be too wide for the page: allow more rows per column until it fits
+    fig.canvas.draw()
+    lg = None
+    for mr in range(maxrows, 13):
+        if lg is not None:
+            lg.remove()
+        lg = grouped_legend(fig, groups, x0, 0.99, maxrows=mr)
+        if lg is None:
+            break
+        fig.canvas.draw()
+        if lg.get_window_extent().x1 <= W * fig.dpi - 4:
+            break
+    leg_h = lg.get_window_extent().height / fig.dpi if lg is not None else 0.0
+    head = 0.28 + (leg_h if lg is not None else 0.0) + gap_in
+    top_now = (1 - max(a.get_position().y1 for a in vis)) * H if vis else 0.0
+    H2 = H + head - top_now
+    s = H / H2
+    fig.set_size_inches(W, H2)
+    for a in fig.axes:
+        p = a.get_position()
+        a.set_position([p.x0, p.y0 * s, p.width, p.height * s])
+    for t in fig.texts:
+        if t.get_transform() == fig.transFigure:
+            x_, y_ = t.get_position()
+            t.set_position((x_, y_ * s))
+    for g in fig.legends:
+        if g is lg:
+            continue
+        bb = g.get_bbox_to_anchor()
+        try:
+            x_, y_ = fig.transFigure.inverted().transform((bb.x0, bb.y1))
+            g.set_bbox_to_anchor((x_, y_ * s), transform=fig.transFigure)
+        except Exception:
+            pass
+    fig.text(x0, 1 - 0.10 / H2, title, fontsize=TITLE_FS, ha='left', va='top', color=fs.INK)
+    if lg is not None:
+        lg.set_bbox_to_anchor((x0 - 0.004, 1 - 0.28 / H2), transform=fig.transFigure)
+    return lg
+
+
+def panel(ax, letter, title, fontsize=8):
+    """Panel title starting just right of the y axis; the letter is placed at save time,
+    level with the left edge of the tick labels."""
+    ax.set_title(title, fontsize=fontsize, loc='left', pad=4, color=fs.INK)
+    ax.figure.__dict__.setdefault('_panels', []).append((ax, letter))
+
+
+def _place_letters(fig):
+    pl = fig.__dict__.get('_panels')
+    if not pl:
+        return
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    inv = fig.transFigure.inverted()
+    W = fig.get_size_inches()[0]
+    for ax, letter in pl:
+        bb_ax = ax.get_window_extent(r)
+        ttl = ax._left_title
+        ttl.set_x(0.07 / max(bb_ax.width / fig.dpi, 0.3))      # 0.07 in right of the axis
+        labs = [t for t in ax.get_yticklabels() if t.get_visible() and t.get_text().strip()
+                and bb_ax.y0 - 2 <= t.get_window_extent(r).y0 <= bb_ax.y1 + 2]
+        if labs and ax.yaxis.get_visible():
+            xl = min(t.get_window_extent(r).x0 for t in labs)
+        else:
+            xl = bb_ax.x0 - 0.10 * fig.dpi
+        tb = ttl.get_window_extent(r)
+        if tb.x1 > fig.bbox.x1 - 4 and '\n' not in ttl.get_text():
+            # too long for the page: break at the space nearest the middle
+            t_ = ttl.get_text(); sp = [i for i, ch in enumerate(t_) if ch == ' ']
+            if sp:
+                k = min(sp, key=lambda i: abs(i - len(t_) / 2))
+                ttl.set_text(t_[:k] + '\n' + t_[k + 1:]); ttl.set_linespacing(1.25)
+                fig.canvas.draw(); tb = ttl.get_window_extent(r)
+        # level with the panel title, but never low enough to touch the top tick label
+        x_, y_ = inv.transform((xl, max(tb.y0, bb_ax.y1 + 0.07 * fig.dpi)))
+        fig.text(max(x_, 0.004), y_, letter, fontsize=9, fontweight='bold', color=fs.INK,
+                 ha='left', va='bottom')
 
 
 # ------------------------------------------- per-residue interaction-type profiles
@@ -749,7 +927,21 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
                 if k not in P:
                     P[k] = 0.0
             pivs[e] = P[parts]
-        ymax = max(25.0, np.ceil(max(p.sum(axis=1).max() for p in pivs.values()) / 25) * 25)
+        # surface each residue loses to a bound ligand (its pocket), averaged over the copies
+        # of the environment and drawn on top of the protein partners; the totals, labels and
+        # density stay protein-only
+        ligp = {}
+        if LIGRES is not None:
+            for e in envs:
+                chs = [c for c in env_of if env_of[c] == e and prot.get(c) == ent]
+                sub = LIGRES[LIGRES.chain.isin(chs)]
+                if len(sub):
+                    ligp[e] = (sub.pivot_table(index='resi', columns='lig_resn', values='dsasa',
+                                               aggfunc='sum').reindex(range(lo, hi + 1))
+                               .fillna(0) / max(len(chs), 1))
+        ligkeys = sorted({k for p in ligp.values() for k in p.columns})
+        ymax = max(25.0, np.ceil(max((p.sum(axis=1) + (ligp[e].sum(axis=1) if e in ligp else 0)).max()
+                                     for e, p in pivs.items()) / 25) * 25)
         dmax = max(gaussian_filter1d(p.sum(axis=1).to_numpy(), 3).max() for p in pivs.values())
         iprof = {e: interaction_profile(e, lo, hi) for e in envs} if HAS_INT else {}
         slim = max(1e-9, float(np.percentile(np.abs(list(solv.values())), 97))) if solv else 1.0
@@ -766,7 +958,7 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
         # or the bottom row of the legend lands on the first panel's title.
         n_int_kinds = sum(1 for k in INTORD
                           if HAS_INT and any(iprof[e][k].sum() > 0 for e in envs)) if HAS_INT else 0
-        leg_rows = max(1 + len(parts), (1 + n_int_kinds) if HAS_INT else 0, 4,
+        leg_rows = max(1 + len(parts) + len(ligkeys), (1 + n_int_kinds) if HAS_INT else 0, 4,
                        3 if solv else 0, 3 if cons else 0)
         TOP = 0.34 + 0.108 * leg_rows               # inches: figure title + grouped legend
         BOT = 0.40
@@ -813,6 +1005,13 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
                         fs.sbar(ax, P.index.to_numpy(), v, bottoms=bot, width=1.0,
                                 color=PARTCOL.get(kk, '#999999'), round_pt=1.0, gap_pt=0.35)
                     bot = bot + v
+                for kk in ligkeys:
+                    if e in ligp and kk in ligp[e]:
+                        v = ligp[e][kk].reindex(P.index).fillna(0).to_numpy()
+                        if v.sum() > 0:
+                            fs.sbar(ax, P.index.to_numpy(), v, bottoms=bot, width=1.0,
+                                    color=lig_colour(kk), round_pt=1.0, gap_pt=0.35)
+                        bot = bot + v
                 ch = e[0]
                 ri = np.array([r for r in P.index if s0 <= r <= s1 and (ch, r) in SSc.index]) \
                     if len(SSc) else np.array([])
@@ -927,7 +1126,9 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
                                      label=r'$\bf{' + t.replace(' ', r'\ ') + '}$')
 
         groups = [[title(lab)] + [mpl.patches.Patch(fc=PARTCOL.get(k, '#999999'), ec='none',
-                                                    label=PARTLAB.get(k, str(k))) for k in parts]]
+                                                    label=PARTLAB.get(k, str(k))) for k in parts]
+                  + [mpl.patches.Patch(fc=lig_colour(k), ec='none', label=f'{lig_label(k)} (ligand)')
+                     for k in ligkeys]]
         if HAS_INT:
             g = [title('interaction')]
             g += [mpl.patches.Patch(fc=fs.INTCOL[k], ec='none', label=t)
@@ -946,8 +1147,8 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
                            mpl.patches.Patch(fc=fs.CONSURF[-1], ec='none', label='conserved')])
         rows = max(len(g) for g in groups)
         h = [x for g in groups for x in (g + [BLANK] * (rows - len(g)))]
-        _ttl = fig.text(L, 1 - 0.13 / H, f'{ent} — interface footprint per symmetry-independent '
-                        f'environment', fontsize=8.5, ha='left', va='top', color=fs.INK)
+        _ttl = fig.text(L, 1 - 0.13 / H, f'Interface footprint per symmetry-independent '
+                        f'environment — {ent}', fontsize=8.5, ha='left', va='top', color=fs.INK)
         if solv:
             # shrink (down to 6.5 pt) so the title stops short of the ΔG colour bar
             _lim = (0.985 - 1.35 / 7.2 - 0.015) * fig.get_size_inches()[0] * fig.dpi
@@ -958,11 +1159,12 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
                 _ttl.set_fontsize(max(6.5, 8.5 * (_lim - _x0) / (_x1 - _x0)))
                 fig.canvas.draw()
                 if _ttl.get_window_extent().x1 > _lim:
-                    _ttl.set_text(f'{ent} —\ninterface footprint per symmetry-independent environment')
-        fig.legend(handles=h, frameon=False, fontsize=6.2, loc='upper left',
-                   ncol=len(groups), bbox_to_anchor=(L, 1 - 0.26 / H),
-                   handlelength=1.0, columnspacing=1.6, handletextpad=0.4,
-                   labelspacing=0.30)
+                    _ttl.set_text(f'Interface footprint per symmetry-independent environment\n— {ent}')
+        _flg = fig.legend(handles=h, frameon=False, fontsize=6.2, loc='upper left',
+                          ncol=len(groups), bbox_to_anchor=(L, 1 - 0.26 / H),
+                          handlelength=1.0, columnspacing=1.6, handletextpad=0.4,
+                          labelspacing=0.30)
+        align_group_titles(_flg)
         if solv:
             # a continuous quantity needs a scale, not two swatches
             cb_w, cb_h, cb_top = 1.35, 0.085, 0.34
@@ -986,6 +1188,110 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
     for i, e in enumerate(ENTS, start=1):
         if len(ENV[ENV.entity_name == e]):
             footprint_fig(e, f'fig{i}_{e}_footprints')
+
+# ============================================================ ligand pockets
+with RPT.guard('fig_ligands', ok_detail='written'):
+    # The contact analysis is between chains, so a cofactor bound inside one chain (haem in
+    # a globin) never appears in it. This figure is the ligand's own view: every residue it
+    # buries, averaged over the copies of its site, with metal coordination and polar contacts.
+    if LIGRES is None or not len(LIGRES):
+        RPT.skip('fig_ligands', 'no ligand in the model')
+        raise runlog.Skip()
+    # Bars are coloured by the strongest contact the residue makes with the ligand (in at
+    # least one copy of the site); the residue's identity is in its tick label.
+    _LKC = [('metal', 'metal bond (≤ 2.8 Å)', fs.INK),
+            ('salt', 'salt bridge (charged N–anionic O < 4 Å)', fs.INTCOL['salt']),
+            ('polar', 'hydrogen bond (N/O–N/O ≤ 3.5 Å)', fs.INTCOL['hbond']),
+            ('apolar', 'apolar contact (C/S–C/S ≤ 4 Å)', fs.INTCOL['phob']),
+            ('close', 'other atom contact ≤ 4 Å (polar–apolar)', '#B5B5B5'),
+            ('buried', 'surface buried, no atom within 4 Å', '#E1E1E1')]
+    _LKCOL = {k: c for k, _l, c in _LKC}
+
+    def _lig_kind(r):
+        if r.co > 0:
+            return 'metal'
+        if r.sb > 0:
+            return 'salt'
+        if r.hb > 0:
+            return 'polar'
+        if r.ap > 0:
+            return 'apolar'
+        return 'close' if r.dmin <= 4.0 else 'buried'
+
+    LR = LIGRES.copy()
+    if 'n_saltbridge' not in LR.columns:          # tables from before salt bridges were typed
+        LR['n_saltbridge'] = 0
+    LR['host_env'] = LR.lig_chain.map(env_of)
+    LR['res_env'] = LR.chain.map(env_of)
+    LR = LR.dropna(subset=['host_env', 'res_env'])
+    PANELS = []
+    for (code, henv), g in LR.groupby(['lig_resn', 'host_env'], sort=False):
+        ncp = g[['lig_chain', 'lig_resi']].drop_duplicates().shape[0]
+        agg = (g.groupby(['res_env', 'resi', 'resn'])
+                .agg(dsasa=('dsasa', 'sum'), hb=('n_hbond', 'sum'), co=('n_coord', 'sum'),
+                     sb=('n_saltbridge', 'sum'),
+                     ap=('n_apolar', 'sum'), dmin=('min_dist', 'min'),
+                     chain=('chain', 'first')).reset_index())
+        for k_ in ('dsasa', 'hb', 'co', 'ap', 'sb'):
+            agg[k_] = agg[k_] / ncp
+        agg = agg[(agg.dsasa >= 1.0) | (agg.hb > 0) | (agg.co > 0) | (agg.sb > 0)]
+        agg['own'] = agg.res_env == henv
+        agg = agg.sort_values(['own', 'res_env', 'resi'], ascending=[False, True, True])
+        pk = (LIGPOC[(LIGPOC.resn == code) & (LIGPOC.chain.map(env_of) == henv)]
+              if LIGPOC is not None else None)
+        PANELS.append((code, henv, ncp, agg.reset_index(drop=True), pk))
+    _ph = 1.05
+    _FHL = 1.17 + len(PANELS) * (_ph + 0.80)
+    fig = plt.figure(figsize=(7.2, _FHL))
+    gs = fig.add_gridspec(len(PANELS), 1, left=0.085, right=0.985, top=1 - 0.30 / _FHL,
+                          bottom=0.84 / _FHL, hspace=0.80 / _ph)
+    ymax = max(max(float(a.dsasa.max()) for _, _, _, a, _ in PANELS) * 1.30, 10.0)
+    used_cls = set()
+    for i, (code, henv, ncp, agg, pk) in enumerate(PANELS):
+        ax = fig.add_subplot(gs[i, 0])
+        x = np.arange(len(agg))
+        ax.set_xlim(-0.8, max(len(agg), 8) - 0.2); ax.set_ylim(0, ymax); fig.canvas.draw()
+        for xi, r in zip(x, agg.itertuples()):
+            kd = _lig_kind(r); used_cls.add(kd)
+            if r.dsasa > 0:
+                fs.sbar(ax, [xi], [r.dsasa], width=0.78, color=_LKCOL[kd], round_pt=1.2)
+            _nk = {'metal': r.co, 'salt': r.sb, 'polar': r.hb}.get(kd, 0)
+            if _nk >= 1.5:
+                ax.text(xi, r.dsasa + ymax * 0.025, f'{_nk:.0f}', fontsize=4.8,
+                        ha='center', va='bottom', color=_LKCOL[kd])
+        ax.set_xticks(x)
+        _one = [ONE.get(r.resn, r.resn[:1]).strip() for r in agg.itertuples()]
+        ax.set_xticklabels([f'{o_}{" " if len(o_) > 1 else ""}{r.resi}'
+                            for o_, r in zip(_one, agg.itertuples())],
+                           rotation=90, fontsize=5.4)
+        for lbl, r in zip(ax.get_xticklabels(), agg.itertuples()):
+            lbl.set_color(DARK.get(prot.get(r.chain), '#555555'))
+            if not r.own:
+                lbl.set_fontstyle('italic')
+        ax.set_ylabel(f'buried by\n{lig_label(code)} (Å$^2$)', fontsize=6.6)
+        ax.tick_params(axis='x', length=1.5, pad=1.5)
+        ttl = f'{lig_label(code)} in {ENVLAB.get(henv, henv)}  ({ncp} {"copy" if ncp == 1 else "copies"})'
+        if pk is not None and len(pk):
+            ttl += (f'  ·  {100 * pk.ligand_buried_frac.mean():.0f} % of the ligand buried'
+                    f'  ·  {pk.protein_area_buried.mean():.0f} Å$^2$ of protein'
+                    f'  ·  {pk.n_coord.mean():.0f} metal bond{"s" if round(pk.n_coord.mean()) != 1 else ""}')
+            _nsb = pk.n_saltbridge.mean() if 'n_saltbridge' in pk.columns else 0.0
+            if _nsb >= 0.5:
+                ttl += f'  ·  {_nsb:.0f} salt bridge{"s" if round(_nsb) != 1 else ""}'
+            ttl += f'  ·  {pk.n_hbond.mean():.0f} H-bond{"s" if round(pk.n_hbond.mean()) != 1 else ""}'
+        panel(ax, chr(ord('a') + i), ttl, fontsize=7.2)
+        tidy(ax)
+        if (~agg.own).any():
+            ax.axvline(int((agg.own).sum()) - 0.5, color='#CCCCCC', lw=0.6, ls=(0, (3, 2)))
+    hc = [mpl.patches.Patch(fc=c, ec='none', label=l) for k, l, c in _LKC if k in used_cls]
+    fig.text(0.085, 0.012, 'Bars: surface each residue loses to the ligand, mean over the copies of '
+             'the site, coloured by the strongest contact it makes in any copy\n(metal > salt bridge > '
+             'H-bond > apolar > other); numbers: count of such bonds when more than one. Residues '
+             'of the host chain first; after the dashed line,\nresidues of other chains (italic). '
+             'Per-residue counts of every contact type are in ligand_residues.csv.',
+             fontsize=5.2, color='#8A8A8A', ha='left', va='bottom', linespacing=1.4)
+    add_header(fig, 'Ligand pockets', [('strongest contact with the ligand', hc)], maxrows=3)
+    save(fig, 'fig_ligands')
 
 # ============================================================ architecture
 with RPT.guard('fig_architecture', ok_detail='written'):
@@ -1044,11 +1350,13 @@ with RPT.guard('fig_architecture', ok_detail='written'):
     _pt2y = 2.0 / (_KH * 72.0)
     _axk.fill_between(_aa, -_half * _pt2y, _half * _pt2y, facecolor='#C9CDD2',
                       edgecolor='none')
-    _step = 10 ** np.floor(np.log10(_amax))
-    if _amax / _step < 2:
-        _step /= 2
-    for _v in np.arange(_step, _amax * 1.001, _step):
-        _axk.text(_v, -0.85, f'{_v:,.0f}', fontsize=5.0, ha='center', va='top',
+    def _nice(v):                                   # two significant figures, never above v
+        if v <= 0:
+            return 0.0
+        p = 10 ** (np.floor(np.log10(v)) - 1)
+        return float(np.floor(v / p) * p)
+    for _v, _ha in ((0.0, 'left'), (_nice(_amax / 2), 'center'), (_nice(_amax), 'right')):
+        _axk.text(_v, -0.85, f'{_v:,.0f}', fontsize=5.0, ha=_ha, va='top',
                   color=fs.INK, alpha=0.75)
     _axk.text(0, 1.0, 'buried area (Å$^2$)', fontsize=5.8, ha='left', va='bottom',
               color=fs.INK)
@@ -1100,10 +1408,10 @@ def refit_bars(fig, gs, legs, nrows, head=0.50, foot=0.52, lg_x=0.815, lg_gap=0.
 # ============================================================ inventory
 with RPT.guard('fig_inventory', ok_detail='written'):
     _rows = sorted(set(BUDG.env), key=lambda e: (ENTS.index(prot[e[0]]), e))
-    _FH, _TOP, _BOT = bar_geom(len(_rows), head=0.50, foot=1.00)
+    _FH, _TOP, _BOT = bar_geom(len(_rows), head=0.50, foot=0.80)
     fig = plt.figure(figsize=(7.2, _FH))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.05], wspace=0.42,
-                          left=0.085, right=0.795, top=_TOP, bottom=_BOT)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.36,
+                          left=0.085, right=0.965, top=_TOP, bottom=_BOT)
     ax = fig.add_subplot(gs[0, 0])
     for i, c in enumerate(CATS):
         v = ORBC[ORBC.ctg == c].area.values
@@ -1116,7 +1424,7 @@ with RPT.guard('fig_inventory', ok_detail='written'):
     ax.set_xticklabels(CATS, fontsize=6.2, rotation=36, ha='right', rotation_mode='anchor')
     ax.set_ylabel('buried area per interface (Å$^2$)')
     ax.set_ylim(0, ORBC.area.max() * 1.20); ax.set_xlim(-0.9, len(CATS) - 0.1)
-    ax.set_title('a   One dot = one symmetry-unique interface', fontsize=8, loc='left', pad=4, color=fs.INK)
+    panel(ax, 'a', 'One dot = one symmetry-unique interface')
     tidy(ax)
     ax2 = fig.add_subplot(gs[0, 1])
     rows = _rows
@@ -1136,16 +1444,11 @@ with RPT.guard('fig_inventory', ok_detail='written'):
     for lbl, e in zip(ax2.get_yticklabels(), rows):
         lbl.set_color(DARK[prot[e[0]]])
     ax2.set_xlabel('buried area per subunit (Å$^2$)')
-    ax2.set_title('b   Interface budget of each symmetry-independent subunit',
-                  fontsize=8, loc='left', pad=4, color=fs.INK)
+    panel(ax2, 'b', 'Interface budget per independent subunit')
     tidy(ax2)
     _used = [p_ for p_ in BKEYS if BUD[p_].sum() > 0]
     hh = [mpl.patches.Patch(fc=BCOL[p_], ec='none', label=f'buried by {BLAB_[p_]}') for p_ in _used]
-    lg = fig.legend(handles=hh, frameon=False, fontsize=6.4, loc='upper left',
-                    bbox_to_anchor=(0.808, _TOP - 0.02), handlelength=1.1, labelspacing=0.5,
-                    title='partner', title_fontsize=6.8)
-    lg._legend_box.align = 'left'
-    refit_bars(fig, gs, [lg], len(_rows), head=0.50, foot=1.00, lg_x=0.808)
+    refit_bars(fig, gs, [], len(_rows), head=0.50, foot=0.80)
     _W, _H0 = fig.get_size_inches()
     _MINA = 1.6                                   # inches: minimum height of the dot plot
     _pa, _pb = ax.get_position(), ax2.get_position()
@@ -1157,18 +1460,18 @@ with RPT.guard('fig_inventory', ok_detail='written'):
         _y1 = 1 - _top_in / _H1
         ax.set_position([_pa.x0, _y1 - _MINA / _H1, _pa.width, _MINA / _H1])
         ax2.set_position([_pb.x0, _y1 - _hb_in / _H1, _pb.width, _hb_in / _H1])
-        lg.set_bbox_to_anchor((0.808, _y1 - 0.01), transform=fig.transFigure)
+    add_header(fig, 'Interface inventory', [('partner', hh)])
     save(fig, 'fig_inventory')
 
 # ============================================================ chemistry
 with RPT.guard('fig_chemistry', ok_detail='written'):
-    present = [c for c in CLSORD if c in COMP.columns and COMP[c].sum() > 0]
+    present = [c for c in CLSORD if c in COMP.columns and COMP[c].max() > 0.002]
     _HEAD = 0.62 if LOWCONF else 0.50
     _FOOT = 0.84 if 'phob' in DEN.columns else 0.52   # the footnote needs its own band
     _FH, _TOP, _BOT = bar_geom(len(CATS), head=_HEAD, foot=_FOOT)
     fig = plt.figure(figsize=(7.2, _FH))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1], wspace=0.52,
-                          left=0.165, right=0.80, top=_TOP, bottom=_BOT)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1], wspace=0.30,
+                          left=0.165, right=0.90, top=_TOP, bottom=_BOT)
     y = np.arange(len(CATS))[::-1]
     ax = fig.add_subplot(gs[0, 0]); ax.set_xlim(0, 1.0); bar_ylim(ax, len(CATS), len(CATS))
     fig.canvas.draw()
@@ -1182,7 +1485,7 @@ with RPT.guard('fig_chemistry', ok_detail='written'):
             left += w
     ax.set_yticks(y); ax.set_yticklabels(CATS, fontsize=6.4)
     ax.set_xlabel('fraction of buried interface area'); ax.set_xticks([0, .25, .5, .75, 1])
-    ax.set_title('a   Chemistry of the buried surface', fontsize=8, loc='left', pad=4, color=fs.INK)
+    panel(ax, 'a', 'Chemistry of the buried surface')
     tidy(ax)
     ax2 = fig.add_subplot(gs[0, 1])
     _IK = ['salt', 'hbond', 'stack', 'catpi'] + (['phob'] if 'phob' in DEN.columns else [])
@@ -1203,28 +1506,23 @@ with RPT.guard('fig_chemistry', ok_detail='written'):
                  color='#555555')
     ax2.set_yticks(y); ax2.set_yticklabels([])
     ax2.set_xlabel('interactions per 1000 Å$^2$ buried')
-    ttl = 'b   Interactions' if 'phob' in _IK else 'b   Directional interactions'
+    ttl = 'Interactions' if 'phob' in _IK else 'Directional interactions'
     if LOWCONF:
-        ttl += f'\n     ({LOWTXT})'
-    ax2.set_title(ttl, fontsize=8, loc='left', pad=4, color=fs.INK)
+        ttl += f'\n({LOWTXT})'
+    panel(ax2, 'b', ttl)
     tidy(ax2)
     h1 = [mpl.patches.Patch(fc=fs.CLSCOL.get(c, '#AAAAAA'), ec='none', label=c) for c in present]
-    l1 = fig.legend(handles=h1, frameon=False, fontsize=6.3, loc='upper left',
-                    bbox_to_anchor=(0.815, _TOP - 0.02), handlelength=1.1, labelspacing=0.45,
-                    title='residue class', title_fontsize=6.8); l1._legend_box.align = 'left'
     h2 = [mpl.patches.Patch(fc=fs.INTCOL[k], ec='none',
                             label=BLAB[k] if k != 'phob' else 'hydrophobic contact')
           for k in _IK]
-    l2 = fig.legend(handles=h2, frameon=False, fontsize=6.3, loc='upper left',
-                    bbox_to_anchor=(0.815, _TOP - 0.40), handlelength=1.1, labelspacing=0.45,
-                    title='interaction type', title_fontsize=6.8); l2._legend_box.align = 'left'
-    _fh = refit_bars(fig, gs, [l1, l2], len(CATS), head=_HEAD, foot=_FOOT, lg_x=0.828)
+    _fh = refit_bars(fig, gs, [], len(CATS), head=_HEAD, foot=_FOOT)
     if 'phob' in _IK:
         # hung just under the x labels, wherever the legend column puts the axes
         fig.text(0.165, ax.get_position().y0 - 0.50 / _fh, 'b: salt bridges, hydrogen bonds, stacking and cation–π are '
                  f'counted per bond; hydrophobic contacts per residue pair with ≥ {CFG.get("phobic_min", 3)} apolar\n'
                  'atom contacts. The label gives bonds + hydrophobic pairs.', fontsize=5.2,
                  color='#888888', ha='left', va='top', linespacing=1.4)
+    add_header(fig, 'Interface chemistry', [('residue class', h1), ('interaction type', h2)])
     save(fig, 'fig_chemistry')
 
 # ============================================================ contact maps
@@ -1250,9 +1548,21 @@ with RPT.guard('fig_contact_maps', ok_detail='written'):
             return None, None, None
         sub = D[np.ix_(m1, m2)]; l1 = np.array(r1)[m1]; l2 = np.array(r2)[m2]
         f1, f2 = prot[c1], prot[c2]
+        # darker = closer: on a white page a pale cell reads as "almost no contact"
+        _cm = mpl.colors.LinearSegmentedColormap.from_list(
+            'close', [DARK[f1], fs.blend(DARK[f1], '#FFFFFF', 0.86)])
+        _nm = mpl.colors.Normalize(vmin=2.5, vmax=6.0, clip=True)
         pm = ax.pcolormesh(np.arange(len(l2) + 1), np.arange(len(l1) + 1),
-                           np.ma.masked_invalid(sub), cmap=fs.ramp(DARK[f1]),
-                           vmin=2.5, vmax=6.0, linewidth=0, rasterized=True)
+                           np.ma.masked_invalid(sub), cmap=_cm, norm=_nm,
+                           linewidth=0, rasterized=True)
+
+        def _ink(y_, x_):
+            # white symbols on dark (close) cells, dark symbols on pale ones
+            v = sub[y_, x_]
+            if np.isnan(v):
+                return fs.BOND
+            r_, g_, b_, _a = _cm(_nm(v))
+            return '#FFFFFF' if 0.299 * r_ + 0.587 * g_ + 0.114 * b_ < 0.55 else fs.BOND
         bb = ax.get_window_extent()
         cell = min(bb.width / len(l2), bb.height / len(l1)) / ax.figure.dpi * 72
         md = float(np.clip(0.34 * cell, 0.7, 2.6)); mt = float(np.clip(0.62 * cell, 1.3, 3.6))
@@ -1266,13 +1576,18 @@ with RPT.guard('fig_contact_maps', ok_detail='written'):
                     if a not in l1 or b not in l2:
                         continue
                     x = np.where(l2 == b)[0][0]; y = np.where(l1 == a)[0][0]
+                    _c = _ink(y, x)
                     if src is Bk and row.kind == 'saltbridge':
                         ax.add_patch(mpl.patches.Rectangle((x, y), 1, 1, fc='none', ec=fs.BOND,
-                                                           lw=lw, zorder=5, joinstyle='round'))
+                                                           lw=lw * 1.6, zorder=5, joinstyle='round'))
+                        if _c != fs.BOND:            # light inner rim so it shows on dark cells
+                            ax.add_patch(mpl.patches.Rectangle(
+                                (x + 0.12, y + 0.12), 0.76, 0.76, fc='none', ec=_c, lw=lw * 0.8,
+                                zorder=5, joinstyle='round'))
                     elif src is Bk:
-                        ax.plot(x + .5, y + .5, marker='o', ms=md, color=fs.BOND, zorder=4)
+                        ax.plot(x + .5, y + .5, marker='o', ms=md, color=_c, zorder=4)
                     else:
-                        ax.plot(x + .5, y + .5, marker='^', ms=mt, mfc='none', mec=fs.BOND,
+                        ax.plot(x + .5, y + .5, marker='^', ms=mt, mfc='none', mec=_c,
                                 mew=0.6, zorder=5)
         s1, s2 = max(1, len(l1) // tick_every), max(1, len(l2) // tick_every)
         ax.set_yticks(np.arange(len(l1))[::s1] + .5)
@@ -1293,14 +1608,16 @@ with RPT.guard('fig_contact_maps', ok_detail='written'):
     top3 = REP.sort_values('area', ascending=False).head(3)
     fig, axs = plt.subplots(1, len(top3), figsize=(7.2, 2.95), squeeze=False)
     axs = axs[0]
-    fig.subplots_adjust(left=0.065, right=0.975, top=0.90, bottom=0.30, wspace=0.52)
+    fig.subplots_adjust(left=0.065, right=0.935, top=0.80, bottom=0.30, wspace=0.60)
+    fig.text(0.065, 0.975, 'Contact maps', fontsize=TITLE_FS, ha='left', va='top', color=fs.INK)
     fig.canvas.draw()
     pm = None
     for ax, (_, r) in zip(axs, top3.iterrows()):
         pm, _, _ = draw_map(ax, r.c1, r.c2)
         ax.set_xlabel(f'residue, chain {r.c2}  ({prot[r.c2]})', color=DARK[prot[r.c2]])
         ax.set_ylabel(f'residue, chain {r.c1}  ({prot[r.c1]})', color=DARK[prot[r.c1]])
-        ax.set_title(f'{r.ctg}  ·  {r.area:.0f} Å$^2$', fontsize=8, loc='left', pad=3, color=fs.INK)
+        ax.set_title(f'{r.ctg}\n{r.c1}–{r.c2}  ·  {r.area:.0f} Å$^2$', fontsize=7.4, loc='left',
+                     pad=3, color=fs.INK, linespacing=1.3)
         cb = fig.colorbar(pm, ax=ax, fraction=0.045, pad=0.03)
         cb.set_ticks([3, 4, 5, 6]); cb.ax.tick_params(labelsize=5.2, length=2, colors='#888888')
         for sp in cb.ax.spines.values():
@@ -1320,8 +1637,8 @@ with RPT.guard('fig_area_partition', ok_detail='written'):
     _N = max(len(catsum), _RB - 0.6)
     _FH, _TOP, _BOT = bar_geom(_N, head=0.50, foot=0.56)
     fig = plt.figure(figsize=(7.2, _FH))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.12, 1.0], wspace=0.52,
-                          left=0.20, right=0.785, top=_TOP, bottom=_BOT)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.12, 1.0], wspace=0.40,
+                          left=0.20, right=0.94, top=_TOP, bottom=_BOT)
     ax = fig.add_subplot(gs[0, 0]); y = np.arange(len(catsum))[::-1]
     _pmax = 100 * catsum.max() / TOT
     _xmax = 100.0 if _pmax > 60 else max(46.0, _pmax * 1.55)
@@ -1343,7 +1660,7 @@ with RPT.guard('fig_area_partition', ok_detail='written'):
     ax.set_xlabel('share of all buried surface in the model (%)')
     if _xmax == 100.0:
         ax.set_xticks([0, 25, 50, 75, 100])
-    ax.set_title(f'a   Total buried surface = {TOT:,.0f} Å$^2$', fontsize=8, loc='left', pad=4, color=fs.INK)
+    panel(ax, 'a', f'Total buried surface = {TOT:,.0f} Å$^2$')
     tidy(ax)
     ax2 = fig.add_subplot(gs[0, 1])
     # Rows sit further apart than in panel a: above each bar there is a thin bar per partner
@@ -1385,16 +1702,13 @@ with RPT.guard('fig_area_partition', ok_detail='written'):
     for lbl, e in zip(ax2.get_yticklabels(), ENTS):
         lbl.set_color(DARK[e])
     ax2.set_xlabel('share of that subunit’s buried surface (%)'); ax2.set_xticks([0, 25, 50, 75, 100])
-    ax2.set_title('b   Interface budget', fontsize=8, loc='left', pad=4, color=fs.INK)
+    panel(ax2, 'b', 'Interface budget')
     tidy(ax2)
     _used = [p_ for p_ in BKEYS if BUD[p_].sum() > 0]
     hh = [mpl.patches.Patch(fc=BCOL[p_], ec='none', label=f'with {BLAB_[p_]}') for p_ in _used]
     if SUB_BUDGET:
         hh.append(mpl.patches.Patch(fc='#BDBDBD', ec='none', label='thin bar: subunits\nof one molecule together'))
-    lg = fig.legend(handles=hh, frameon=False, fontsize=6.4, loc='upper left',
-                    bbox_to_anchor=(0.80, _TOP - 0.02), handlelength=1.1, labelspacing=0.5,
-                    title='partner', title_fontsize=6.8); lg._legend_box.align = 'left'
-    refit_bars(fig, gs, [lg], _N, head=0.50, foot=0.56, lg_x=0.80)
+    refit_bars(fig, gs, [], _N, head=0.50, foot=0.56)
     # The two panels count different things - interface categories on the left, entities on
     # the right - so they get their OWN axes heights at the shared row pitch, hung from the
     # same top line. Stretching the short one to match the tall one leaves a block of empty
@@ -1402,14 +1716,15 @@ with RPT.guard('fig_area_partition', ok_detail='written'):
     _pos = ax2.get_position()
     _h2 = ROW_IN * _RB / fig.get_size_inches()[1]
     ax2.set_position([_pos.x0, _pos.y1 - _h2, _pos.width, _h2])
+    add_header(fig, 'Buried-area partition', [('partner', hh)])
     save(fig, 'fig_area_partition')
 
 
 # ============================================================ packing quality
 with RPT.guard('fig_packing', ok_detail='written'):
-    # Buried area says how MUCH surface is hidden; Sc and the gap index say how WELL the two
-    # surfaces fit. A large interface with a low Sc and a wide gap is a loose contact, which
-    # is a different structural claim from a small, tightly interdigitated one.
+    # Buried area says how MUCH surface is hidden; Sc says how WELL the two surfaces fit.
+    # A large interface with a low Sc is a loose contact, which is a different structural
+    # claim from a small, tightly interdigitated one.
     #
     # Classes, calibrated with THIS code (same radii, heavy atoms, 0.5 A grid) on crystal
     # structures of known biology (benchmarks/sc_calibration):
@@ -1438,83 +1753,94 @@ with RPT.guard('fig_packing', ok_detail='written'):
         order = list(SHP.groupby('ctg').sc.median().sort_values(ascending=False).index)
         # b plots Sc against buried area over the crystal benchmark: Sc rises with interface
         # size (rho ~0.6 over the benchmark), so a low Sc is read against interfaces of known
-        # biology of the SAME size. The gap index stays in interface_shape.csv and the step
-        # 02 tables; it is not plotted because over the benchmark it does not separate
-        # specific from non-specific interfaces (AUC 0.56) and is uncorrelated with Sc.
+        # biology of the SAME size.
         _bench_f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks',
                                 'sc_calibration', 'sc_calibration.csv')
         BEN = pd.read_csv(_bench_f) if os.path.exists(_bench_f) else None
-        fig = plt.figure(figsize=(7.2, 4.1))
-        gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.30,
-                              left=0.085, right=0.735, top=0.905, bottom=0.295)
+        BEN_CATS = [('obligate', 'obligate oligomer'), ('enzyme-inhibitor', 'enzyme–inhibitor'),
+                    ('antibody-antigen', 'antibody–antigen'), ('weak/transient', 'weak / transient'),
+                    ('crystal contact', 'crystal lattice')]
+        _two = BEN is not None
+        fig = plt.figure(figsize=(7.2, 6.2 if _two else 3.3))
+        gs = fig.add_gridspec(2 if _two else 1, 2, width_ratios=[1.0, 1.25], wspace=0.22,
+                              hspace=0.80, left=0.085, right=0.975,
+                              top=0.93, bottom=0.17 if _two else 0.27)
 
         def band_edges():
             for lo, hi, col, lab in SC_BANDS:
                 yield max(0.0, lo - off), min(SC_MAX, hi - off), col, lab
 
-        ax = fig.add_subplot(gs[0, 0])
-        for lo, hi, col, lab in band_edges():
-            if hi > lo:
-                ax.axhspan(lo, hi, facecolor=col, edgecolor='none', zorder=0)
-        for lo, hi, col, lab in band_edges():            # white rule between the classes
-            if 0 < lo < SC_MAX:
-                ax.axhline(lo, color='white', lw=1.1, zorder=1)
-        if SC_REF is not None and SC_REF - off < SC_MAX:
-            ax.axhline(SC_REF - off, color='#6B6B6B', lw=0.9, ls=(0, (4, 2.5)), zorder=2)
-        for i, c in enumerate(order):
-            v = SHP[SHP.ctg == c].sc.values
-            jit = np.linspace(-0.19, 0.19, len(v)) if len(v) > 1 else np.array([0.0])
-            ax.scatter(i + jit, v, s=11, color=CATCOL[c], edgecolor='white',
-                       linewidth=0.35, zorder=4)
-            ax.plot([i - 0.30, i + 0.30], [np.median(v)] * 2, color=fs.INK, lw=1.3, zorder=5)
-        ax.set_xticks(range(len(order)))
-        ax.set_xticklabels(order, rotation=38, ha='right', fontsize=5.9)
-        ax.set_xlim(-0.62, len(order) - 0.4 + 1.30)
-        ax.set_ylim(0, SC_MAX)
-        ax.set_yticks(np.arange(0, SC_MAX + 0.01, 0.15))
-        ax.set_ylabel('shape complementarity  $S_\\mathrm{c}$')
-        ax.set_title('a   Surface fit', fontsize=8, loc='left',
-                     pad=4, color=fs.INK)
-        tidy(ax)
-        for lo, hi, col, lab in band_edges():          # hung from the top of each zone
-            if hi - lo > 0.045:
-                ax.text(len(order) - 0.4 + 1.30 - 0.08, hi - 0.012, lab, fontsize=5.4,
-                        color='#8A8A8A', ha='right', va='top', linespacing=1.25,
-                        multialignment='right', zorder=2)
-
-
-        ax2 = fig.add_subplot(gs[0, 1], sharey=ax)
-        for lo, hi, colr, lab in band_edges():
-            if hi > lo:
-                ax2.axhspan(lo, hi, facecolor=colr, edgecolor='none', zorder=0)
+        def bands(ax_, labels_at=None):
+            for lo, hi, col, lab in band_edges():
+                if hi > lo:
+                    ax_.axhspan(lo, hi, facecolor=col, edgecolor='none', zorder=0)
                 if 0 < lo < SC_MAX:
-                    ax2.axhline(lo, color='white', lw=1.1, zorder=1)
+                    ax_.axhline(lo, color='white', lw=1.1, zorder=1)
+            if labels_at is not None:                    # hung from the top of each zone
+                for lo, hi, col, lab in band_edges():
+                    if hi - lo > 0.045:
+                        ax_.text(labels_at, hi - 0.012, lab, fontsize=5.4, color='#8A8A8A',
+                                 ha='right', va='top', linespacing=1.25,
+                                 multialignment='right', zorder=2)
+
+        def strip(ax_, i, v, color, open_=False, s=11):
+            jit = np.linspace(-0.19, 0.19, len(v)) if len(v) > 1 else np.array([0.0])
+            if open_:
+                ax_.scatter(i + jit, v, s=s, facecolor='white', edgecolor=color,
+                            linewidth=0.8, zorder=4)
+            else:
+                ax_.scatter(i + jit, v, s=s, color=color, edgecolor='white',
+                            linewidth=0.35, zorder=4)
+            ax_.plot([i - 0.30, i + 0.30], [np.median(v)] * 2, color=fs.INK, lw=1.3, zorder=5)
+
+        def sc_axis(ax_):
+            ax_.set_ylim(0, SC_MAX)
+            ax_.set_yticks(np.arange(0, SC_MAX + 0.01, 0.15))
+            ax_.set_ylabel('shape complementarity  $S_\\mathrm{c}$')
+
         SHA = SHP[SHP.area > 0]
         xmin = max(10.0, min(100.0, SHA.area.min() * 0.75))
         xmax = max(3000.0, SHA.area.max() * 1.3)
-        if BEN is not None:
-            spec_ = BEN.category.isin(['obligate', 'enzyme-inhibitor', 'antibody-antigen'])
-            ax2.scatter(BEN.area[spec_], BEN.sc[spec_], s=13, facecolor='#C4C4C4',
-                        edgecolor='white', linewidth=0.4, zorder=2)
-            ax2.scatter(BEN.area[~spec_], BEN.sc[~spec_], s=13, facecolor='white',
-                        edgecolor='#A8A8A8', linewidth=0.8, zorder=2)
+        if _two:
+            xmin = min(xmin, 0.75 * float(BEN.area.min()))
+            xmax = max(xmax, 1.3 * float(BEN.area.max()))
+
+        def area_axis(ax_):
+            ax_.set_xscale('log')
+            ax_.set_xlim(xmin, xmax)
+            _ticks = [t_ for t_ in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000)
+                      if xmin <= t_ <= xmax]
+            if len(_ticks) < 3:
+                _ticks = [t_ for t_ in (10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000,
+                                        5000) if xmin <= t_ <= xmax]
+            ax_.set_xticks(_ticks)
+            ax_.set_xticklabels([f'{t_:,}' for t_ in _ticks])
+            ax_.xaxis.set_minor_formatter(mpl.ticker.NullFormatter())
+            ax_.set_xlabel('buried area per side (Å$^2$)')
+
+        # ---- a: this model only, by interface category
+        ax = fig.add_subplot(gs[0, 0])
+        _xr = len(order) - 0.4 + 1.30
+        bands(ax, labels_at=_xr - 0.08)
+        for i, c in enumerate(order):
+            strip(ax, i, SHP[SHP.ctg == c].sc.values, CATCOL[c])
+        ax.set_xticks(range(len(order)))
+        ax.set_xticklabels(order, rotation=38, ha='right', fontsize=5.9)
+        ax.set_xlim(-0.62, _xr)
+        sc_axis(ax)
+        panel(ax, 'a', 'Surface fit of each interface')
+        tidy(ax)
+
+        # ---- b: this model only, against interface size
+        ax2 = fig.add_subplot(gs[0, 1], sharey=ax)
+        bands(ax2)
         for c in order:
             d = SHA[SHA.ctg == c]
-            ax2.scatter(d.area, d.sc, s=15, color=CATCOL[c], edgecolor='white',
+            ax2.scatter(d.area, d.sc, s=16, color=CATCOL[c], edgecolor='white',
                         linewidth=0.4, zorder=4)
-        ax2.set_xscale('log')
-        ax2.set_xlim(xmin, xmax)
-        _ticks = [t_ for t_ in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000)
-                  if xmin <= t_ <= xmax]
-        if len(_ticks) < 3:
-            _ticks = [t_ for t_ in (10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000)
-                      if xmin <= t_ <= xmax]
-        ax2.set_xticks(_ticks)
-        ax2.set_xticklabels([f'{t_:,}' for t_ in _ticks])
-        ax2.xaxis.set_minor_formatter(mpl.ticker.NullFormatter())
+        area_axis(ax2)
         plt.setp(ax2.get_yticklabels(), visible=False)
-        ax2.set_xlabel('buried area per side (Å$^2$)')
-        ax2.set_title('b   Fit vs interface size', fontsize=8, loc='left', pad=4, color=fs.INK)
+        panel(ax2, 'b', 'Fit vs interface size')
         if len(SHA) >= 5 and SHA.area.nunique() > 2:
             from scipy.stats import spearmanr
             rho, _pv = spearmanr(np.log(SHA.area), SHA.sc)
@@ -1525,31 +1851,65 @@ with RPT.guard('fig_packing', ok_detail='written'):
 
         hh = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=CATCOL[c],
                                mec='white', mew=0.4, label=c) for c in order]
-        lg = fig.legend(handles=hh, frameon=False, fontsize=6.2, loc='upper left',
-                        bbox_to_anchor=(0.75, 0.935), labelspacing=0.52,
-                        handletextpad=0.5, title='interface', title_fontsize=6.6)
-        lg._legend_box.align = 'left'
-        if BEN is not None:
-            hb = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='#C4C4C4',
-                                   mec='white', label='specific complex'),
-                  mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='white',
-                                   mec='#A8A8A8', mew=0.8,
-                                   label='weak complex or\ncrystal-lattice contact')]
-            lg2 = fig.legend(handles=hb, frameon=False, fontsize=6.2, loc='lower left',
-                             bbox_to_anchor=(0.75, 0.29), labelspacing=0.6,
-                             handletextpad=0.5, title=f'b: crystal benchmark ({len(BEN)})',
-                             title_fontsize=6.6)
-            lg2._legend_box.align = 'left'
+        groups = [('interface', hh)]
+        if _two:
+            # ---- c: the crystal benchmark by kind of complex, with this model beside it
+            ax3 = fig.add_subplot(gs[1, 0])
+            _xr3 = len(BEN_CATS) + 1 - 0.4 + 0.9
+            bands(ax3, labels_at=_xr3 - 0.08)
+            for i, (k, _lab) in enumerate(BEN_CATS):
+                v = BEN.sc[BEN.category == k].values
+                if len(v):
+                    strip(ax3, i, v, '#A8A8A8', open_=k in ('weak/transient', 'crystal contact'))
+                    ax3.text(i, 0.015, f'n = {len(v)}', ha='center', va='bottom', fontsize=5.2,
+                             color='#8A8A8A')
+            _i = len(BEN_CATS)
+            jit = np.linspace(-0.22, 0.22, len(SHP)) if len(SHP) > 1 else np.array([0.0])
+            ax3.scatter(_i + jit, SHP.sc.values, s=11, color=[CATCOL[c] for c in SHP.ctg],
+                        edgecolor='white', linewidth=0.35, zorder=4)
+            ax3.plot([_i - 0.30, _i + 0.30], [np.median(SHP.sc)] * 2, color=fs.INK, lw=1.3,
+                     zorder=5)
+            ax3.axvline(_i - 0.5, color='#CCCCCC', lw=0.6, ls=(0, (3, 2)), zorder=1)
+            ax3.set_xticks(range(len(BEN_CATS) + 1))
+            ax3.set_xticklabels([l_ for _k, l_ in BEN_CATS] + ['this model'], rotation=38,
+                                ha='right', fontsize=5.9)
+            ax3.set_xlim(-0.62, _xr3)
+            sc_axis(ax3)
+            panel(ax3, 'c', 'Reference: crystal structures of known biology')
+            tidy(ax3)
+            # ---- d: this model against the benchmark, at the same interface size
+            ax4 = fig.add_subplot(gs[1, 1], sharey=ax3)
+            bands(ax4)
+            spec_ = BEN.category.isin(['obligate', 'enzyme-inhibitor', 'antibody-antigen'])
+            ax4.scatter(BEN.area[spec_], BEN.sc[spec_], s=13, facecolor='#C4C4C4',
+                        edgecolor='white', linewidth=0.4, zorder=2)
+            ax4.scatter(BEN.area[~spec_], BEN.sc[~spec_], s=13, facecolor='white',
+                        edgecolor='#A8A8A8', linewidth=0.8, zorder=2)
+            for c in order:
+                d = SHA[SHA.ctg == c]
+                ax4.scatter(d.area, d.sc, s=16, color=CATCOL[c], edgecolor='white',
+                            linewidth=0.4, zorder=4)
+            area_axis(ax4)
+            plt.setp(ax4.get_yticklabels(), visible=False)
+            panel(ax4, 'd', 'Reference: this model among the benchmark')
+            tidy(ax4)
+            groups.append((f'reference ({len(BEN)} crystal interfaces)', [
+                mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='#C4C4C4',
+                                 mec='white', label='specific complex'),
+                mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='white',
+                                 mec='#A8A8A8', mew=0.8,
+                                 label='weak complex or crystal-lattice contact')]))
 
-        fig.text(0.085, 0.030,
+        fig.text(0.085, 0.012,
                  'Classes calibrated with this code on crystal structures: tight ≥ 0.60 '
                  '(trypsin–BPTI 0.65), typical complex 0.50–0.60 (antibody–lysozyme '
                  '0.53–0.59), loose < 0.50\n(cyt c peroxidase–cyt c 0.43, CD2–CD58 0.41, '
                  'most crystal-lattice contacts). Values within ±0.02 of an edge are on the '
-                 'edge. Sc rises with size: read b against\ngrey points of similar area. '
-                 'Values read ~0.10 below the original sc program; Sc does not predict '
-                 'affinity.',
+                 'edge. Sc rises with size: read the model against\nreference interfaces of '
+                 'similar area (d). Values read ~0.10 below the original sc program; Sc does '
+                 'not predict affinity.',
                  fontsize=5.3, color='#8A8A8A', va='bottom', linespacing=1.5)
+        add_header(fig, 'Interface packing', groups)
         save(fig, 'fig_packing')
 
 # ============================================================ avidity
@@ -1579,16 +1939,7 @@ with RPT.guard('fig_avidity', ok_detail='written'):
     AV['bonds'] = AV.n_hbond + AV.n_saltbridge + AV.n_ss
     AV['gain'] = -AV.dg_solv                        # favourable = positive
     order = list(AV.groupby('ctg').gain.sum().sort_values(ascending=False).index)
-    _nrow = len(ENVORD) + (1 if len(ENTS) == 2 else (len(ENTS) if len(ENTS) > 2 else 0))
-    _ch = 0.16 * _nrow + 0.55                       # inches for panel c
-    _FH = 2.55 + _ch + 0.85
-    fig = plt.figure(figsize=(7.2, _FH))
-    _top_b = 1 - 0.30 / _FH; _top_h = 1.75 / _FH
-    axa = fig.add_axes([0.085, _top_b - _top_h, 0.29, _top_h])
-    axb = fig.add_axes([0.455, _top_b - _top_h, 0.29, _top_h])
-    axc = fig.add_axes([0.175, 0.86 / _FH, 0.57, (_ch - 0.45) / _FH])
-
-    def _cum(ax, col, ylab, title, fmt):
+    def _cum(ax, col, ylab, letter, title, fmt):
         ends = []
         for c in order:
             v = np.sort(AV[AV.ctg == c][col].to_numpy(float))[::-1]
@@ -1601,7 +1952,7 @@ with RPT.guard('fig_avidity', ok_detail='written'):
         ax.axhline(0, color='#BBBBBB', lw=0.6, zorder=1)
         ax.set_xlabel('contacts acting together (strongest first)')
         ax.set_ylabel(ylab)
-        ax.set_title(title, fontsize=8, loc='left', pad=4, color=fs.INK)
+        panel(ax, letter, title)
         xm = max(e[0] for e in ends)
         ax.set_xlim(0, xm * 1.22 + 1)
         _y0, _y1 = ax.get_ylim()
@@ -1619,68 +1970,213 @@ with RPT.guard('fig_avidity', ok_detail='written'):
                     color=tuple(0.62 * np.array(mpl.colors.to_rgb(CATCOL[c]))))
         tidy(ax)
 
-    _cum(axa, 'gain', '−ΣΔG$_\\mathrm{solv}$ (kcal/mol)', 'a   Solvation, in parallel',
-         lambda v: f'{v:.0f}')
-    _cum(axb, 'bonds', 'Σ specific bonds', 'b   Specific bonds, in parallel',
-         lambda v: f'{v:.0f}')
+    # ---- c / d: what must break together. Every row is a set of contacts that must all
+    # break at once; bars are stacked by interface category (solvation: favourable to the
+    # right, unfavourable to the left; bonds always to the right).
+    AV['iid'] = np.arange(len(AV))
+    _ENT = dict(zip(GEO.index, GEO.entity_name))
+    _chains = sorted(set(AV.c1) | set(AV.c2))
 
-    # c: what must break together
-    rows = []
-    def _sum(sel):
-        d = AV[sel]
-        return dict(gain=d.gain.sum(), bonds=int(d.bonds.sum()), n=len(d), area=d.area.sum())
+    def _comp_label(cs):
+        cnt = collections.Counter(_ENT.get(c, c) for c in cs)
+        return ' + '.join(f'{v} {k}' for k, v in sorted(cnt.items(), key=lambda x: (-x[1], x[0])))
+
+    def _assembly_splits(max_rows=16):
+        """Take the model apart along whole symmetry orbits of interfaces, weakest first
+        (median area), disulfide-carrying orbits last -- the order of step 05 -- and record
+        every split: which pieces a parent falls into and which contacts that breaks. Rows
+        follow the tree (each piece is followed by its own splits); symmetry-equivalent
+        pieces are shown once with their number of copies."""
+        covorb = set(AV.orbit[AV.n_ss > 0])
+        med = AV.groupby('orbit').area.median()
+        order_ = (sorted([k for k in med.index if k not in covorb], key=med.get)
+                  + sorted(covorb, key=med.get))
+        def comps(cut):
+            par = {c: c for c in _chains}
+            def f(x):
+                while par[x] != x:
+                    par[x] = par[par[x]]; x = par[x]
+                return x
+            for r_ in AV.itertuples():
+                if r_.orbit not in cut:
+                    par[f(r_.c1)] = f(r_.c2)
+            g = collections.defaultdict(set)
+            for c in _chains:
+                g[f(c)].add(c)
+            return [frozenset(v) for v in g.values()]
+        prev = comps(set()); SPLIT = {}
+        for i in range(1, len(order_) + 1):
+            cur = comps(set(order_[:i]))
+            for p in prev:
+                kids = [c for c in cur if c <= p]
+                if len(kids) < 2:
+                    continue
+                ke = {c: j for j, k in enumerate(kids) for c in k}
+                idx = [r_.iid for r_ in AV.itertuples()
+                       if r_.c1 in p and r_.c2 in p and ke[r_.c1] != ke[r_.c2]]
+                SPLIT[p] = dict(kids=kids, idx=idx, covalent=order_[i - 1] in covorb)
+            prev = cur
+        out = []
+        def emit(p, depth, copies):
+            s = SPLIT.get(p)
+            if s is None:
+                return
+            groups = collections.OrderedDict()
+            for k in sorted(s['kids'], key=len, reverse=True):
+                groups.setdefault((_comp_label(k), len(k)), []).append(k)
+            kid_txt = ' + '.join(f'{len(v)}×({l})' if len(v) > 1 else f'({l})'
+                                 for (l, _n), v in groups.items())
+            out.append(dict(label=f'{_comp_label(p)} → {kid_txt}', depth=depth,
+                            idx_sets=[s['idx']], copies=copies, kind='split',
+                            covalent=s['covalent'], n_parent=len(p)))
+            for (l, _n), v in groups.items():
+                emit(v[0], depth + 1, copies * len(v))
+        for root in comps(set()):
+            emit(root, 0, 1)
+        return out[:max_rows]
+
+    def _row_from(idx_sets):
+        """Mean over symmetry copies of the per-category sums of one set of contacts."""
+        per = []
+        for idx in idx_sets:
+            d = AV.iloc[idx]
+            per.append(dict(n=len(d), area=d.area.sum(), ss=int(d.n_ss.sum()),
+                            gain=d.groupby('ctg').gain.sum().to_dict(),
+                            bonds=d.groupby('ctg').bonds.sum().to_dict()))
+        cats = sorted({c for p in per for c in p['gain']})
+        return dict(n=np.mean([p['n'] for p in per]), area=np.mean([p['area'] for p in per]),
+                    ss=np.mean([p['ss'] for p in per]),
+                    gain={c: np.mean([p['gain'].get(c, 0.0) for p in per]) for c in cats},
+                    bonds={c: np.mean([p['bonds'].get(c, 0) for p in per]) for c in cats})
+
+    SPL = _assembly_splits()
+    for r_ in SPL:
+        r_.update(_row_from(r_['idx_sets']))
+    SUB = []
     for x in ENVORD:
         ch = x[0]
-        r_ = _sum((AV.c1 == ch) | (AV.c2 == ch))
-        r_.update(label=f'one {ENVLAB.get(x, x)}', kind='subunit',
-                  col=ENVCOL.get(x, '#999999'))
-        rows.append(r_)
-    if len(ENTS) == 2:                         # one cut separates the two molecules
+        r_ = dict(label=f'one {ENVLAB.get(x, x)}', kind='subunit', depth=0, copies=1,
+                  covalent=False)
+        r_.update(_row_from([list(AV.iid[(AV.c1 == ch) | (AV.c2 == ch)])]))
+        SUB.append(r_)
+    if len(ENTS) == 2:
         sel = AV.e1 != AV.e2
         if sel.any():
-            r_ = _sum(sel)
-            r_.update(label=f'{ENTS[0]} from {ENTS[1]}', kind='molecule', col='#9A9A9A')
-            rows.append(r_)
+            r_ = dict(label=f'{ENTS[0]} from {ENTS[1]}', kind='molecule', depth=0, copies=1,
+                      covalent=False)
+            r_.update(_row_from([list(AV.iid[sel])])); SUB.append(r_)
     elif len(ENTS) > 2:
         for e in ENTS:
             sel = (AV.e1 != AV.e2) & ((AV.e1 == e) | (AV.e2 == e))
             if sel.any():
-                r_ = _sum(sel)
-                r_.update(label=f'all {e} vs rest', kind='molecule',
-                          col=PALS[e].get('pal', '#777777') if isinstance(PALS[e], dict)
-                          else '#777777')
-                rows.append(r_)
-    RW = pd.DataFrame(rows)
-    yy = np.arange(len(RW))[::-1]
-    axc.barh(yy, RW.gain, height=0.62, color=RW.col, edgecolor='white', linewidth=0.5,
-             zorder=3)
-    axc.axvline(0, color='#888888', lw=0.6, zorder=2)
-    axc.set_yticks(yy)
-    axc.set_yticklabels(RW.label, fontsize=5.8)
-    axc.set_ylim(-0.6, len(RW) - 0.4)
-    for k_, r_ in RW.reset_index(drop=True).iterrows():
-        x0 = max(r_.gain, 0)
-        axc.text(x0 + abs(RW.gain).max() * 0.015, yy[k_],
-                 f'{r_.n} contacts · {r_.bonds} bonds · {r_.area:,.0f} Å²',
-                 fontsize=5.0, color='#555555', va='center', ha='left')
-    lo_ = min(0, RW.gain.min()) * 1.1
-    axc.set_xlim(lo_, RW.gain.max() * 1.55 if RW.gain.max() > 0 else 1)
-    if (RW.kind == 'molecule').any() and (RW.kind == 'subunit').any():
-        _sep = yy[(RW.kind == 'molecule').to_numpy()].max() + 0.5
-        axc.axhline(_sep, color='#CCCCCC', lw=0.6, ls=(0, (3, 2)))
-    axc.set_xlabel('−ΣΔG$_\\mathrm{solv}$ of everything that must break together (kcal/mol)')
-    axc.set_title('c   What must break for one subunit, or all copies of a molecule, to leave',
-                  fontsize=8, loc='left',
-                  pad=4, color=fs.INK)
-    tidy(axc)
+                r_ = dict(label=f'all {e} vs rest', kind='molecule', depth=0, copies=1,
+                          covalent=False)
+                r_.update(_row_from([list(AV.iid[sel])])); SUB.append(r_)
+
+    def _sums(rows_, key):
+        for r_ in rows_:
+            vals = [r_[key].get(c, 0.0) for c in order]
+            r_['_pos_' + key] = float(sum(v for v in vals if v > 0))
+            r_['_neg_' + key] = float(sum(v for v in vals if v < 0))
+
+    def _stack(ax, rows_, key, yy):
+        # squircle segments, as in the other bar figures; drawn after the limits are final
+        # because the corner radius is set in points
+        for y_, r_ in zip(yy, rows_):
+            pos, neg = 0.0, 0.0
+            for c in order:
+                v = r_[key].get(c, 0.0)
+                if abs(v) < 1e-9:
+                    continue
+                if v > 0:
+                    fs.sbarh(ax, y_, v, left=pos, height=0.64, color=CATCOL[c], round_pt=1.6,
+                             gap_pt=0.8, zorder=3); pos += v
+                else:
+                    fs.sbarh(ax, y_, -v, left=neg + v, height=0.64, color=CATCOL[c],
+                             round_pt=1.6, gap_pt=0.8, zorder=3); neg += v
+
+    def _panel(axs_, axb_, rows_, letter, title, show_x):
+        yy = np.arange(len(rows_))[::-1]
+        _sums(rows_, 'gain'); _sums(rows_, 'bonds')
+        for ax in (axs_, axb_):
+            ax.set_ylim(-0.6, len(rows_) - 0.4); ax.set_yticks([])
+            # the zero line is this panel's y axis: drawn in front of the bars
+            ax.axvline(0, color='#888888', lw=0.7, zorder=6); tidy(ax)
+            ax.spines['left'].set_visible(False)
+        gmax = max([r_['_pos_gain'] for r_ in rows_] + [1.0])
+        gmin = min([r_['_neg_gain'] for r_ in rows_] + [0.0])
+        bmax = max([r_['_pos_bonds'] for r_ in rows_] + [1.0])
+        axs_.set_xlim(gmin * 1.15, gmax * 1.38); axb_.set_xlim(0, bmax * 1.42)
+        for ax in (axs_, axb_):                    # no tick labels outside the panel
+            _lo, _hi = ax.get_xlim()
+            ax.set_xticks([t_ for t_ in mpl.ticker.MaxNLocator(4).tick_values(_lo, _hi)
+                           if _lo <= t_ <= _hi])
+        fig.canvas.draw()
+        _stack(axs_, rows_, 'gain', yy); _stack(axb_, rows_, 'bonds', yy)
+        for y_, r_ in zip(yy, rows_):
+            axs_.text(r_['_pos_gain'] + gmax * 0.02, y_, f"{(r_['_pos_gain'] + r_['_neg_gain']) + 0.0:.0f}".replace('-0', '0') if abs(r_['_pos_gain'] + r_['_neg_gain']) < 0.5 else f"{r_['_pos_gain'] + r_['_neg_gain']:.0f}",
+                      fontsize=5.0, color='#444444', va='center', ha='left')
+            _b = sum(r_['bonds'].values())
+            _t = f"{_b:.0f}" + (f" ({r_['ss']:.0f} S–S)" if r_['ss'] else '')
+            axb_.text(r_['_pos_bonds'] + bmax * 0.02, y_, _t, fontsize=5.0, color='#444444',
+                      va='center', ha='left')
+            _lab = r_['label']
+            _ext = (f"   {r_['n']:.0f} contact{'s' if round(r_['n']) != 1 else ''}"
+                    f" · {r_['area']:,.0f} Å²")
+            if r_.get('copies', 1) > 1:
+                _ext += f" · ×{r_['copies']}"
+            if r_.get('covalent'):
+                _ext += ' · cuts S–S'
+            axs_.text(0.012 + 0.016 * r_['depth'], y_, ('└ ' if r_['depth'] else '') + _lab,
+                      transform=mpl.transforms.blended_transform_factory(
+                          fig.transFigure, axs_.transData),
+                      fontsize=5.2, color=fs.INK, va='center', ha='left')
+            axb_.text(1.0, y_, _ext, transform=mpl.transforms.blended_transform_factory(
+                          axb_.transAxes, axb_.transData),
+                      fontsize=4.9, color='#777777', va='center', ha='left')
+        if show_x:
+            axs_.set_xlabel('−ΣΔG$_\\mathrm{solv}$ (kcal/mol)')
+            axb_.set_xlabel('Σ specific bonds')
+        panel(axs_, letter, title)
+        if (np.array([r_['kind'] for r_ in rows_]) == 'molecule').any() and \
+           (np.array([r_['kind'] for r_ in rows_]) == 'subunit').any():
+            _sep = yy[[r_['kind'] == 'molecule' for r_ in rows_]].max() + 0.5
+            for ax in (axs_, axb_):
+                ax.axhline(_sep, color='#CCCCCC', lw=0.6, ls=(0, (3, 2)))
+
+
+    _nc, _nd = max(len(SPL), 1), len(SUB)
+    _hc = 0.165 * _nc + 0.30; _hd = 0.165 * _nd + 0.30
+    _FH = 0.30 + 1.75 + 0.75 + _hc + 0.55 + _hd + 0.95
+    fig = plt.figure(figsize=(7.2, _FH))
+    _y = _FH - 0.30 - 1.75
+    axa = fig.add_axes([0.085, _y / _FH, 0.375, 1.75 / _FH])
+    axb = fig.add_axes([0.575, _y / _FH, 0.375, 1.75 / _FH])
+    _L, _W1, _G, _W2 = 0.405, 0.16, 0.035, 0.16
+    _y -= 0.75 + _hc
+    axcs = fig.add_axes([_L, _y / _FH, _W1, _hc / _FH])
+    axcb = fig.add_axes([_L + _W1 + _G, _y / _FH, _W2, _hc / _FH])
+    _y -= 0.55 + _hd
+    axds = fig.add_axes([_L, _y / _FH, _W1, _hd / _FH])
+    axdb = fig.add_axes([_L + _W1 + _G, _y / _FH, _W2, _hd / _FH])
+    _cum(axa, 'gain', '−ΣΔG$_\\mathrm{solv}$ (kcal/mol)', 'a', 'Solvation, in parallel',
+         lambda v: f'{v:.0f}')
+    _cum(axb, 'bonds', 'Σ specific bonds', 'b', 'Specific bonds, in parallel',
+         lambda v: f'{v:.0f}')
+
+
+    if SPL:
+        _panel(axcs, axcb, SPL, 'c', 'Splitting the assembly, largest pieces first', True)
+    else:
+        for ax in (axcs, axcb):
+            ax.axis('off')
+    _panel(axds, axdb, SUB, 'd', 'Freeing one subunit, or all copies of one molecule', True)
 
     hh = [mpl.lines.Line2D([], [], color=CATCOL[c], lw=1.6, marker='o', ms=3,
                            mec='white', mew=0.3, label=c) for c in order]
-    lg = fig.legend(handles=hh, frameon=False, fontsize=6.0, loc='upper left',
-                    bbox_to_anchor=(0.77, _top_b + 0.01), labelspacing=0.5, handletextpad=0.5,
-                    title='a, b: interface', title_fontsize=6.4)
-    lg._legend_box.align = 'left'
     fig.text(0.085, 0.012,
+             'c, d: one row = everything that must break together; bars split by interface '
+             'category; ×n = the same split happens in n symmetry copies (values per copy).\n'
              'Specific bonds = hydrogen bonds + salt bridges + disulfides. ΔG$_\\mathrm{solv}$: '
              'Eisenberg–McLachlan solvation term only (no hydrogen-bond, electrostatic or '
              'entropy terms).\nSums assume rigid partners and independent contacts: they rank '
@@ -1690,8 +2186,226 @@ with RPT.guard('fig_avidity', ok_detail='written'):
     AV.to_csv('interface_avidity.csv', index=False,
               columns=['c1', 'c2', 'ctg', 'area', 'dg_solv', 'n_hbond', 'n_saltbridge',
                        'n_ss', 'bonds', 'sc'] if 'sc' in AV.columns else None)
-    RW.drop(columns=['col']).to_csv('avidity_cuts.csv', index=False)
+    _rows = []
+    for r_ in SPL + SUB:
+        _rows.append(dict(kind=r_['kind'], depth=r_['depth'], label=r_['label'],
+                          copies=r_.get('copies', 1), contacts=r_['n'], area=r_['area'],
+                          minus_dG_solv=sum(r_['gain'].values()),
+                          specific_bonds=sum(r_['bonds'].values()), disulfides=r_['ss'],
+                          needs_reduction=r_.get('covalent', False),
+                          by_category='; '.join(f"{c} {r_['gain'].get(c, 0):.1f} kcal/{r_['bonds'].get(c, 0):.0f} b"
+                                                for c in order if c in r_['gain'])))
+    pd.DataFrame(_rows).to_csv('avidity_cuts.csv', index=False)
+    add_header(fig, 'Interface avidity: what must break together', [('interface', hh)])
     save(fig, 'fig_avidity')
+
+# ============================================================ assembly context
+with RPT.guard('fig_assembly_context', ok_detail='written'):
+    # a: is each subunit folded on its own? A_rel against the arm index (step 02,
+    #    chain_folding.csv), over reference subunits of known solution behaviour.
+    # b: how large is each contact? Buried area per contact against the crystal-lattice
+    #    range: 440 A^2 per side best separates biological from lattice contacts in the
+    #    crystal benchmark, and no lattice contact there exceeds 655 A^2.
+    if not os.path.exists('chain_folding.csv'):
+        RPT.skip('fig_assembly_context', 'chain_folding.csv missing: re-run step 02')
+        raise runlog.Skip()
+    CF = pd.read_csv('chain_folding.csv', dtype={'chain': str})
+    _rf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks',
+                       'assembly_context', 'reference_chains.csv')
+    REFC = pd.read_csv(_rf) if os.path.exists(_rf) else None
+    LAT_CUT, LAT_MAX = 440.0, 655.0
+    SZ = S.copy()
+    SZ['size_class'] = np.where(SZ.area < LAT_CUT, 'lattice-sized (< 440 Å² per side)',
+                                np.where(SZ.area <= LAT_MAX, 'ambiguous (440–655 Å²)',
+                                         'above every lattice contact (> 655 Å²)'))
+    SZ[['c1', 'c2', 'ctg', 'area', 'n_hbond', 'n_saltbridge', 'size_class']].to_csv(
+        'interface_size_flags.csv', index=False)
+
+    _cf = os.path.join(os.path.dirname(_rf), 'crystal_contacts.csv')
+    XTL = pd.read_csv(_cf) if os.path.exists(_cf) else None
+    _two = REFC is not None or XTL is not None
+    fig = plt.figure(figsize=(7.2, 6.9 if _two else 3.5))
+    gs = fig.add_gridspec(2 if _two else 1, 2, width_ratios=[1.0, 1.0], wspace=0.34,
+                          hspace=0.62, left=0.095, right=0.975, top=0.93,
+                          bottom=0.215 if _two else 0.30)
+
+    # ---- shared axes for a and c (subunit folding)
+    _xr = [0.88, 1.95]
+    if len(CF):
+        _xr = [min(0.88, CF.a_rel.min() - 0.05), max(1.95, CF.a_rel.max() + 0.08)]
+    _yr = [-0.03, max(0.8, float(CF.arm_index.max()) + 0.1 if len(CF) else 0.8)]
+    mono = REFC[REFC.group == 'folded monomer'].a_rel if REFC is not None else pd.Series(dtype=float)
+
+    def fold_axis(ax_):
+        if len(mono):
+            ax_.axvspan(mono.min(), mono.max(), color='#E8F0EA', lw=0, zorder=0)
+            ax_.text((mono.min() + mono.max()) / 2, 0.97, f'folded\nmonomers\n(n = {len(mono)})',
+                     transform=mpl.transforms.blended_transform_factory(ax_.transData, ax_.transAxes),
+                     ha='center', va='top', fontsize=5.2, color='#8A8A8A')
+        ax_.set_xlim(*_xr); ax_.set_ylim(*_yr)
+        ax_.set_xlabel('relative surface of the subunit alone, A$_{rel}$')
+        ax_.set_ylabel('arm index')
+
+    def model_points(ax_, ms=5.5):
+        hm_ = []
+        for e, g in CF.groupby('environment', sort=False):
+            ent_ = g.entity_name.iloc[0]
+            col = ENVCOL.get(e, DARK.get(ent_, '#444444')) \
+                if len(set(CF.entity_name)) < len(set(CF.environment)) else DARK.get(ent_, '#444444')
+            ax_.plot([g.a_rel.min(), g.a_rel.max()], [g.arm_index.mean()] * 2, color=col, lw=1.4,
+                     zorder=4, solid_capstyle='round')
+            ax_.plot(g.a_rel.mean(), g.arm_index.mean(), 's', color=col, ms=ms, zorder=5,
+                     mec='white', mew=0.5)
+            hm_.append(mpl.lines.Line2D([], [], marker='s', color=col, ms=5, lw=1.4,
+                                        label=ENVLAB.get(e, e)))
+        return hm_
+
+    # ---- a: this model only
+    ax = fig.add_subplot(gs[0, 0])
+    fold_axis(ax)
+    hm = model_points(ax)
+    panel(ax, 'a', 'Subunit folding on assembly')
+    tidy(ax)
+
+    # ---- shared axes for b and d (contact size)
+    SIZE_ZONES = [(0.0, LAT_CUT, '#FAF3EA', 'lattice-sized'),
+                  (LAT_CUT, LAT_MAX, '#F2F4EF', 'ambiguous'),
+                  (LAT_MAX, np.inf, '#E8F0EA', 'larger than any\nlattice contact')]
+    ytop = max(float(SZ.area.max()) if len(SZ) else 0.0, 800.0)
+    if XTL is not None:
+        ytop = max(ytop, float(XTL.area.max()))
+    ytop *= 1.30
+
+    def size_axis(ax_, xlab_at):
+        for lo, hi, col, lab in SIZE_ZONES:
+            ax_.axhspan(lo, min(hi, ytop), facecolor=col, edgecolor='none', zorder=0)
+            if lo > 0:
+                ax_.axhline(lo, color='white', lw=1.1, zorder=1)
+        for lo, hi, col, lab in SIZE_ZONES:          # hung from the top of each zone
+            top_ = min(hi, ytop * 0.90)                # leave the top row for bond densities
+            ax_.text(xlab_at, top_ - ytop * 0.012, lab, fontsize=5.4, color='#8A8A8A', ha='right',
+                     va='top', linespacing=1.25, multialignment='right', zorder=2)
+        ax_.set_ylim(0, ytop)
+        ax_.set_yticks([t_ for t_ in mpl.ticker.MaxNLocator(5).tick_values(0, ytop)
+                        if t_ <= ytop * 0.86])
+        ax_.set_ylabel('buried area per contact\n(Å$^2$ per side; top row: bonds per 1000 Å$^2$)',
+                       fontsize=6.6, linespacing=1.3)
+
+    def bond_row(ax_, i, area, bonds):
+        bd = 1000 * float(np.sum(bonds)) / max(float(np.sum(area)), 1e-9)
+        ax_.text(i, ytop * 0.985, f'{bd:.0f}', ha='center', va='top', fontsize=5.6,
+                 color='#555555', zorder=3)
+
+    # ---- b: this model only
+    ax2 = fig.add_subplot(gs[0, 1])
+    cats_ = list(SZ.groupby('ctg').area.median().sort_values(ascending=False).index)
+    rng_ = np.random.default_rng(1)
+    _xb = len(cats_) - 0.4 + 1.25
+    size_axis(ax2, _xb - 0.08)
+    for i, c in enumerate(cats_):
+        t = SZ[SZ.ctg == c]
+        ax2.scatter(i + rng_.uniform(-0.22, 0.22, len(t)), t.area, s=10, color=CATCOL[c],
+                    edgecolor='white', linewidth=0.3, zorder=3)
+        ax2.plot([i - 0.28, i + 0.28], [t.area.median()] * 2, color=fs.INK, lw=1.1, zorder=4)
+        bond_row(ax2, i, t.area, t.n_hbond + t.n_saltbridge)
+    ax2.set_xticks(range(len(cats_)))
+    ax2.set_xticklabels([f'{c} ({(SZ.ctg == c).sum()})' for c in cats_], rotation=36, ha='right',
+                        fontsize=5.9, rotation_mode='anchor')
+    ax2.set_xlim(-0.8, _xb)
+    panel(ax2, 'b', 'Buried area of each contact')
+    tidy(ax2)
+    hb_ = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=CATCOL[c], mec='white',
+                            mew=0.4, label=c) for c in cats_]
+
+    hr = []
+    if _two:
+        # ---- c: reference subunits of known solution behaviour, with this model on top
+        _REFSTY = {'oligomer, subunit folded alone': dict(marker='o', mfc='#8F8F8F', mec='#8F8F8F'),
+                   'tail-tube protein, monomeric alone': dict(marker='^', mfc='white', mec='#6F6F6F'),
+                   'histone fold, unfolded alone': dict(marker='D', mfc='white', mec='#6F6F6F')}
+        # fixed reference points, so their labels are placed by hand to stay clear of each other
+        _REFOFF = {'Hb': (-0.014, 0.016, 'right'), '20S β': (-0.014, -0.018, 'right'),
+                   'Hcp1': (0.014, -0.012, 'left'), 'ferritin': (-0.014, 0.0, 'right'),
+                   '20S α': (0.014, 0.012, 'left'), 'GroEL': (0.014, 0.0, 'left'),
+                   'P74-26 TTP': (-0.014, 0.0, 'right'), 'λ gpV (7T2E)': (-0.014, 0.0, 'right'),
+                   'λ gpV (7T4F)': (0.014, 0.012, 'left'), 'SPP1 TTP': (0.014, -0.012, 'left'),
+                   'YSD1 TTP': (0.0, -0.034, 'center'), 'H3': (0.014, 0.0, 'left'),
+                   'H4': (0.0, -0.034, 'center'), 'H2A': (0.0, -0.034, 'center'),
+                   'H2B': (0.014, 0.0, 'left')}
+        ax3 = fig.add_subplot(gs[1, 0])
+        fold_axis(ax3)
+        if REFC is not None:
+            for grp, sty in _REFSTY.items():
+                g = REFC[REFC.group == grp]
+                for r in g.itertuples():
+                    ax3.plot(r.a_rel, r.arm_index, ls='', ms=4.2, mew=0.8, zorder=3, **sty)
+                    dx, dy, ha = _REFOFF.get(r.name, (0.014, 0.0, 'left'))
+                    ax3.text(r.a_rel + dx, r.arm_index + dy, r.name, fontsize=4.8,
+                             color='#7A7A7A', va='center', ha=ha, zorder=6)
+                if len(g):
+                    hr.append(mpl.lines.Line2D([], [], ls='', ms=4.2, mew=0.8, label=grp, **sty))
+        model_points(ax3, ms=4.6)
+        panel(ax3, 'c', 'Reference: subunits of known solution state')
+        tidy(ax3)
+
+        # ---- d: crystal contacts of known biology, with this model beside them
+        ax4 = fig.add_subplot(gs[1, 1])
+        XC = [('obligate', 'obligate oligomer', 'biological'),
+              ('enzyme-inhibitor', 'enzyme–inhibitor', 'biological'),
+              ('antibody-antigen', 'antibody–antigen', 'biological'),
+              ('weak/transient', 'weak / transient', 'biological'),
+              (None, 'crystal lattice', 'lattice')]
+        _xd = len(XC) + 1 - 0.4 + 1.25
+        size_axis(ax4, _xd - 0.08)
+        labs_ = []
+        if XTL is not None:
+            for i, (k, lab, tr) in enumerate(XC):
+                v = XTL[(XTL.truth == tr) & ((XTL['class'] == k) if k else True)]
+                if not len(v):
+                    labs_.append(lab); continue
+                jit = rng_.uniform(-0.22, 0.22, len(v))
+                if tr == 'lattice':
+                    ax4.scatter(i + jit, v.area, s=9, facecolor='white', edgecolor='#A8A8A8',
+                                linewidth=0.7, zorder=3)
+                else:
+                    ax4.scatter(i + jit, v.area, s=10, color='#A8A8A8', edgecolor='white',
+                                linewidth=0.3, zorder=3)
+                ax4.plot([i - 0.28, i + 0.28], [v.area.median()] * 2, color=fs.INK, lw=1.1,
+                         zorder=4)
+                bond_row(ax4, i, v.area, v.n_hbond + v.n_salt)
+                labs_.append(f'{lab} ({len(v)})')
+        _i = len(XC)
+        ax4.scatter(_i + rng_.uniform(-0.22, 0.22, len(SZ)), SZ.area, s=10,
+                    color=[CATCOL[c] for c in SZ.ctg], edgecolor='white', linewidth=0.3, zorder=3)
+        ax4.plot([_i - 0.28, _i + 0.28], [SZ.area.median()] * 2, color=fs.INK, lw=1.1, zorder=4)
+        bond_row(ax4, _i, SZ.area, SZ.n_hbond + SZ.n_saltbridge)
+        ax4.axvline(_i - 0.5, color='#CCCCCC', lw=0.6, ls=(0, (3, 2)), zorder=1)
+        ax4.set_xticks(range(len(XC) + 1))
+        ax4.set_xticklabels(labs_ + [f'this model ({len(SZ)})'], rotation=36, ha='right',
+                            fontsize=5.9, rotation_mode='anchor')
+        ax4.set_xlim(-0.8, _xd)
+        panel(ax4, 'd', 'Reference: crystal contacts of known biology')
+        tidy(ax4)
+
+    fig.text(0.095, 0.012, 'a, c: squares = mean of the copies of each environment, line = their '
+             'range; green band = folded monomers. A$_{rel}$ (Marsh & Teichmann 2011) is computed '
+             'on the whole chain and\ncatches helical folding on assembly; the arm index counts only '
+             'interface contacts and catches extended arms and strands. b, d: every contacting '
+             'chain pair; zone edges\nfrom the crystal benchmark (19 crystals, 157 interface types): '
+             '440 Å$^2$ best separates biological from lattice contacts, 655 Å$^2$ is the largest '
+             'lattice contact. Size does not\nsay whether a piece is stable on its own.',
+             fontsize=5.2, color='#8A8A8A', ha='left', va='bottom', linespacing=1.4)
+    groups_ = [('subunits (this model)', hm), ('contacts (this model)', hb_)]
+    if hr:
+        groups_.append(('reference subunits', hr))
+    if XTL is not None:
+        groups_.append(('reference contacts', [
+            mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='#A8A8A8', mec='white',
+                             label='biological'),
+            mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='white', mec='#A8A8A8',
+                             mew=0.8, label='crystal lattice')]))
+    add_header(fig, 'Assembly context: folding on assembly and contact size', groups_, maxrows=3)
+    save(fig, 'fig_assembly_context')
 
 # ============================================================ all interfaces
 with RPT.guard('figS1_contact_maps_all', ok_detail='written'):
@@ -1837,6 +2551,91 @@ with RPT.guard('fig_interaction_networks', ok_detail='written'):
             panels.append((r.c1, r.c2, r.ctg, r.area, eds, cov, phob,
                            len(eds) + len(cov) + 0.01 * len(phob)))
     panels.sort(key=lambda p: -p[7])
+
+    # ---- protein-ligand panels: one per ligand and host environment, drawn from the copy
+    # of the site with the most bonds. Residues on the left, the ligand ATOMS they touch on
+    # the right, so the figure says which part of the ligand each residue holds.
+    METALCOL = fs.INK
+    LBOND = pd.read_csv('ligand_bonds.csv', dtype={'chain': str, 'lig_chain': str}) \
+        if os.path.exists('ligand_bonds.csv') else pd.DataFrame()
+    _KPRI = {'metal': 0, 'saltbridge': 1, 'hbond': 2}
+    _KCOL = {'metal': 'metal', 'saltbridge': 'salt', 'hbond': 'hbond'}
+    lig_panels = []
+    if len(LBOND):
+        LBOND['host_env'] = LBOND.lig_chain.map(env_of)
+        for (code, henv), g in LBOND.groupby(['lig_resn', 'host_env'], sort=False):
+            spec = g[g.kind != 'apolar']
+            cnt = (spec if len(spec) else g).groupby(['lig_chain', 'lig_resi']).size()
+            lch, lri = cnt.idxmax()
+            gg = g[(g.lig_chain == lch) & (g.lig_resi == lri)]
+            ncopy = g[['lig_chain', 'lig_resi']].drop_duplicates().shape[0]
+            eds, phob = [], []
+            for (ch, ri, rn, la), h in gg[gg.kind != 'apolar'].groupby(
+                    ['chain', 'resi', 'resn', 'lig_atom']):
+                k = min(h.kind, key=lambda x: _KPRI[x])
+                eds.append(((ch, int(ri)), rn, la, '', _KCOL[k], float(h.distance.min())))
+            for (ch, ri, rn), h in gg[gg.kind == 'apolar'].groupby(['chain', 'resi', 'resn']):
+                if len(h) >= args.phobic_min:
+                    la = h.lig_atom.value_counts().index[0]
+                    phob.append(((ch, int(ri)), rn, la, '', 'phobic', len(h)))
+            if eds or phob:
+                lig_panels.append(('__ligand__', (code, henv, lch, int(lri), ncopy), None, None,
+                                   eds, [], phob, len(eds) + 0.01 * len(phob)))
+    lig_panels.sort(key=lambda p: -p[7])
+
+
+    def draw_ligand_network(ax, info, eds, phob):
+        code, henv, lch, lri, ncopy = info
+        allm = eds + phob
+        left = sorted({(e[0], e[1]) for e in allm},
+                      key=lambda k: (k[0][0] != lch, k[0][0], k[0][1]))
+        n = len(left)
+        yl = {k: (1.0 - (i + 0.5) / max(n, 1)) for i, k in enumerate(left)}
+        # ligand atoms ordered by the mean height of the residues they touch: fewer crossings
+        atoms = sorted({e[2] for e in allm},
+                       key=lambda a: np.mean([yl[(e[0], e[1])] for e in allm if e[2] == a]),
+                       reverse=True)
+        yr = {a: (1.0 - (i + 0.5) / max(len(atoms), 1)) for i, a in enumerate(atoms)}
+        fsz = 6.0 if max(n, len(atoms)) <= 12 else (5.2 if max(n, len(atoms)) <= 20 else 4.4)
+        xl, xr = 0.20, 0.80
+        for k0, k1, la, _x, _k, nc in phob:
+            ax.plot([xl, xr], [yl[(k0, k1)], yr[la]], lw=float(np.interp(nc, [3, 12], [0.5, 1.5])),
+                    color=PHOBCOL, alpha=0.55, zorder=0, solid_capstyle='round')
+        for k0, k1, la, _x, kind, d in eds:
+            ax.plot([xl, xr], [yl[(k0, k1)], yr[la]], lw=lw_for_distance(d),
+                    color=METALCOL if kind == 'metal' else fs.INTCOL.get(kind, '#999999'),
+                    zorder=1, solid_capstyle='round', alpha=0.92)
+        for k in left:
+            ch, ri = k[0]
+            ax.scatter([xl], [yl[k]], s=64, color=ENVCOL.get(env_of.get(ch), '#999999'),
+                       edgecolor='white', linewidth=0.7, zorder=3)
+            lab = f'{ONE.get(k[1], k[1])}{ri}' + ('' if ch == lch else f' ({ch})')
+            ax.text(xl - 0.045, yl[k], lab, fontsize=fsz, ha='right', va='center', color=fs.INK,
+                    zorder=4, fontstyle='normal' if ch == lch else 'italic')
+        for a in atoms:
+            ax.scatter([xr], [yr[a]], s=64, color=lig_colour(code), edgecolor='white',
+                       linewidth=0.7, zorder=3, marker='D' if a.upper() in
+                       ('FE', 'ZN', 'MG', 'MN', 'CU', 'CO', 'NI', 'CA', 'CD', 'MO', 'W', 'V') else 'o')
+            ax.text(xr + 0.045, yr[a], a, fontsize=fsz, ha='left', va='center', color=fs.INK,
+                    zorder=4)
+        ax.set_xlim(-0.08, 1.08); ax.set_ylim(-0.06, 1.06); ax.axis('off')
+        ax.text(xl, 1.012, f'{lch}  ({ENVLAB.get(henv, henv)})', fontsize=6.0, ha='center',
+                va='bottom', color=fs.INK, fontweight='bold')
+        ax.text(xr, 1.012, f'{lig_label(code)} atoms', fontsize=6.0, ha='center', va='bottom',
+                color=fs.INK, fontweight='bold')
+        nm = sum(1 for e in eds if e[4] == 'metal')
+        ns_ = sum(1 for e in eds if e[4] == 'salt')
+        nh_ = sum(1 for e in eds if e[4] == 'hbond')
+        parts = ([f'{nm} metal'] if nm else []) + ([f'{ns_} salt'] if ns_ else []) + \
+            ([f'{nh_} H-bond{"s" if nh_ != 1 else ""}'] if nh_ else []) + \
+            ([f'{len(phob)} apolar'] if phob else [])
+        ax.set_title(f'{lig_label(code)} (ligand)  ·  chain {lch} {lri}'
+                     + (f', 1 of {ncopy} copies' if ncopy > 1 else '')
+                     + '\n' + '  ·  '.join(parts),
+                     fontsize=6.5, loc='center', pad=12, color=fs.INK, linespacing=1.45)
+
+
+    panels = panels + lig_panels
     if panels:
         per = max(1, args.network_per_page)
         pages = [panels[i:i + per] for i in range(0, len(panels), per)]
@@ -1852,11 +2651,16 @@ with RPT.guard('fig_interaction_networks', ok_detail='written'):
                                   top=1 - 1.55 / FH, bottom=0.26 / FH,
                                   hspace=0.34, wspace=0.26)
             for k, p in enumerate(page):
-                draw_network(fig.add_subplot(gs[k // ncol, k % ncol]), *p[:7])
+                if p[0] == '__ligand__':
+                    draw_ligand_network(fig.add_subplot(gs[k // ncol, k % ncol]), p[1], p[4], p[6])
+                else:
+                    draw_network(fig.add_subplot(gs[k // ncol, k % ncol]), *p[:7])
             hh = [mpl.patches.Patch(fc=fs.INTCOL[k], ec='none', label=t)
                   for k, t in [('salt', 'salt bridge'), ('hbond', 'hydrogen bond'),
                                ('stack', 'aromatic stacking'), ('catpi', 'cation–π')]
                   if any(e[4] == k for p in page for e in p[4])]
+            if any(e[4] == 'metal' for p in page for e in p[4]):
+                hh.insert(0, mpl.patches.Patch(fc=METALCOL, ec='none', label='metal bond'))
             if any(p[5] for p in page):
                 hh.append(mpl.patches.Patch(fc=COVAL, ec='none', label='disulfide / covalent'))
             if any(p[6] for p in page):
@@ -1880,19 +2684,21 @@ with RPT.guard('fig_interaction_networks', ok_detail='written'):
                          color=fs.INK, alpha=0.75)
             axk.text(DMIN - 0.06, 0, 'bond length (Å)', fontsize=5.8, ha='right',
                      va='center', color=fs.INK)
-            ttl = 'Residue-level interaction networks of the symmetry-unique interfaces'
+            ttl = 'Residue-level interaction networks of the symmetry-unique interfaces' + \
+                (' and bound ligands' if lig_panels else '')
             if len(pages) > 1:
                 ttl += f'  ({pi + 1} of {len(pages)})'
             fig.text(0.03, 1 - 0.13 / FH, ttl, fontsize=8.5, ha='left', va='top', color=fs.INK)
             save(fig, 'fig_interaction_networks' if len(pages) == 1
                  else f'fig_interaction_networks_{pi + 1}')
-        print(f'  {len(panels)} of {len(REP)} symmetry-unique interfaces drawn '
-              f'(>= {args.network_min} interactions, or any covalent link)', flush=True)
+        print(f'  {len(panels) - len(lig_panels)} of {len(REP)} symmetry-unique interfaces drawn '
+              f'(>= {args.network_min} interactions, or any covalent link)'
+              + (f'; {len(lig_panels)} ligand site(s)' if lig_panels else ''), flush=True)
 
 
 
 # ============================================================ ChimeraX colouring
-with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 2 .cxc scripts'):
+with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc scripts'):
     def write_chimerax(bsa_min):
         """Write a structure that carries the colouring, plus two small ChimeraX scripts.
 
@@ -2102,6 +2908,43 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 2 .cxc script
         print(f'wrote chimerax_colour_only.cxc and chimerax_colour_by_interaction.cxc '
               f'({len(sel)} residues >= {bsa_min:g} A^2 coloured)', flush=True)
 
+        # ---- whole chains in the colours of the figures ----
+        # by_subunit: every chain in the hex colour of its symmetry environment, the colour
+        # it carries in fig_architecture, the budget panels, the footprint partner segments
+        # and the network nodes. by_protein: one colour per protein, as fig_render_proteins.
+        chains_all = [c.id for c in model]
+        sub_cmds = list(PRESET)
+        sub_key = ['', '# subunit key (chain -> environment -> colour), as in the figures:']
+        for e in ENVORD:
+            chs = [c for c in chains_all if env_of.get(c) == e]
+            if not chs:
+                continue
+            col = mpl.colors.to_hex(ENVCOL.get(e, '#999999'))
+            sub_cmds.append(f'color /{",".join(chs)} {col}')
+            sub_key.append(f'#   {ENVLAB.get(e, e):<22} chains {",".join(chs):<14} {col}')
+        shead = [f'# Every chain coloured by SUBUNIT (symmetry environment) for '
+                 f'{os.path.basename(MODEL)}',
+                 '#',
+                 '# Colour commands only: open your structure first, then run this.',
+                 '# Same hex colours as the contact-topology plot, the interface budgets, the',
+                 '# footprint partner segments and the interaction-network nodes.', '']
+        open('chimerax_colour_by_subunit.cxc', 'w').write(
+            '\n'.join(shead + sub_cmds + lig_cmds + sub_key) + '\n')
+        pro_cmds = list(PRESET)
+        pro_key = ['', '# protein key, as in fig_render_proteins:']
+        for ent in ENTS:
+            chs = [c for c in chains_all if prot.get(c) == ent]
+            if not chs:
+                continue
+            col = mpl.colors.to_hex(PAL.get(ent, '#999999'))
+            pro_cmds.append(f'color /{",".join(chs)} {col}')
+            pro_key.append(f'#   {ent:<22} chains {",".join(chs):<14} {col}')
+        phead = [f'# Every chain coloured by PROTEIN for {os.path.basename(MODEL)}', '#',
+                 '# Colour commands only: open your structure first, then run this.', '']
+        open('chimerax_colour_by_protein.cxc', 'w').write(
+            '\n'.join(phead + pro_cmds + lig_cmds + pro_key) + '\n')
+        print('wrote chimerax_colour_by_subunit.cxc and chimerax_colour_by_protein.cxc', flush=True)
+
 
     write_chimerax(args.bsa_min)
 
@@ -2221,7 +3064,19 @@ else:
     VIEWS = [(0.0, _az, 'side · axis vertical'), (_el, _az, f'tilted · {_el:g}°'),
              (90.0, _az, 'top · down the axis')]
 
+    # bound ligands as balls in their colour, in the symmetry frame like the chains
+    _SPH = []
+    for _nm, _xyz in LIGXYZ.items():
+        Q_ = np.asarray(_xyz, float)
+        if _FO is not None and len(Q_):
+            Q_ = (Q_ - _FO) @ _FR.T
+        if len(Q_):
+            _SPH.append((Q_, lig_colour(_nm), 1.15))
+    _HLIG = [mpl.patches.Patch(fc=lig_colour(n_), ec='#1E1E1E', lw=0.3,
+                               label=f'{lig_label(n_)} (ligand)') for n_ in LIGXYZ]
+
     def _render(cols, title, handles, fname, ncol=3, note=None):
+        handles = list(handles) + _HLIG
         W_, PW = 7.2, 2.3                                # inches: figure, one panel
         nrow_leg = int(np.ceil(len(handles) / ncol))
         FH = 0.42 + PW + 0.22 + 0.15 * nrow_leg + 0.12
@@ -2230,7 +3085,7 @@ else:
         for k, (el, az, lab) in enumerate(VIEWS):
             ax = fig.add_axes([(gap + k * (PW + gap)) / W_, (FH - 0.42 - PW) / FH,
                                PW / W_, PW / FH])
-            licorice(ax, _CA, cols, elev=el, azim=az, dpi=600)
+            licorice(ax, _CA, cols, elev=el, azim=az, dpi=600, spheres=_SPH)
             fig.text((gap + k * (PW + gap) + PW / 2) / W_, (FH - 0.40) / FH, lab,
                      ha='center', va='bottom', fontsize=5.6, color='#555555')
         fig.text(0.5, 1 - 0.05 / FH, f'{len(_CA)} chain{"s" if len(_CA) != 1 else ""} · whole model · {title}',

@@ -1,5 +1,5 @@
 """
-interface_shape.py - shape complementarity and gap volume for a pair of chains.
+interface_shape.py - shape complementarity for a pair of chains.
 
 Sc   Lawrence & Colman (1993) J Mol Biol 234:946. For every point of one partner's
      solvent-excluded surface that faces the other partner, the dot product of the two
@@ -7,12 +7,7 @@ Sc   Lawrence & Colman (1993) J Mol Biol 234:946. For every point of one partner
      directions. 1.0 = perfect interdigitation, ~0.7-0.8 = typical oligomer interface,
      ~0.4-0.5 = a loose or flat contact.
 
-gap  Laskowski (1995) J Mol Graph 13:323. The volume of empty space trapped between the
-     two partners, i.e. outside both van der Waals volumes and unreachable by a solvent
-     probe coming from bulk. Divided by the interface area it gives the gap index (A),
-     a measure of how badly the two surfaces fail to fill each other.
-
-Both are computed on a grid restricted to the interface region, so cost scales with the
+Sc is computed on a grid restricted to the interface region, so cost scales with the
 size of the interface and not with the size of the assembly. No network, no external
 program: NumPy + SciPy + scikit-image only.
 """
@@ -32,7 +27,6 @@ SEP = 8.0               # a surface point faces the partner if a partner point i
 TRIM = 1.5              # peripheral band discarded, as in the original Sc program
 W = 0.5                 # A^-2, the exp(-w d^2) weight of Lawrence & Colman
 NEAR_CUT = 12.0         # atoms kept around the interface
-GAP_REACH = 5.0         # a gap voxel must be this close to BOTH partners
 
 
 def _paint(shape, origin, spacing, coords, radii, extra=0.0):
@@ -69,14 +63,14 @@ def _ses(mask_probe, origin, spacing, probe=PROBE):
     return verts + origin, -n
 
 
-def sc_and_gap(cA, rA, cB, rB, area=None, spacing=SPACING, probe=PROBE,
-               near_cut=NEAR_CUT, want_gap=True):
-    """Shape complementarity and gap volume for one pair of chains.
+def shape_complementarity(cA, rA, cB, rB, area=None, spacing=SPACING, probe=PROBE,
+                          near_cut=NEAR_CUT):
+    """Shape complementarity for one pair of chains.
 
     cA/cB are (n,3) heavy-atom coordinates, rA/rB the matching van der Waals radii.
     Returns a dict; sc is None when the interface is too small to mesh.
     """
-    out = {'sc': None, 'sc_n_dots': 0, 'gap_volume': None, 'gap_index': None}
+    out = {'sc': None, 'sc_n_dots': 0}
     if not HAVE_SKIMAGE or len(cA) == 0 or len(cB) == 0:
         return out
     cA, cB = np.asarray(cA, float), np.asarray(cB, float)
@@ -131,25 +125,6 @@ def sc_and_gap(cA, rA, cB, rB, area=None, spacing=SPACING, probe=PROBE,
     out['sc'] = float(0.5 * (np.median(sA) + np.median(sB)))
     out['sc_n_dots'] = int(mA.sum() + mB.sum())
 
-    # --- gap volume: empty, buried, and flanked by both partners
-    if want_gap:
-        vdwA = _paint(shape, origin, spacing, cA, rA)
-        vdwB = _paint(shape, origin, spacing, cB, rB)
-        acc = ~(pA | pB)                                    # probe centres in the complex
-        lab, nlab = ndimage.label(acc)
-        if nlab:
-            border = set(np.unique(np.concatenate([
-                lab[0].ravel(), lab[-1].ravel(), lab[:, 0].ravel(), lab[:, -1].ravel(),
-                lab[:, :, 0].ravel(), lab[:, :, -1].ravel()]))) - {0}
-            bulk = np.isin(lab, list(border)) if border else np.zeros_like(acc)
-            solvent = ndimage.distance_transform_edt(~bulk, sampling=spacing) <= probe
-            dA = ndimage.distance_transform_edt(~vdwA, sampling=spacing)
-            dB = ndimage.distance_transform_edt(~vdwB, sampling=spacing)
-            gap = (~(vdwA | vdwB)) & (~solvent) & (dA < GAP_REACH) & (dB < GAP_REACH)
-            vol = float(gap.sum()) * spacing ** 3
-            out['gap_volume'] = vol
-            if area:
-                out['gap_index'] = vol / float(area)
     return out
 
 
@@ -157,7 +132,9 @@ def _worker(job):
     """Top-level so it can be pickled to a process pool."""
     key, cA, rA, cB, rB, area, spacing = job
     try:
-        return key, sc_and_gap(cA, rA, cB, rB, area=area, spacing=spacing)
+        return key, shape_complementarity(cA, rA, cB, rB, area=area, spacing=spacing)
     except Exception as exc:                                   # never kill the run
-        return key, {'sc': None, 'sc_n_dots': 0, 'gap_volume': None,
-                     'gap_index': None, 'error': str(exc)}
+        return key, {'sc': None, 'sc_n_dots': 0, 'error': str(exc)}
+
+
+sc_and_gap = shape_complementarity          # old name, kept for scripts that import it

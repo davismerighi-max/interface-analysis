@@ -370,11 +370,10 @@ with RPT.guard('packing statistics', ok_detail='reported'):
     # Present unless step 01 was run with --no-shape.
     if 'sc' in S.columns and S.sc.notna().any():
         SHP = S.dropna(subset=['sc'])
-        say('\nshape complementarity (Lawrence & Colman Sc) and gap index, by category:')
+        say('\nshape complementarity (Lawrence & Colman Sc), by category:')
         T = SHP.groupby('ctg').agg(n=('sc', 'size'), area_min=('area', 'min'),
                                    area_max=('area', 'max'), sc_median=('sc', 'median'),
-                                   sc_sd=('sc', 'std'),
-                                   gap_index=('gap_index', 'median')
+                                   sc_sd=('sc', 'std')
                                    ).sort_values('sc_median', ascending=False)
         say(T.round(3).to_string())
         cvs = SHP.groupby('orbit').sc.std() / SHP.groupby('orbit').sc.mean()
@@ -393,8 +392,6 @@ with RPT.guard('packing statistics', ok_detail='reported'):
             '0.53-0.59), loose < 0.50 (weak electron-transfer and adhesion complexes, most '
             'crystal-lattice contacts). It reads ~0.10 below the original sc program and '
             'drifts by ~0.06 between 0.6 and 0.35 A grids, so keep the default spacing.')
-        say('  gap index = trapped empty volume between the partners divided by the '
-            'interface area; higher means the two surfaces fail to fill each other.')
         tot_unsat = S.n_buried_unsat_polar.sum()
         say(f'\nburied polar atoms with no cross-interface H-bond or salt bridge: {tot_unsat:.0f} '
             f'({tot_unsat/max(1,len(S)):.1f} per interface) — an energetic penalty and a '
@@ -594,4 +591,76 @@ with RPT.guard('chemistry tables', ok_detail='composition and density tables'):
     json.dump({**CFG, 'categories': CATS, 'total_buried_area': float(TOT)},
               open('run_config.json', 'w'), indent=1)
     say('\nDONE')
+
+# ---------------------------------------------------------------- folding on assembly
+# Is each subunit a folded protein on its own, or does it only fold in the assembly?
+# Two structure-only readouts, both from the subunit as it sits in the model:
+#  * A_rel (Marsh & Teichmann 2011, Structure 19:859): surface of the chain taken out of the
+#    complex divided by the surface expected for a folded monomer of its mass,
+#    4.44 * M^0.77. Folded monomers read ~1.0 (0.93-1.07 on seven crystal structures with
+#    this code); subunits that are disordered alone (histone folds, tail-tube proteins)
+#    read 1.3-1.7.
+#  * arm index: share of the chain's inter-chain atom contacts (heavy atoms <= 4 A) made by
+#    residues with fewer than 5 CA neighbours of their own chain within 10 A (|i-j| >= 3),
+#    i.e. extended arms and strands that pack only against partners. Stable oligomers of
+#    folded subunits read 0.03-0.16, tail-tube proteins 0.26-0.35. It misses helical
+#    coupled folding (histones 0.06-0.20), which A_rel catches.
+with RPT.guard('folding on assembly', ok_detail='chain_folding.csv'):
+    from Bio.SeqUtils import molecular_weight as _mw
+    from scipy.spatial import cKDTree as _KD
+    _ONE = {'ALA': 'A', 'ARG': 'R', 'ASN': 'N', 'ASP': 'D', 'CYS': 'C', 'GLN': 'Q',
+            'GLU': 'E', 'GLY': 'G', 'HIS': 'H', 'ILE': 'I', 'LEU': 'L', 'LYS': 'K',
+            'MET': 'M', 'MSE': 'M', 'PHE': 'F', 'PRO': 'P', 'SER': 'S', 'THR': 'T',
+            'TRP': 'W', 'TYR': 'Y', 'VAL': 'V'}
+    pch = [c for c in model if sum(1 for r in c if r.get_resname().strip() in AA) >= 20]
+    _iso = BUR.groupby('chain').sasa_iso.sum() if 'BUR' in globals() else None
+    X, CH, RI = [], [], []
+    nb = {}
+    for c in pch:
+        res = [r for r in c if r.get_resname().strip() in AA]
+        ca = np.array([r['CA'].coord if 'CA' in r else [np.nan] * 3 for r in res], float)
+        ok = ~np.isnan(ca).any(axis=1)
+        cnt = np.zeros(len(res))
+        if ok.sum() > 3:
+            idx = np.where(ok)[0]
+            prs = _KD(ca[ok]).query_pairs(10.0, output_type='ndarray')
+            if len(prs):
+                i_, j_ = idx[prs[:, 0]], idx[prs[:, 1]]
+                far = np.abs(i_ - j_) >= 3
+                np.add.at(cnt, i_[far], 1); np.add.at(cnt, j_[far], 1)
+        nb[c.id] = cnt
+        for k, r in enumerate(res):
+            for a in r:
+                X.append(a.coord); CH.append(c.id); RI.append(k)
+    X = np.array(X, float); CH = np.array(CH); RI = np.array(RI)
+    prs = _KD(X).query_pairs(4.0, output_type='ndarray') if len(X) else np.zeros((0, 2), int)
+    inter = prs[CH[prs[:, 0]] != CH[prs[:, 1]]] if len(prs) else prs
+    rows = []
+    for c in pch:
+        seq = ''.join(_ONE.get(r.get_resname().strip(), '') for r in c
+                      if r.get_resname().strip() in AA)
+        mw = float(_mw(seq, 'protein')) if seq else np.nan
+        if _iso is not None and c.id in _iso.index:
+            sa = float(_iso[c.id])
+        else:
+            s = Structure('s'); m = BModel(0); s.add(m); m.add(c.copy())
+            ShrakeRupley(probe_radius=1.40, n_points=CFG['sasa_points']).compute(s, level='S')
+            sa = float(s.sasa)
+        side = np.r_[RI[inter[:, 0]][CH[inter[:, 0]] == c.id],
+                     RI[inter[:, 1]][CH[inter[:, 1]] == c.id]] if len(inter) else np.array([], int)
+        arm = float((nb[c.id][side] < 5).mean()) if len(side) else np.nan
+        rows.append(dict(chain=c.id, entity_name=ent_name.get(c.id, ''),
+                         environment=env_of.get(c.id, ''), n_res=len(seq), mw=round(mw, 1),
+                         sasa_isolated=round(sa, 1), a_rel=round(sa / (4.44 * mw ** 0.77), 3),
+                         arm_index=round(arm, 3) if arm == arm else np.nan,
+                         interchain_atom_contacts=int(len(side))))
+    CF = pd.DataFrame(rows)
+    CF.to_csv('chain_folding.csv', index=False)
+    if len(CF):
+        say('\nFOLDING ON ASSEMBLY (A_rel: ~1.0 folded monomer, >=1.3 disordered alone; '
+            'arm index: <=0.16 stable oligomers of folded subunits, >=0.26 tail-tube proteins)')
+        for e, g in CF.groupby('entity_name'):
+            say(f'  {e:<20} A_rel {g.a_rel.mean():.2f} ({g.a_rel.min():.2f}-{g.a_rel.max():.2f})'
+                f'   arm index {g.arm_index.mean():.2f}')
+
 RPT.done()

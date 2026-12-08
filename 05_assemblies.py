@@ -398,6 +398,14 @@ else:
                     k, v = tok.split('=', 1); cmap[k.strip()] = v.strip()
         colmap = {c: cmap.get(ENT[c], '#9A9A9A') for c in chains}
         show = A[A['class'] != 'not supported by contacts'].head(4)
+        # When nothing but the whole model qualifies, still show the best split - the
+        # piece that keeps the largest share of its contacts - and say that it does not
+        # qualify, so the reader sees where the model would come apart first.
+        if (show['class'] != 'whole model').sum() == 0:
+            _ns = A[A['class'] == 'not supported by contacts']
+            if len(_ns):
+                show = pd.concat([show, _ns.sort_values(['kept', 'n_chains'],
+                                                        ascending=[False, False]).head(1)])
         n = max(len(show), 1)
         import textwrap
         # a long composition ("1xDNA + 1xDNA_complement + 1xZif268") is wrapped at the
@@ -406,8 +414,11 @@ else:
         for _, r in show.iterrows():
             comp = textwrap.fill(str(r.composition), 34, break_long_words=False,
                                  break_on_hyphens=False)
-            titles.append(f'{r.n_chains} chain{"s" if r.n_chains != 1 else ""} · {comp}\n'
-                          f'kept {100*r.kept:.0f} %  ·  {r["class"]}')
+            if r['class'] == 'not supported by contacts':
+                _l2 = f'kept {100*r.kept:.0f} %  ·  best split\nnot supported by contacts alone'
+            else:
+                _l2 = f'kept {100*r.kept:.0f} %  ·  {r["class"]}'
+            titles.append(f'{r.n_chains} chain{"s" if r.n_chains != 1 else ""} · {comp}\n{_l2}')
         nl = max((t.count('\n') + 1 for t in titles), default=2)
         FH = 1.95 + 0.11 * nl
         fig, axs = plt.subplots(1, n, figsize=(1.85 * n, FH), squeeze=False)

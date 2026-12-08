@@ -37,29 +37,33 @@ LAYOUT = [
      ['fig_chemistry.*', 'interface_composition_by_category.csv',
       'interaction_density_by_category.csv', 'interface_orbit_chemistry.csv',
       'interface_energetics.csv', 'aromatic_interactions.csv', 'stacking_geometry.csv']),
-    ('07_packing', 'shape complementarity against category and interface size; gap index '
-     'table; avidity (contacts acting in parallel, what must break for each part to leave)',
+    ('07_packing', 'shape complementarity against category and interface size; avidity '
+     '(contacts acting in parallel, what must break for each part to leave)',
      ['fig_packing.*', 'interface_shape.csv', 'fig_avidity.*', 'interface_avidity.csv',
       'avidity_cuts.csv']),
     ('08_interaction_networks', 'residue-level bond networks and the bond tables',
      ['fig_interaction_networks*.*', 'interface_bonds.csv', 'interface_bonds_unique.csv',
       'interface_hydrophobic.csv', 'interface_links.csv']),
-    ('09_3D_renders', 'whole-model renders by burying partner and by interaction type',
-     ['fig_render_*.*', 'render_residue_colours.csv']),
-    ('10_assemblies', 'candidate assemblies: verdict table, figure and one structure each',
-     ['fig_assemblies.*', 'assembly_candidates.csv', 'assemblies.csv',
+    ('09_3D_renders', 'whole-model renders, plus the model with interface values in the '
+     'B-factor and ChimeraX colour scripts for your own 3D figures',
+     ['fig_render_*.*', 'render_residue_colours.csv', 'model_interfaces.pdb',
+      'model_interfaces.cif', 'chimerax_*.cxc']),
+    ('10_assemblies', 'candidate assemblies: verdict table, figure and one structure each; '
+     'whether each subunit is folded on its own and how large its contacts are',
+     ['fig_assemblies.*', 'fig_assembly_context.*', 'chain_folding.csv',
+      'interface_size_flags.csv', 'assembly_candidates.csv', 'assemblies.csv',
       'assembly_interfaces.csv', 'assemblies_summary.txt', 'assembly_*.pdb', 'assembly_*.cif']),
-    ('11_chimerax', 'structure with interface values in the B-factor, plus colour scripts',
-     ['model_interfaces.pdb', 'model_interfaces.cif', 'chimerax_*.cxc']),
-    ('12_ligands', 'bound ligands and what they touch',
-     ['ligands.csv', 'ligand_contacts.csv']),
-    ('13_pisa', 'cross-check against PISA',
+    ('11_ligands', 'bound ligands: pocket figure, protein-ligand bond network and tables',
+     ['fig_ligands.*', 'fig_ligand_networks*.*', 'ligands.csv', 'ligand_contacts.csv',
+      'ligand_pockets.csv', 'ligand_residues.csv', 'ligand_bonds.csv']),
+    ('12_pisa', 'cross-check against PISA',
      ['fig_pisa_concordance.*', 'pisa_concordance.csv', 'pisa_*.json']),
     ('logs', 'settings and logs needed to reproduce or debug the run',
      ['run_config.json', 'run_report.json', 'run_errors.log', 'analysis.log',
       'residue_renumbering.csv', 'run_manifest.json']),
 ]
 NEVER = {'run_report.json.tmp', 'run_manifest.json.tmp'}
+LEGACY = ('11_chimerax', '12_ligands', '13_pisa')    # folder names of the previous layout
 
 
 def main():
@@ -109,6 +113,11 @@ def main():
 
     with RPT.guard('copy files', ok_detail=None):
         os.makedirs(out, exist_ok=True)
+        # folders of the earlier layout (ChimeraX files now live in 09_3D_renders, ligands
+        # in 11_ligands): a re-run into the same results folder would otherwise keep both
+        for old in LEGACY:
+            if os.path.isdir(os.path.join(out, old)):
+                shutil.rmtree(os.path.join(out, old))
         n = 0
         for folder, files in placed.items():
             os.makedirs(os.path.join(out, folder), exist_ok=True)
@@ -121,6 +130,17 @@ def main():
                     shutil.copy2(f, os.path.join(out, sub, os.path.basename(f))); n += 1
         RPT.ok('copy files', f'{n} files into {out}/ ({len(placed)} result folders)')
 
+    # the reading guide goes at the top of every results folder, next to README.txt
+    guides = [g for g in (os.path.join(here, 'docs', 'HOW_TO_READ_THE_RESULTS' + ext)
+                          for ext in ('.html', '.md')) if os.path.isfile(g)]
+    with RPT.guard('reading guide', ok_detail=None):
+        if guides:
+            for g in guides:
+                shutil.copy2(g, os.path.join(out, os.path.basename(g)))
+            RPT.ok('reading guide', ', '.join(os.path.basename(g) for g in guides))
+        else:
+            RPT.skip('reading guide', 'docs/HOW_TO_READ_THE_RESULTS.md not found next to the code')
+
     with RPT.guard('index', ok_detail='README.txt'):
         desc = {f: d for f, d, _ in LAYOUT}
         desc.update(inputs='the model and the inputs you gave',
@@ -130,6 +150,10 @@ def main():
                  'One folder per figure: the PNG (600 dpi), the PDF (vector, for editing)',
                  'and the tables the figure was drawn from. Start with 00_report/run_report.txt.',
                  '']
+        if guides:
+            lines += ['HOW_TO_READ_THE_RESULTS  -  what every figure and table shows, how to read',
+                      '    it, typical values and worked examples on known structures',
+                      '    (.html opens in any browser; .md is the same text).', '']
         for folder in sorted(set(placed) | {s for s, fs in (('inputs', inputs),
                                  ('other', other), ('code', code)) if fs}):
             lines.append(f'{folder}/  -  {desc.get(folder, "")}')

@@ -215,11 +215,10 @@ def main():
     ap.add_argument('--intra', action='store_true')
     ap.add_argument('--contact-cut', type=float, default=5.0)
     ap.add_argument('--no-shape', dest='shape', action='store_false',
-                    help='skip shape complementarity (Lawrence & Colman Sc) and gap volume '
-                         '(Laskowski). They are computed by default for every contacting '
-                         'pair: about a minute for a dimer, ten minutes or more for ~30 '
-                         'chains. Results go to interface_shape.csv and the sc / gap_index '
-                         'columns of interfaces_summary.csv.')
+                    help='skip shape complementarity (Lawrence & Colman Sc). It is computed '
+                         'by default for every contacting pair: under a minute for a dimer, '
+                         'several minutes for ~30 chains. Results go to interface_shape.csv '
+                         'and the sc column of interfaces_summary.csv.')
     ap.add_argument('--shape', dest='shape', action='store_true',
                     help=argparse.SUPPRESS)          # kept so older commands still work
     ap.set_defaults(shape=True)
@@ -400,7 +399,17 @@ def main():
             present = {lg['resn'] for lg in ligands}
             for code, (nm, col) in given.items():
                 if code not in present:
-                    probs.append(f'{code}: no ligand with this code in the model')
+                    _p = (MMCIFParser(QUIET=True) if args.model.lower().endswith(('.cif', '.mmcif'))
+                          else PDBParser(QUIET=True))
+                    _raw = [r for ch_ in _p.get_structure('raw', args.model)[0] for r in ch_
+                            if r.get_resname().strip().upper() == code.upper()]
+                    if _raw:
+                        _nh = max(sum(1 for a in r if a.element != 'H') for r in _raw)
+                        probs.append(f'{code}: in the model but only {_nh} heavy atom(s) per copy, '
+                                     f'below --min-ligand-atoms {args.min_ligand_atoms}, so not '
+                                     f'kept as a ligand')
+                    else:
+                        probs.append(f'{code}: no ligand with this code in the model')
                     continue
                 lig_names[code] = nm
                 if col:
@@ -752,10 +761,10 @@ def main():
           f'{len(SUMM)} of {len(pairs)} contacting pairs measured'
           + (f'; failed: {", ".join(bad_pairs)}' if bad_pairs else ''))
 
-    # ---------------------------------------------------- shape complementarity / gaps
-    # Area says how much surface is buried; Sc and the gap index say how WELL the two
-    # surfaces fit. A large interface with a low Sc and a high gap index is a loose
-    # contact, which is a different structural claim from a small tight one.
+    # ---------------------------------------------------- shape complementarity
+    # Area says how much surface is buried; Sc says how WELL the two surfaces fit. A
+    # large interface with a low Sc is a loose contact, which is a different structural
+    # claim from a small tight one.
     with RPT.guard('shape complementarity', ok_detail=None):
         if args.shape:
             import interface_shape as ish
@@ -777,7 +786,7 @@ def main():
                 # Threads, not processes: the heavy steps (distance transform, marching
                 # cubes, KD-tree queries) are compiled and release the GIL, and process
                 # pools are not always permitted to spawn (sandboxes, some schedulers).
-                log(f'shape complementarity and gap volume for {len(jobs)} pairs '
+                log(f'shape complementarity for {len(jobs)} pairs '
                     f'on {nw} threads ...')
                 res, t0 = {}, time.time()
                 try:
@@ -794,7 +803,7 @@ def main():
                                                              if kk != 'error'})
                                    for k, v in res.items()])
                 SH.to_csv('interface_shape.csv', index=False)
-                SUMM = SUMM.merge(SH[['c1', 'c2', 'sc', 'gap_volume', 'gap_index']],
+                SUMM = SUMM.merge(SH[['c1', 'c2', 'sc']],
                                   on=['c1', 'c2'], how='left')
                 ok = SH.sc.notna().sum()
                 log(f'  Sc obtained for {ok}/{len(SH)} pairs '
@@ -842,6 +851,202 @@ def main():
     pd.DataFrame(bondrows).to_csv('interface_bonds.csv', index=False)
     pd.DataFrame(phobrows).to_csv('interface_hydrophobic.csv', index=False)
 
+    # ---------------------------------------------------------------- ligand pockets
+    # ligand_contacts.csv only sees what a ligand touches on OTHER chains. A cofactor bound
+    # inside one chain (haem in a globin, FAD in a flavoenzyme) is invisible there, so its
+    # pocket is measured on its own: the surface each residue loses to the ligand, salt
+    # bridges (same rule as between chains: Arg/Lys/His side-chain N - anionic O, or Asp/Glu
+    # carboxylate O - cationic N, < 4.0 A), hydrogen bonds (N/O - N/O <= 3.5 A, distance
+    # only), metal coordination (ligand metal - N/O/S <= 2.8 A) and apolar atom contacts
+    # (C/S - C/S <= 4.0 A). Burial is exact although only the
+    # neighbourhood is computed: a surface point the ligand hides lies within ~6.6 A of a
+    # ligand atom, so atoms further than 8 A away cannot change it.
+    with RPT.guard('ligand pockets', ok_detail=None):
+        if ligands:
+            from scipy.spatial import cKDTree as _KD
+            _METAL = {'FE', 'ZN', 'MG', 'MN', 'CU', 'CO', 'NI', 'CA', 'CD', 'MO', 'W', 'V'}
+            _atoms = [(c.id, r, a) for c in model for r in c for a in r
+                      if (a.element or '').upper() not in ('H', 'D')]
+            _X = np.array([a.coord for _, _, a in _atoms], float)
+            _kd = _KD(_X)
+            prow, srow, brow = [], [], []
+            for lg in ligands:
+                lc, li, ln = lg['chain'], lg['resi'], lg['resn']
+                lres = next((r for r in model[lc] if r.id[1] == li
+                             and r.get_resname().strip() == ln), None)
+                if lres is None:
+                    continue
+                lix = [k for k, (_, r, _) in enumerate(_atoms) if r is lres]
+                near = set()
+                for k in lix:
+                    near.update(_kd.query_ball_point(_X[k], 8.0))
+                nres = {}
+                for k in near:
+                    c_, r_, _ = _atoms[k]
+                    if r_ is not lres:
+                        nres[(c_, id(r_))] = (c_, r_)
+                if not nres:
+                    continue
+
+                def _sasa(with_lig):
+                    s = Structure('s'); m = BModel(0); s.add(m)
+                    from Bio.PDB.Chain import Chain as _Ch
+                    chs = {}
+                    for c_, r_ in nres.values():
+                        chs.setdefault(c_, _Ch(c_)).add(r_.copy())
+                    if with_lig:
+                        chs.setdefault('_L', _Ch('_L')).add(lres.copy())
+                    for ch_ in chs.values():
+                        m.add(ch_)
+                    sr.compute(s, level='R')
+                    return {(ch_.id, r_.id): r_.sasa for ch_ in m for r_ in ch_}
+                s0, s1 = _sasa(False), _sasa(True)
+                lig_buried = 0.0
+                Ls = Structure('s'); Lm = BModel(0); Ls.add(Lm)
+                from Bio.PDB.Chain import Chain as _Ch
+                _lc = _Ch('_L'); _lc.add(lres.copy()); Lm.add(_lc); sr.compute(Ls, level='R')
+                lig_free = list(_lc)[0].sasa
+                lig_buried = lig_free - s1.get(('_L', lres.id), lig_free)
+                # atom-level contacts
+                lat = [(_atoms[k][2], _X[k]) for k in lix]
+                # Charged ligand groups, from geometry alone (no bond orders in a model):
+                #   anionic O  = O whose only heavy neighbour is P or S (phosphate, sulfate,
+                #                sulfonate), or one of >= 2 terminal O on one C (carboxylate);
+                #   cationic N = N with 4 heavy neighbours (quaternary ammonium), a terminal
+                #                amine N on an sp3 C (N-C >= 1.44 A, C carries no O, not in a
+                #                ring), or a terminal N of an acyclic guanidinium/amidinium C
+                #                (>= 2 N, no O). Ring amidines (aminopyrimidines, pterins,
+                #                quinazolines) are left neutral: they are not charged at pH 7.
+                # Bonds are taken generously (<= 1.9 A, <= 2.05 A to P/S) because ligand
+                # geometry in older models can be far from ideal (4HHB propionate C-O
+                # 0.7-1.8 A); O-O pairs are never bonds.
+                # Protonation is not modelled: these are the groups normally charged at pH 7.
+                _LX = np.array([x for _, x in lat])
+                _LE = [(la.element or '').upper() for la, _ in lat]
+                _nl = len(lat)
+
+                def _bonded(i, j):
+                    if _LE[i] == 'O' and _LE[j] == 'O':
+                        return False
+                    cut = 2.05 if 'P' in (_LE[i], _LE[j]) or 'S' in (_LE[i], _LE[j]) else 1.9
+                    return float(np.linalg.norm(_LX[i] - _LX[j])) <= cut
+                _nb = [[j for j in range(_nl) if j != i and _bonded(i, j)] for i in range(_nl)]
+
+                def _in_ring(i):
+                    # i is in a ring when two of its neighbours stay connected without i
+                    for a_ in _nb[i]:
+                        seen, todo = {i, a_}, [a_]
+                        while todo:
+                            u = todo.pop()
+                            for v in _nb[u]:
+                                if v in _nb[i] and v != a_ and u != i:
+                                    return True
+                                if v not in seen:
+                                    seen.add(v); todo.append(v)
+                    return False
+                _ring = [_in_ring(i) for i in range(_nl)]
+                lig_anion, lig_cation = set(), set()
+                for i, e in enumerate(_LE):
+                    if e == 'O' and len(_nb[i]) == 1:
+                        j = _nb[i][0]
+                        if _LE[j] in ('P', 'S'):
+                            lig_anion.add(i)
+                        elif _LE[j] == 'C' and sum(1 for k in _nb[j] if _LE[k] == 'O'
+                                                   and len(_nb[k]) == 1) >= 2:
+                            lig_anion.add(i)
+                    if e != 'N':
+                        continue
+                    if len(_nb[i]) == 4:
+                        lig_cation.add(i)
+                        continue
+                    for j in _nb[i]:
+                        if _LE[j] != 'C' or _ring[j] or _ring[i]:
+                            continue
+                        nN = [k for k in _nb[j] if _LE[k] == 'N']
+                        nO = sum(1 for k in _nb[j] if _LE[k] == 'O')
+                        if nO:
+                            continue
+                        if len(nN) >= 2 and not any(_ring[k] for k in nN):
+                            lig_cation.add(i)                  # acyclic guanidinium/amidinium
+                        elif len(_nb[i]) == 1 and len(nN) == 1 and \
+                                float(np.linalg.norm(_LX[i] - _LX[j])) >= 1.44:
+                            lig_cation.add(i)                  # primary alkyl amine
+                tot_area, nh_t, nc_t, ns_t = 0.0, 0, 0, 0
+                chains_touched = set()
+                for c_, r_ in nres.values():
+                    d_area = s0.get((c_, r_.id), 0.0) - s1.get((c_, r_.id), 0.0)
+                    nh = nc = na = ns = 0
+                    dmin = 99.0
+                    _rn = r_.get_resname().strip()
+                    _bonds = []                       # this residue's rows of ligand_bonds.csv
+                    for a in r_:
+                        ea = (a.element or '').upper()
+                        if ea in ('H', 'D'):
+                            continue
+                        # an atom bound to the ligand's metal is a coordination, not an H-bond
+                        _ligand_metal = any((la.element or '').upper() in _METAL and
+                                            float(np.linalg.norm(a.coord - lx)) <= 2.8
+                                            for la, lx in lat)
+                        _an = a.get_id()
+                        _base, _acid = (_rn, _an) in BASE, (_rn, _an) in ACID
+                        for li_, (la, lx) in enumerate(lat):
+                            el = (la.element or '').upper()
+                            d = float(np.linalg.norm(a.coord - lx))
+                            dmin = min(dmin, d)
+                            _k = None
+                            if d <= 2.8 and el in _METAL and ea in ('N', 'O', 'S'):
+                                nc += 1; _k = 'metal'
+                            if d < 4.0 and ((_base and li_ in lig_anion) or
+                                            (_acid and li_ in lig_cation)):
+                                ns += 1; _k = _k or 'saltbridge'
+                            if d <= 3.5 and ea in ('N', 'O') and el in ('N', 'O') \
+                                    and not _ligand_metal:
+                                nh += 1; _k = _k or 'hbond'
+                            if d <= 4.0 and ea in ('C', 'S') and el in ('C', 'S'):
+                                na += 1; _k = _k or 'apolar'
+                            if _k:
+                                _bonds.append(dict(lig_chain=lc, lig_resi=li, lig_resn=ln,
+                                                   lig_atom=la.get_id(), chain=c_,
+                                                   resi=int(r_.id[1]), resn=_rn, atom=_an,
+                                                   kind=_k, distance=round(d, 2)))
+                    if d_area < 0.5 and nh == 0 and nc == 0 and ns == 0:
+                        continue
+                    chains_touched.add(c_)
+                    brow.extend(_bonds)
+                    tot_area += max(d_area, 0.0); nh_t += nh; nc_t += nc; ns_t += ns
+                    prow.append(dict(lig_chain=lc, lig_resi=li, lig_resn=ln,
+                                     lig_name=lig_names.get(ln, ln), chain=c_,
+                                     resi=int(r_.id[1]), resn=r_.get_resname().strip(),
+                                     dsasa=round(max(d_area, 0.0), 2), n_saltbridge=ns,
+                                     n_hbond=nh,
+                                     n_coord=nc, n_apolar=na, min_dist=round(dmin, 2),
+                                     own_chain=(c_ == lc)))
+                srow.append(dict(chain=lc, resi=li, resn=ln, name=lig_names.get(ln, ln),
+                                 n_atoms=len(lix), ligand_sasa_free=round(lig_free, 1),
+                                 ligand_buried=round(lig_buried, 1),
+                                 ligand_buried_frac=round(lig_buried / max(lig_free, 1e-9), 3),
+                                 protein_area_buried=round(tot_area, 1),
+                                 n_pocket_residues=sum(1 for p in prow if p['lig_chain'] == lc
+                                                       and p['lig_resi'] == li),
+                                 n_saltbridge=ns_t, n_hbond=nh_t, n_coord=nc_t,
+                                 n_anionic_atoms=len(lig_anion),
+                                 n_cationic_atoms=len(lig_cation),
+                                 chains=''.join(sorted(chains_touched))))
+            pd.DataFrame(prow).to_csv('ligand_residues.csv', index=False)
+            pd.DataFrame(brow, columns=['lig_chain', 'lig_resi', 'lig_resn', 'lig_atom', 'chain',
+                                        'resi', 'resn', 'atom', 'kind', 'distance']
+                         ).to_csv('ligand_bonds.csv', index=False)
+            pd.DataFrame(srow).to_csv('ligand_pockets.csv', index=False)
+            if srow:
+                _sp = pd.DataFrame(srow)
+                RPT.ok('ligand pockets', f'{len(_sp)} pocket(s): '
+                       + ', '.join(f'{g} buries {v.ligand_buried_frac.mean() * 100:.0f} % of '
+                                   f'its surface, {v.n_pocket_residues.mean():.0f} residues'
+                                   for g, v in _sp.groupby('name')))
+                log(f'ligand pockets written for {len(_sp)} ligand(s)')
+    if not ligands:
+        RPT.skip('ligand pockets', 'no ligands')
+
     # ---------------------------------------------------------------- config
     res = args.resolution
     conf = ('unknown' if res is None else
@@ -887,7 +1092,16 @@ def main():
                                         'n_saltbridge',
                  'interface_links.csv': 'kind,bonded,distance,c1,resi1,resn1,atom1,c2,resi2,'
                                         'resn2,atom2',
-                 'interface_shape.csv': 'c1,c2,sc,sc_n_dots,gap_volume,gap_index',
+                 'interface_shape.csv': 'c1,c2,sc,sc_n_dots',
+                 'ligand_pockets.csv': 'chain,resi,resn,name,n_atoms,ligand_sasa_free,'
+                                       'ligand_buried,ligand_buried_frac,protein_area_buried,'
+                                       'n_pocket_residues,n_saltbridge,n_hbond,n_coord,'
+                                       'n_anionic_atoms,n_cationic_atoms,chains',
+                 'ligand_residues.csv': 'lig_chain,lig_resi,lig_resn,lig_name,chain,resi,resn,'
+                                        'dsasa,n_saltbridge,n_hbond,n_coord,n_apolar,'
+                                        'min_dist,own_chain',
+                 'ligand_bonds.csv': 'lig_chain,lig_resi,lig_resn,lig_atom,chain,resi,resn,'
+                                     'atom,kind,distance',
                  'residue_intra_burial.csv': 'chain,entity_name,resi,resn,'
                                              'sasa_in_folded_chain,max_asa,intra_buried,rsa',
                  'residue_renumbering.csv': 'chain,new_resi,orig_resseq,icode,resn'}

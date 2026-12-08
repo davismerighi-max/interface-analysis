@@ -141,7 +141,7 @@ state a number that is not in the output.
   as PISA's ΔG_diss.
 
 ### 3.8 Packing — `fig_packing`, `interface_shape.csv`
-- Shape complementarity S_c (Lawrence & Colman 1993) and gap index (Å³ per Å²).
+- Shape complementarity S_c (Lawrence & Colman 1993).
 - Classes on the figure are calibrated with THIS code on crystal structures
   (`benchmarks/sc_calibration/`): tight ≥ 0.60 (trypsin–BPTI 0.65), typical complex
   0.50–0.60 (antibody–lysozyme 0.53–0.59), loose < 0.50 (weak electron-transfer and
@@ -154,9 +154,7 @@ state a number that is not in the output.
   plots each interface (S_c vs buried area per side, log) over the 51-interface crystal
   benchmark (filled grey = specific complexes, open grey = weak complexes and lattice
   contacts) and prints Spearman rho for the run. Values within ±0.02 of a class edge are
-  on the edge (same contact measured from either side differs by up to 0.022). The gap
-  index is in interface_shape.csv but not plotted (AUC 0.56 for specific vs non-specific
-  over the benchmark); low values mark intertwined interfaces (histone handshakes ~2.4).
+  on the edge (same contact measured from either side differs by up to 0.022).
 - `fig_avidity` (+ interface_avidity.csv, avidity_cuts.csv): a/b cumulative solvation gain
   and specific bonds per category (strongest contact first); c sums all contacts that must
   break for one subunit or all copies of a molecule to leave. Use it when many small, low-
@@ -164,6 +162,10 @@ state a number that is not in the output.
   rank with it, never convert to a Kd.
 
 ### 3.9 Interaction networks — `fig_interaction_networks*`
+- Protein-ligand panels follow the interface panels: residues (left) to the ligand ATOMS
+  they touch (right), from the copy of each site with the most bonds (ligand_bonds.csv).
+  Metal bonds dark, salt bridges and H-bonds as between chains, apolar contacts drawn for
+  residues with >= --phobic-min C/S pairs within 4.0 A.
 - Residue-to-residue map of each symmetry-unique interface. Colour = interaction type;
   line width = bond length (thicker = shorter, key in the legend); yellow = covalent.
   Use it to name the residue pairs behind the numbers above.
@@ -176,7 +178,14 @@ state a number that is not in the output.
   They are overviews: interfaces are mostly inside the assembly, so for any residue-level
   claim point to the footprints, networks or ChimeraX.
 
-### 3.10 Ligands — `ligands.csv`, `ligand_contacts.csv`
+### 3.10 Ligands — `ligands.csv`, `ligand_contacts.csv`, `ligand_pockets.csv`, `ligand_residues.csv`, `fig_ligands`
+- `fig_ligands` colours each pocket residue by its strongest contact with the ligand in any
+  copy: metal bond (<= 2.8 A) > salt bridge (Arg/Lys/His N - anionic ligand O, or Asp/Glu O -
+  cationic ligand N, < 4.0 A) > H-bond (N/O - N/O <= 3.5 A, distance only without H) > apolar
+  (C/S - C/S <= 4.0 A) > other atom contact <= 4 A (polar-apolar pair) > surface buried with no
+  atom within 4 A (second-shell: a water probe cannot fit, up to ~6.5 A). Ligand charges come
+  from geometry (carboxylate/phosphate/sulfate O; alkyl amine, quaternary N, acyclic
+  guanidinium N); ring amidines are neutral. Quote counts from ligand_residues.csv.
 - Cofactors are kept by default. A ligand touching two chains is part of the interface
   (a shared active site, for example). Additives (SO4, GOL, PEG…) are flagged, not
   dropped — say whether any interpretation depends on one.
@@ -201,10 +210,16 @@ state a number that is not in the output.
 
 ### 3.12 Files for the user's own figures
 - `model_interfaces.pdb` carries buried area in the B-factor column.
+- All ChimeraX files are in `09_3D_renders/`. `chimerax_colour_by_subunit.cxc` colours every
+  whole chain in the hex colour of its symmetry environment (the colours of fig_architecture,
+  the budgets and the network nodes); `chimerax_colour_by_protein.cxc` one colour per protein.
+- Contact maps: darker cell = closer contact (2.5 A darkest, 6 A palest).
 - `chimerax_colour_only.cxc` and `chimerax_colour_by_interaction.cxc`: open the model in
   ChimeraX, then open the script. Both set flat lighting, silhouettes and licorice.
   A ChimeraX session (.cxs) cannot be produced outside ChimeraX.
 - Every figure exists as PNG (600 dpi) and as vector PDF.
+
+For users, `docs/HOW_TO_READ_THE_RESULTS.md` (copied into every results folder by step 06) explains every figure with worked examples; point them to it, and keep it consistent with this file when either changes (rebuild the HTML with `python tools/build_guide_html.py`).
 
 ## 4. Never
 - Present a number you did not read from an output file.

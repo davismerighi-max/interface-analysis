@@ -92,13 +92,16 @@ def _rot(elev, azim):
 
 def licorice(ax, chains, colours, elev=15.0, azim=0.0, radius=1.0, edge=1.2,
              outline_pt=0.12, outline_colour='#1E1E1E', dpi=600, margin=1.04, zoom=1.0,
-             bg=None):
+             bg=None, spheres=None):
     """Render `chains` ({id: (n,3)}) into `ax` as continuous flat tubes with silhouettes.
 
     radius      tube radius in Å (1.0 is close to ChimeraX licorice)
     edge        depth jump in Å that counts as an outline
     outline_pt  silhouette width in points
     dpi         internal raster resolution; match the dpi you save at
+    spheres     optional list of (xyz (n,3), colour, radius in Å): atoms drawn as balls in
+                the same depth buffer as the tubes (bound ligands), so they hide and are
+                hidden correctly and get the same silhouettes
     """
     R = _rot(elev, azim)
     pts, ids = [], []
@@ -116,13 +119,19 @@ def licorice(ax, chains, colours, elev=15.0, azim=0.0, radius=1.0, edge=1.2,
             ids.append(codes[np.clip(idx, 0, len(codes) - 1)] if per_res
                        else np.full(len(S), code(c)))
     P = np.vstack(pts); I = np.concatenate(ids)
+    SPH = []
+    for xyz, col, rad in (spheres or []):
+        xyz = np.asarray(xyz, float).reshape(-1, 3)
+        if len(xyz):
+            SPH.append((xyz @ R.T, code(col), float(rad)))
+    _all = np.vstack([P] + [s[0] for s in SPH]) if SPH else P
 
     # raster size from the axes' real size, so `radius` and `outline_pt` are physical
     ax.figure.canvas.draw()
     bb = ax.get_window_extent()
     w_in, h_in = bb.width / ax.figure.dpi, bb.height / ax.figure.dpi
     W, H = max(int(w_in * dpi), 32), max(int(h_in * dpi), 32)
-    lo, hi = P[:, :2].min(0) - radius, P[:, :2].max(0) + radius
+    lo, hi = _all[:, :2].min(0) - radius, _all[:, :2].max(0) + radius
     span = np.maximum(hi - lo, 1e-6)
     scale = min(W / span[0], H / span[1]) / margin * zoom      # px per Å
     cx, cy = (lo + hi) / 2
@@ -130,26 +139,39 @@ def licorice(ax, chains, colours, elev=15.0, azim=0.0, radius=1.0, edge=1.2,
     Y = (cy - P[:, 1]) * scale + H / 2                         # image rows grow downward
     Z = P[:, 2]
 
-    rp = radius * scale
-    r_i = int(np.ceil(rp))
-    oy, ox = np.mgrid[-r_i:r_i + 1, -r_i:r_i + 1]
-    inside = ox ** 2 + oy ** 2 <= rp ** 2
-    ox, oy = ox[inside], oy[inside]
-    bulge = np.sqrt(np.maximum(rp ** 2 - ox ** 2 - oy ** 2, 0)) / scale  # Å toward viewer
+    def _disc(rad):
+        rp = rad * scale
+        r_i = int(np.ceil(rp))
+        oy, ox = np.mgrid[-r_i:r_i + 1, -r_i:r_i + 1]
+        inside = ox ** 2 + oy ** 2 <= rp ** 2
+        ox, oy = ox[inside], oy[inside]
+        return ox, oy, np.sqrt(np.maximum(rp ** 2 - ox ** 2 - oy ** 2, 0)) / scale
 
+    def _xyz(Q):
+        return ((Q[:, 0] - cx) * scale + W / 2, (cy - Q[:, 1]) * scale + H / 2, Q[:, 2])
+
+    # every group is (pixel x, pixel y, depth, colour index, disc): the tube points with
+    # the tube radius, then each set of ligand balls with its own radius
+    groups = [(X, Y, Z, I, _disc(radius))]
+    for Q, ci, rad in SPH:
+        qx, qy, qz = _xyz(Q)
+        groups.append((qx, qy, qz, np.full(len(Q), ci), _disc(rad)))
     zbuf = np.full(H * W, -np.inf)
-    xi0, yi0 = np.round(X).astype(int), np.round(Y).astype(int)
-    for dx, dy, b in zip(ox, oy, bulge):
-        xi, yi = xi0 + dx, yi0 + dy
-        ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H)
-        np.maximum.at(zbuf, yi[ok] * W + xi[ok], Z[ok] + b)
+    for gx, gy, gz, gi, (ox, oy, bulge) in groups:
+        xi0, yi0 = np.round(gx).astype(int), np.round(gy).astype(int)
+        for dx, dy, b in zip(ox, oy, bulge):
+            xi, yi = xi0 + dx, yi0 + dy
+            ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H)
+            np.maximum.at(zbuf, yi[ok] * W + xi[ok], gz[ok] + b)
     owner = np.full(H * W, -1)
-    for dx, dy, b in zip(ox, oy, bulge):
-        xi, yi = xi0 + dx, yi0 + dy
-        ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H)
-        flat = yi[ok] * W + xi[ok]
-        hit = (Z[ok] + b) >= zbuf[flat] - 1e-9
-        owner[flat[hit]] = I[ok][hit]
+    for gx, gy, gz, gi, (ox, oy, bulge) in groups:
+        xi0, yi0 = np.round(gx).astype(int), np.round(gy).astype(int)
+        for dx, dy, b in zip(ox, oy, bulge):
+            xi, yi = xi0 + dx, yi0 + dy
+            ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H)
+            flat = yi[ok] * W + xi[ok]
+            hit = (gz[ok] + b) >= zbuf[flat] - 1e-9
+            owner[flat[hit]] = gi[ok][hit]
     zbuf = zbuf.reshape(H, W); owner = owner.reshape(H, W)
     fg = owner >= 0
 

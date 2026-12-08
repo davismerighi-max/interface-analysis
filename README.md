@@ -31,12 +31,12 @@ appear in the notebook and a zip of every table and figure downloads.*
 | **Interfaces** | every contacting chain pair, grouped into exact symmetry orbits, with buried surface area per interface, per residue and per atom |
 | **Chemistry** | salt bridges, hydrogen bonds, hydrophobic contacts, disulfides, metal bridges, cation–π, aromatic stacking and base stacking — each one listed with its distance and geometry |
 | **Energetics** | Eisenberg–McLachlan atomic solvation ΔG per interface, split into what the burial pays for and what it costs |
-| **Packing** | shape complementarity *S*<sub>c</sub> and gap index per interface (Lawrence & Colman), on a solvent-excluded surface |
+| **Packing** | shape complementarity *S*<sub>c</sub> per interface (Lawrence & Colman), on a solvent-excluded surface |
 | **Ligands** | buried area, hydrogen bonds and salt bridges for every bound cofactor against each neighbouring chain — a ligand in a shared active site is found without being asked for |
 | **Assemblies** | which parts of the model could exist on their own: the model is taken apart weakest interface first, every piece is classified with a written reason, disulfides are tracked separately, and each candidate is saved as its own PDB |
 | **Run report** | `run_report.txt`: every part of every step marked ok / DEFAULT / WARNING / SKIPPED / FAILED with the reason, so a problem is found in seconds and one failed figure never stops the rest |
 | **Statistics** | the symmetry copies are used as genuine replicates; category comparisons come with non-parametric tests and effect sizes |
-| **Figures** | per-protein interface footprints, contact maps, interaction networks with bond lengths to scale, architecture, area partition, chemistry and packing panels (Sc by category and against interface size over a crystal benchmark), and avidity (`fig_avidity`: how contacts add up in the full complex) |
+| **Figures** | per-protein interface footprints, contact maps, interaction networks with bond lengths to scale, architecture, area partition, chemistry and packing panels (Sc by category and against interface size over a crystal benchmark), avidity (`fig_avidity`: how contacts add up in the full complex), ligand pockets (`fig_ligands`: every residue a bound ligand buries, coloured by its strongest contact: metal bond, salt bridge, hydrogen bond, apolar or other contact, or second-shell burial) and assembly context (`fig_assembly_context`: whether each subunit is folded on its own, A_rel and arm index against reference subunits of known solution behaviour, and each contact's size against the crystal-lattice range) |
 | **ChimeraX** | the model with buried area in the B-factor column, plus two ready-to-run `.cxc` command files |
 
 <p align="center">
@@ -67,7 +67,7 @@ That is the whole pipeline. Step 01 writes the measurements, step 02 derives the
 and the statistics report, step 03 draws the figures, step 05 proposes candidate
 assemblies, step 06 copies the results into `MODEL_results/`: one folder per figure with
 its PNG, PDF and the tables it was drawn from, plus `00_report/`, `inputs/`, `code/` and
-`logs/`, indexed in `README.txt`. After any step, open `run_report.txt` to see what worked,
+`logs/`, indexed in `README.txt`. **`HOW_TO_READ_THE_RESULTS` (`.html` and `.md`) sits at the top of every results folder:** what each figure and table shows, typical values, and worked examples on known structures ([read it here](docs/HOW_TO_READ_THE_RESULTS.md)). After any step, open `run_report.txt` to see what worked,
 what ran with defaults and what failed.
 
 Use **one working folder per model**. A file name like `fig1_<protein>_footprints` depends
@@ -151,13 +151,17 @@ label every axis.
 **`01_interface_analysis.py`** — `--resolution` (quotes the map/data resolution in every
 report and sets the distance tolerances; read from the file header when not given) · `--proteins FASTA` · `--ligand-names FILE` · `--names` · `--contact-cut` (5.0 Å) ·
 `--sasa-points` (100) · `--intra` (also analyse contacts within a chain) · `--no-shape`
-(skip shape complementarity and gap index, on by default; the slow part) · `--shape-spacing` (0.5 Å) ·
+(skip shape complementarity, on by default; the slow part) · `--shape-spacing` (0.5 Å) ·
 `--shape-workers` · `--no-ligands` · `--min-ligand-atoms` (5)
 
 **`02_derive_tables.py`** — no options; it reads the settings back from `run_config.json`.
+It also writes `chain_folding.csv`: per chain, A_rel (surface of the chain alone ÷ 4.44·M^0.77,
+Marsh & Teichmann 2011; ~1.0 folded monomer, ≥ 1.3 disordered alone) and the arm index (share
+of inter-chain contacts made by residues with < 5 own-chain Cα neighbours within 10 Å).
 
 **`03_make_figures.py`** — `--per-line` (350 residues) · `--colours` · `--bsa-min` ·
-`--solvation-track` · `--no-interaction-track` · `--network-min` · `--phobic-min` (apolar atom contacts a residue pair needs to count as a
+`--solvation-track` · `--dg-colours PAYS,COSTS` (the two colours of the footprint burial-ΔG
+scale, e.g. `"teal,crimson"`; default blue `#2C6FAD` / orange `#E08214`) · `--no-interaction-track` · `--network-min` · `--phobic-min` (apolar atom contacts a residue pair needs to count as a
 hydrophobic contact in the footprints, networks, renders and ChimeraX script; default 3) ·
 `--network-per-page` · `--sc-offset` · `--partner-colours auto|molecule|subunit` (partner
 segments of the budget, footprint and 3D-budget figures in shades of the partner molecule's
@@ -237,9 +241,7 @@ the pipeline writes.
    differs by 0.015–0.022, so a value within ±0.02 of an edge is on the edge.
    *S*<sub>c</sub> rises with size (Spearman ρ = 0.62 over the benchmark), so panel b of
    `fig_packing` plots every interface of the run against the benchmark at matched buried
-   area. The gap index is written to `interface_shape.csv` but not plotted: over the
-   benchmark it does not separate specific from non-specific interfaces (AUC 0.56).
-   `fig_avidity` complements S<sub>c</sub>, which scores one contact at a time: (a, b) each
+   area. `fig_avidity` complements S<sub>c</sub>, which scores one contact at a time: (a, b) each
    interface category's contacts accumulated strongest-first (solvation term; hydrogen
    bonds + salt bridges + disulfides), and (c) everything that must break together for one
    subunit, or for all copies of one molecule, to leave the complex

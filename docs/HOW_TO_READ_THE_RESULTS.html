@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How to read the results</title><style>
+body { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: #24292f;
+       max-width: 920px; margin: 2.5em auto; padding: 0 1.5em; line-height: 1.55; font-size: 15px; }
+h1 { border-bottom: 2px solid #d0d7de; padding-bottom: .3em; }
+h2 { border-bottom: 1px solid #d0d7de; padding-bottom: .25em; margin-top: 2.2em; }
+h3 { margin-top: 1.6em; }
+table { border-collapse: collapse; margin: 1em 0; font-size: 13.5px; }
+th, td { border: 1px solid #d0d7de; padding: 5px 10px; vertical-align: top; text-align: left; }
+th { background: #f6f8fa; }
+tr:nth-child(even) td { background: #fbfcfd; }
+code { background: #f3f4f6; padding: .1em .35em; border-radius: 4px; font-size: 90%; }
+a { color: #0969da; text-decoration: none; } a:hover { text-decoration: underline; }
+hr { border: 0; border-top: 1px solid #d0d7de; margin: 2em 0; }
+</style></head><body>
+<h1 id="how-to-read-the-results">How to read the results</h1>
+<p>This guide explains every figure and table in the <code>MODEL_results/</code> folder, including how to read it, what to expect from the values, and what information it does not support. The examples use public cryo-EM and crystal structures whose biology is known, and therefore serve as references against which you can calibrate your own numbers.</p>
+<p>Every number quoted here was measured with this pipeline, on the reference sets shipped in
+<code>benchmarks/</code>. Published values from other programs (PISA, the original <code>sc</code> program) can
+differ systematically; where that matters it is said.</p>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-start-here">Start here</a></li>
+<li><a href="#2-conventions-used-everywhere">Conventions used everywhere</a></li>
+<li><a href="#3-01_footprints">01_footprints — which residues are buried, by whom</a></li>
+<li><a href="#4-02_contact_maps">02_contact_maps — which residues face which</a></li>
+<li><a href="#5-03_architecture">03_architecture — how the subunits are arranged</a></li>
+<li><a href="#6-04_inventory">04_inventory — how many interfaces, how large</a></li>
+<li><a href="#7-05_area_partition">05_area_partition — where the buried surface goes</a></li>
+<li><a href="#8-06_chemistry">06_chemistry — which contacts hold each interface</a></li>
+<li><a href="#9-07_packing">07_packing — how well surfaces fit, and how contacts add up</a></li>
+<li><a href="#10-08_interaction_networks">08_interaction_networks — the residue pairs behind the numbers, including bound ligands</a></li>
+<li><a href="#11-09_3d_renders">09_3D_renders — 3D plots and how to visualize in ChimeraX</a></li>
+<li><a href="#12-10_assemblies">10_assemblies — candidate assemblies when the complex is fragmented</a></li>
+<li><a href="#13-11_ligands">11_ligands — bound cofactors and their pockets</a></li>
+<li><a href="#14-quick-reference">Quick reference: every threshold in one table</a></li>
+<li><a href="#15-what-these-results-cannot-tell-you">What these results cannot tell you</a></li>
+<li><a href="#16-references">References</a></li>
+</ol>
+<hr />
+<h2 id="1-start-here">1. Start here</h2>
+<p><strong><code>00_report/run_report.txt</code></strong> describes the status of every part of every step as listed:</p>
+<table>
+<thead>
+<tr>
+<th>status</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ok</td>
+<td>ran as asked</td>
+</tr>
+<tr>
+<td>DEFAULT</td>
+<td>ran with a default instead of what you asked for; the line says why</td>
+</tr>
+<tr>
+<td>WARNING</td>
+<td>ran, but the note matters for interpretation (e.g. no hydrogens in the model)</td>
+</tr>
+<tr>
+<td>SKIPPED</td>
+<td>not requested or not applicable (e.g. no ligands)</td>
+</tr>
+<tr>
+<td>FAILED</td>
+<td>that part did not run; the rest did. The traceback is in <code>logs/run_errors.log</code></td>
+</tr>
+</tbody>
+</table>
+<p>Do not interpret a figure whose item FAILED.</p>
+<p><strong>Folder map.</strong> Each folder holds the output containing the figure (PNG at 600 dpi and vector PDF) and the tables with the raw data used for the plots.</p>
+<table>
+<thead>
+<tr>
+<th>folder</th>
+<th>figure</th>
+<th>the question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00_report</code></td>
+<td><code>run_report.txt</code>, <code>stats_summary.txt</code></td>
+<td>did everything run; statistics across symmetry copies</td>
+</tr>
+<tr>
+<td><code>01_footprints</code></td>
+<td><code>fig&lt;N&gt;_&lt;protein&gt;_footprints</code></td>
+<td>which residues of each protein are buried, by whom, through which contacts</td>
+</tr>
+<tr>
+<td><code>02_contact_maps</code></td>
+<td><code>fig_contact_maps</code></td>
+<td>which residue faces which across each interface</td>
+</tr>
+<tr>
+<td><code>03_architecture</code></td>
+<td><code>fig_architecture</code></td>
+<td>where each subunit sits and whom it touches</td>
+</tr>
+<tr>
+<td><code>04_inventory</code></td>
+<td><code>fig_inventory</code></td>
+<td>how many distinct interfaces, and how large</td>
+</tr>
+<tr>
+<td><code>05_area_partition</code></td>
+<td><code>fig_area_partition</code></td>
+<td>which interfaces carry the buried surface; how each subunit spends it</td>
+</tr>
+<tr>
+<td><code>06_chemistry</code></td>
+<td><code>fig_chemistry</code></td>
+<td>the residue make-up and bond density of each interface</td>
+</tr>
+<tr>
+<td><code>07_packing</code></td>
+<td><code>fig_packing</code>, <code>fig_avidity</code></td>
+<td>how well the surfaces fit; how many contacts must break together for it to fall apart</td>
+</tr>
+<tr>
+<td><code>08_interaction_networks</code></td>
+<td><code>fig_interaction_networks</code></td>
+<td>the individual bonds, residue to residue, and residue to ligand atom</td>
+</tr>
+<tr>
+<td><code>09_3D_renders</code></td>
+<td><code>fig_render_*</code>, <code>model_interfaces.pdb</code>, <code>chimerax_*.cxc</code></td>
+<td>3D representations of the model coloured by chain, contacts and chemistry. It also includes the scripts to visualize the output in ChimeraX</td>
+</tr>
+<tr>
+<td><code>10_assemblies</code></td>
+<td><code>fig_assemblies</code>, <code>fig_assembly_context</code></td>
+<td>which pieces could exist alone; whether subunits fold alone; how large each contact is</td>
+</tr>
+<tr>
+<td><code>11_ligands</code></td>
+<td><code>fig_ligands</code></td>
+<td>what each bound ligand touches and how</td>
+</tr>
+<tr>
+<td><code>12_pisa</code></td>
+<td><code>fig_pisa_concordance</code></td>
+<td>only if the optional step 04 was run: buried areas against PISA</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-conventions-used-everywhere">2. Conventions used everywhere</h2>
+<p><strong>Environment.</strong> Chains that the symmetry of the model maps onto each other sit in
+identical surroundings and form one <em>symmetry-independent environment</em> (e.g. <code>A/C</code> in
+haemoglobin). Copies within an environment are genuine replicates, so their spread is a
+measure of reproducibility. Chains of the same protein in <em>different</em> environments have
+different neighbours and are never averaged.</p>
+<p><strong>Interface and orbit.</strong> An interface is one contacting chain pair. Interfaces that a
+symmetry operator maps onto each other form one <em>orbit</em>, i.e. one interface type. A
+symmetric model has many interfaces but few types.</p>
+<p><strong>Buried surface area</strong> is computed pairwise and in isolation (chain A alone, chain B
+alone, the AB pair) and reported per side: half of the total surface the two chains lose. This is the PISA convention, so numbers compare directly with PISA. Burial inside the whole assembly, which is the right quantity for "how exposed is this residue", is in <code>residue_burial_assembly.csv</code>.</p>
+<p><strong>Contact definitions.</strong> These hold for every figure and table.</p>
+<table>
+<thead>
+<tr>
+<th>contact</th>
+<th>rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>salt bridge</td>
+<td>Arg NE/NH1/NH2, Lys NZ or His ND1/NE2 within 4.0 Å of an Asp/Glu carboxylate O or a phosphate O</td>
+</tr>
+<tr>
+<td>hydrogen bond</td>
+<td>N or O within 3.5 Å of N or O. Without hydrogens in the model (usual for X-ray and cryo-EM) this is distance only and over-counts; with riding hydrogens the H···acceptor distance (&lt; 2.6 Å) and angle (&gt; 120°) are also checked</td>
+</tr>
+<tr>
+<td>hydrophobic contact</td>
+<td>a residue pair with ≥ 3 carbon or sulfur atom pairs within 4.5 Å (<code>--phobic-min</code>); for ligands, ≥ 3 pairs within 4.0 Å</td>
+</tr>
+<tr>
+<td>aromatic stacking, cation–π</td>
+<td>ring geometry (centroid distance and angle)</td>
+</tr>
+<tr>
+<td>disulfide</td>
+<td>Cys SG–SG ≤ 2.5 Å (bonded); longer pairs are listed as unbonded</td>
+</tr>
+<tr>
+<td>metal coordination (ligands)</td>
+<td>N, O or S within 2.8 Å of a metal ion</td>
+</tr>
+</tbody>
+</table>
+<p>A salt bridge within 3.5 Å is also a hydrogen bond, and both lists include it.</p>
+<p><strong>Resolution.</strong> At worse than ~3 Å an individual hydrogen bond or salt bridge is
+<em>consistent with</em> the model rather than demonstrated by it. A bond present in every
+symmetry copy (<code>stats_summary.txt</code>) is more credible than one seen once.</p>
+<p><strong>ΔG_solv</strong> is the Eisenberg &amp; McLachlan (1986) atomic solvation term: the free energy of removing the buried atoms from water.</p>
+<ul>
+<li><strong>Negative = burial releases solvation free energy</strong> (hydrophobic surface hidden). Packing apolar regions together and hiding these surfaces from water releases energy, which is energetically favourable.</li>
+<li><strong>Positive = burial costs solvation energy</strong> (charged or polar surface hidden). Packing polar regions requires breaking their interactions with water, which costs energy (energetically unfavourable) and must be paid back by forming new bonds (hydrogen bonds or salt bridges) inside the complex. The bonds are not part of ΔG_solv, a buried salt bridge still shows a positive ΔG_solv.</li>
+<li>It is not a binding free energy. It has no entropy, no electrostatics and no explicit hydrogen-bond term. Ligand and nucleic-acid atoms add buried area but no solvation energy.</li>
+</ul>
+<hr />
+<h2 id="3-01_footprints">3. 01_footprints</h2>
+<p>One figure per protein, one panel per environment, residue number on the x axis. From top to bottom:</p>
+<ol>
+<li><strong>buried Å²</strong> -&gt; surface each residue loses, stacked by the partner that buries it (one
+   colour per partner protein, subunit or bound ligand). The six most buried residues are labelled. The ribbon underneath is the
+   secondary structure (DSSP): cylinders α-helix, arrows β-strand.</li>
+<li><strong>contacts</strong> -&gt; the specific contacts each residue makes, stacked by type (salt bridge,
+   hydrogen bond, aromatic stacking, cation–π, hydrophobic contact).</li>
+<li><strong>density</strong> -&gt; the buried area smoothed along the sequence (Gaussian, σ = 3 residues).
+   Peaks are the interface <em>patches</em>, indicating segments that are interface.</li>
+<li><strong>ΔG</strong> -&gt; each residue's solvation contribution. The colours can be changed with <code>--dg-colours</code>.</li>
+<li><strong>conservation</strong> -&gt; grade per residue (only with <code>--msa</code> or <code>--conservation</code>).</li>
+</ol>
+<p><strong>How to read it.</strong>
+- Hotspots are residues with tall bars <em>and</em> contacts. A tall bar with no contact is
+  surface packing (shape, not chemistry).
+- In symmetric assemblies the same protein often uses different faces in different positions. Those differences are real and environments of the same protein can be compared. 
+- A positive (costly) ΔG stripe under a residue with salt bridges is the expected pattern of a
+  charged residue that pays its desolvation with a bond. The stripe shows only the cost, because the bond is not part of ΔG_solv. A positive stripe with no bond is an unpaid, buried charge. Check that side chain in the ChimeraX model coloured by contacts, and in the density map. An unpaid buried charge is often a mis-modelled side chain.</p>
+<p><strong>Example (4HHB, haemoglobin).</strong> In the α-globin footprint the C-terminal Arg141 is the
+most buried residue. It is also where the α1-α2 contact sits: Arg141 forms salt bridges
+across the dyad to Asp126 of the other α chain. These are among the salt bridges that hold deoxyhaemoglobin in the T state and break on oxygenation (Perutz 1970). The haem
+segments (red) show which helices line each pocket.</p>
+<p><strong>Tables.</strong> <code>footprints_by_environment.csv</code> (per residue, per environment, per partner),
+<code>interface_residues.csv</code> (per residue and interface), <code>residue_burial_assembly.csv</code> (burial in the whole assembly), <code>secondary_structure.csv</code>.</p>
+<hr />
+<h2 id="4-02_contact_maps">4. 02_contact_maps</h2>
+<p><strong>What it shows.</strong> For the three largest symmetry-unique interfaces (<code>fig_contact_maps</code>;
+every interface in <code>figS1_contact_maps_all</code> when there are more than three), interface residues of the
+first chain (y) against the second (x). Cells are coloured by shortest heavy-atom distance (darker =
+closer). An outlined cell is a salt bridge, ● a hydrogen bond, △ stacking or cation–π; symbols are white on dark cells so they stay visible.</p>
+<p><strong>How to read it.</strong>
+- A <strong>diagonal band</strong> means two strands or helices running side by side: parallel when it
+  rises, antiparallel when it falls. β-strand complementation and coiled coils look like
+  this.
+- <strong>Isolated blocks</strong> are separate patches; a crossing pattern is two helices packing at an
+  angle.
+- A dense cluster of ● and outlined cells marks a polar hotspot; a dark block without
+  symbols is a close apolar packing.</p>
+<p><strong>Example.</strong> In 4HHB the α1–α2 map is small and almost entirely Arg141 and Asp126/Lys127:
+a contact of a few charged residues, not a packed surface.</p>
+<hr />
+<h2 id="5-03_architecture">5. 03_architecture</h2>
+<p><strong>What it shows.</strong> The assembly unrolled onto a cylinder around its symmetry axis: angle
+around the axis (x) against height along it (y). Each subunit is a circle labelled with its
+chain ID and coloured by environment, with contacts indicated by each line. Line width ∝ buried area (key
+at the right: 0, midpoint, maximum).</p>
+<p><strong>How to read it.</strong> Rings appear as rows of circles at one height, helical lattices as
+diagonals, layered shells as rows at different heights. Thick lines show what holds the
+structure; thin lines are minor contacts. Lines leaving one edge re-enter at the other: the
+cylinder is periodic in angle. A model without symmetry (C1) has no symmetry axis, so its
+layout is only schematic. Read the lines (who touches whom), not the positions.</p>
+<hr />
+<h2 id="6-04_inventory">6. 04_inventory</h2>
+<p><strong>What it shows.</strong> (a) One dot per symmetry-unique interface, grouped by the pair of
+proteins it joins, with the median line and <em>n</em> above. (b) For each environment, the total
+area it buries, split by partner.</p>
+<p><strong>How to read it.</strong> Panel a tells you how many distinct ways two proteins touch and whether
+they are similar in size. Panel b tells you which subunit is most embedded. A subunit that
+buries much more than its partners is usually the structural core.</p>
+<p><strong>Example.</strong> 4HHB has three interface types: two α–β (≈ 670 and ≈ 810 Å² per side, the
+α1β2 and α1β1 contacts) and one α–α (260 Å²). An α chain buries 1,738 Å² in total, a β chain
+1,478 Å².</p>
+<hr />
+<h2 id="7-05_area_partition">7. 05_area_partition</h2>
+<p><strong>What it shows.</strong> (a) Share of all buried surface in the model carried by each interface
+category. (b) For each protein, how its buried surface is spent across partners (thin bar for partner protein, thick bar for partner subunit).</p>
+<p><strong>How to read it.</strong> Panel a says which kind of contact dominates the assembly. Panel b says
+what a given subunit depends on. If 85 % of α-globin's buried surface is against β-globin,
+α-globin's place in the assembly is defined by β.</p>
+<p><strong>Example (4HHB).</strong> α–β contacts carry 91.9 % of the 3,217 Å² buried in the model and α–α
+only 8.1 %. α-globin spends 85 % of its interface on β-globin.</p>
+<hr />
+<h2 id="8-06_chemistry">8. 06_chemistry</h2>
+<p><strong>What it shows.</strong> (a) The residue classes of the buried surface (charged, polar, aromatic,
+aliphatic, Gly/Pro; nucleotides and ligands when present), as a fraction of buried area.
+(b) Interactions per 1,000 Å² buried, stacked by type. The label gives bonds + hydrophobic
+residue pairs.</p>
+<p><strong>How to read it.</strong> Normalising per 1,000 Å² lets you compare interfaces of very different
+size.
+- <strong>Many bonds per 1,000 Å², mostly charged surface:</strong> an electrostatic, polar interface (the two usually go together, but check both bars).
+  Such contacts are often sensitive to pH and salt.
+- <strong>Few bonds, mostly aliphatic and aromatic surface:</strong> a hydrophobic, packing-driven
+  interface; usually insensitive to salt.</p>
+<p><strong>Typical values</strong> (hydrogen bonds + salt bridges per 1,000 Å², over the 157 interface
+types of the crystal benchmark): enzyme–inhibitor 28, obligate oligomers 18,
+antibody–antigen 16, weak complexes 14, crystal-lattice contacts 15. Bond density by itself separates biological
+interfaces from lattice contacts poorly (AUC 0.73). <strong>use it to describe an
+interface, not to decide whether it is real.</strong></p>
+<p><strong>Example (4HHB).</strong> The α1–α2 contact is 80 % charged surface with 46 bonds per 1,000 Å²
+(15 salt bridges + 31 H-bonds), while the α–β contacts are 27 % charged with 13.5 bonds and 17.6
+hydrophobic pairs per 1,000 Å². The same protein has two opposite chemistries: the α1–α2 seam is a
+salt-bridge clasp, the α–β interfaces are packed.</p>
+<p><strong>Tables.</strong> <code>interface_composition_by_category.csv</code>, <code>interaction_density_by_category.csv</code>,
+<code>interface_energetics.csv</code> (ΔG_solv per interface), <code>aromatic_interactions.csv</code>.</p>
+<hr />
+<h2 id="9-07_packing">9. 07_packing</h2>
+<h3 id="91-fig_packing-shape-complementarity">9.1 fig_packing — shape complementarity</h3>
+<p><strong>What it shows.</strong> Shape complementarity <em>S</em>c (Lawrence &amp; Colman 1993) shows how well the two
+surfaces fit, from 0 (no fit) to 1 (perfect fit). (a) <em>S</em>c of each interface by category.
+(b) <em>S</em>c against buried area. (c) The crystal-structure benchmark by kind of complex, with this
+model beside it. (d) This model among the benchmark at the same size.</p>
+<p><strong>Classes,</strong> calibrated with this code on 51 crystal-structure interfaces
+(<code>benchmarks/sc_calibration/</code>):</p>
+<table>
+<thead>
+<tr>
+<th>class</th>
+<th><em>S</em>c</th>
+<th>examples (PDB, <em>S</em>c measured here)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tight</td>
+<td>≥ 0.60</td>
+<td>trypsin–BPTI 2PTC 0.65 · SGPB–OMTKY3 3SGB 0.66 · subtilisin–eglin c 1CSE 0.63 · D1.3 VH–VL 1VFB 0.65 · haemoglobin α1β1 4HHB 0.61 · histone H3–H4 1KX5 0.61</td>
+</tr>
+<tr>
+<td>typical complex</td>
+<td>0.50–0.60</td>
+<td>five antibody–lysozyme complexes 0.53–0.59 · barnase–barstar 1BRS 0.59 · GST dimer 1GSE 0.58 · TIM dimer 7TIM 0.57 · actin–profilin 2BTF 0.56</td>
+</tr>
+<tr>
+<td>loose</td>
+<td>&lt; 0.50</td>
+<td>CD2–CD58 1QA9 0.41 · FNR–ferredoxin 1EWY 0.42 · cyt c peroxidase–cyt c 2PCC 0.44 · CheY–CheA 1A0O 0.48 · haemoglobin α1β2 4HHB 0.49 · 16 of 20 crystal-lattice contacts (median 0.45)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What high and low mean.</strong>
+- <strong>High <em>S</em>c (≥ 0.60):</strong> the two surfaces were shaped against each other, as in
+  protease–inhibitor complexes and obligate cores. Common for permanent interfaces.
+- <strong>Typical (0.50–0.60):</strong> most specific complexes, including antibody–antigen.
+- <strong>Low (&lt; 0.50):</strong> a loose fit with gaps, often water-filled. Typical of weak, transient
+  electron-transfer, adhesion complexes and crystal lattice contacts, but <strong>also of real
+  interfaces built to move</strong>: haemoglobin α1β2 (0.49) is the contact that slides during the
+  T→R transition.</p>
+<p><strong>Caveats.</strong>
+- <em>S</em>c measures fit, not strength (actin–profilin is weak but scores 0.56).
+- <em>S</em>c rises with interface size (Spearman ρ = 0.62 over the benchmark). Compare an
+  interface with reference interfaces of similar area (panel d).
+- Values read about <strong>0.10 below</strong> the original <code>sc</code> program (trypsin–BPTI 0.65 here, ~0.70
+  published). <code>--sc-offset -0.10</code> moves the class edges onto that scale. Do not compare with
+  a published <em>S</em>c without stating this offset.
+- The same contact measured from either side differs by up to 0.022. A value within ±0.02
+  of an edge is <em>on</em> the edge.
+- The benchmark is crystal structures at 1.2–3.2 Å. For a cryo-EM model state the
+  resolution, as side-chain placement limits <em>S</em>c.</p>
+<h3 id="92-fig_avidity-how-contacts-add-up">9.2 fig_avidity — how contacts add up</h3>
+<p><em>S</em>c and area score one contact at a time. Many small contacts can still hold a part firmly
+if they collectively contribute to the complex stability, like a ring around a rod.</p>
+<p><strong>What it shows.</strong>
+- <strong>(a, b)</strong> For each interface category, the cumulative solvation gain (a) and the
+  cumulative number of specific bonds (H-bonds + salt bridges + disulfides) (b) as more
+  contacts act together, strongest first. The curve ends at the total over all copies in
+  the model.
+- <strong>(c)</strong> The assembly taken apart largest pieces first (the same order as step 05). Each
+  row show everything that must break together for that split, with the bars split by
+  interface category. ×n = the split happens in n symmetry copies (values per copy).
+- <strong>(d)</strong> What must break to free one subunit, or all copies of one molecule.</p>
+<p><strong>How to read it.</strong> A row with many bonds and a favourable (positive −ΣΔG) solvation sum is
+hard to break. A row whose solvation sum is negative (burial costs) and that is held only by
+bonds is a <strong>polar seam</strong>, plausibly sensitive to pH, salt and mutation of the bonding
+residues.</p>
+<p><strong>Example (4HHB).</strong> Freeing one α chain breaks 31 bonds, but the solvation sum is
+unfavourable (−5 kcal/mol), because the α1–α2 salt-bridge clasp costs +8.5 kcal/mol of desolvation
+on its own. That is the signature of a contact held by electrostatics, which is exactly how
+the T-state salt bridges behave.</p>
+<p><strong>Caveat.</strong> The sums assume rigid partners and independent contacts. <strong>They rank
+interfaces; they are not binding free energies and cannot be converted to a K_d.</strong></p>
+<hr />
+<h2 id="10-08_interaction_networks">10. 08_interaction_networks</h2>
+<p><strong>What it shows.</strong> For each symmetry-unique interface, the residues of the two chains as
+two columns, with a line for every bond. Colour = type (salt bridge, H-bond, stacking,
+cation–π, hydrophobic, covalent in yellow); line width = bond length (thicker = shorter;
+key at the top). The header gives the area, the bond count and the apolar residue pairs.</p>
+<p><strong>Bound ligands</strong> follow the interfaces: one panel per ligand and host protein, drawn from the copy of the site with the most bonds. Residues are on the left and the ligand ATOMS they touch on the right (a diamond marks a metal), so the panel says which part of the ligand each residue holds. Metal bonds are dark; salt bridges and hydrogen bonds use the interface colours; an apolar line joins a residue with ≥ 3 C/S pairs within 4.0 Å to the ligand atom it touches most. Every pair is listed in <code>ligand_bonds.csv</code>.</p>
+<p><strong>How to read it.</strong> Use it to name the residue pairs behind the numbers in the other
+figures and to design mutations. A residue with several thick lines is a hotspot
+candidate.</p>
+<p><strong>Example (4HHB, α1–α2).</strong> Two Asp126–Arg141 salt bridges and two Lys127–Arg141
+hydrogen bonds in a symmetric cross reveal that the whole contact is four residues per side.</p>
+<p><strong>Example (4HHB, haem).</strong> The proximal His (α His87, β His92) bonds the iron (FE); one propionate oxygen makes a salt bridge (α His45 to O2D, β Lys66 to O1A); β His63 has one 3.05 Å N/O pair; the rest of the pocket holds the porphyrin ring through apolar contacts.</p>
+<hr />
+<h2 id="11-09_3d_renders">11. 09_3D_renders</h2>
+<p><strong>What it shows.</strong> The whole model in three views (side, tilted, down the symmetry axis),
+coloured three ways:
+- <code>fig_render_proteins</code> — each protein in its colour (shades = individual chains);
+- <code>fig_render_budget</code> — each interface residue in the colour of the partner that buries it;
+- <code>fig_render_interactions</code> — each interface residue by the most specific contact it makes
+  (covalent &gt; salt bridge &gt; cation–π &gt; stacking &gt; H-bond &gt; hydrophobic &gt; buried only).</p>
+<p>Bound ligands are drawn as spheres in their colour. Residues burying ≥ 10 Å² are coloured
+(<code>--bsa-min</code>). <code>render_residue_colours.csv</code> lists every residue's class.</p>
+<p><strong>How to read it.</strong> These are overviews: most interfaces are inside the assembly. For any
+residue-level statement use the footprints, networks or <em>ChimeraX scripts</em>.</p>
+<p><strong>ChimeraX files.</strong> <code>model_interfaces.pdb</code> is your model with buried area per residue (Å²) in the B-factor
+column and the environment index in the occupancy column. Open it (or your own model) in ChimeraX, then open one of the scripts (each only colours, so it works from any folder):</p>
+<table>
+<thead>
+<tr>
+<th>script</th>
+<th>colours</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chimerax_colour_only.cxc</code></td>
+<td>interface residues by burying partner</td>
+</tr>
+<tr>
+<td><code>chimerax_colour_by_interaction.cxc</code></td>
+<td>interface residues by contact type</td>
+</tr>
+<tr>
+<td><code>chimerax_colour_by_subunit.cxc</code></td>
+<td>every whole chain in the hex colour of its symmetry environment: the colours of the contact-topology plot, the interface budgets, the footprint partner segments and the network nodes (e.g. the four belt environments of a C3 phage tail each in their own shade)</td>
+</tr>
+<tr>
+<td><code>chimerax_colour_by_protein.cxc</code></td>
+<td>every whole chain in its protein colour, as in <code>fig_render_proteins</code></td>
+</tr>
+</tbody>
+</table>
+<p>All set flat lighting, silhouettes and licorice, show ligands as sticks with their names, and end with a key (chain → environment → hex colour). <code>color bfactor</code> on <code>model_interfaces.pdb</code> gives a burial heat map.</p>
+<hr />
+<h2 id="12-10_assemblies">12. 10_assemblies</h2>
+<h3 id="121-fig_assemblies-and-assembly_candidatescsv-which-pieces-could-exist-alone">12.1 fig_assemblies and assembly_candidates.csv (which pieces could exist alone)</h3>
+<p><strong>What it does.</strong> Step 05 takes the model apart weakest interface first, always a whole
+symmetry orbit at a time, and classifies every piece that appears. <strong>kept</strong> = buried area
+inside the piece ÷ (inside + across its boundary).</p>
+<table>
+<thead>
+<tr>
+<th>kept</th>
+<th>class</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>≥ 67 %</td>
+<td>strong candidate</td>
+<td>breaks less than half of what it keeps</td>
+</tr>
+<tr>
+<td>≥ 50 %</td>
+<td>candidate</td>
+<td>keeps more than it breaks</td>
+</tr>
+<tr>
+<td>&lt; 50 %</td>
+<td>not supported by contacts alone</td>
+<td>it would break more than it keeps</td>
+</tr>
+<tr>
+<td>any</td>
+<td>covalent unit</td>
+<td>every chain joined by disulfides; survives non-reducing conditions</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>reason</code> column states each call in words. A piece whose boundary crosses a bonded
+disulfide is <em>separable only under reducing conditions</em> and is a testable prediction
+(non-reducing vs reducing SDS-PAGE). When only the whole model qualifies, the figure also
+draws the best split, labelled <em>not supported by contacts alone</em>.</p>
+<p><strong>These cut-offs are a stated heuristic, not a published standard.</strong> PISA ranks assemblies
+by ΔG_diss, which needs an entropy term this pipeline does not model. A PISA-like energy is deliberately not computed: on the 19-crystal benchmark, an energy-style score (−ΔG_solv + 0.5 kcal/mol per bond) separated biological from lattice contacts worse than buried area (AUC 0.86 vs 0.93) and recovered fewer known assemblies (6 vs 12 of 19). To compare with PISA itself, upload the model to the PDBe PISA server, or run the optional step 04 for a released PDB entry.</p>
+<p><strong>Example (4HHB), and why it is a heuristic.</strong> The αβ dimer keeps only 34 % of its buried
+area (825 Å² inside, 1,592 Å² across the boundary) and is called <em>not supported by
+contacts alone</em>. Yet haemoglobin does dissociate into α1β1 dimers in dilute solution. The
+α1β2 boundary is large but loosely packed (<em>S</em>c 0.49) and its solvation costs +14.1 kcal/mol
+(a polar seam), which is why it is the interface that opens. Area alone misses that. Read
+kept together with <em>S</em>c, the boundary ΔG_solv and the bonds.</p>
+<p>For a cryo-EM particle there is no crystal lattice; the question is whether a piece could
+exist on its own, which only experiment settles (SEC-MALS, mass photometry, native MS,
+non-reducing SDS-PAGE, 2D classes). Each candidate is saved as <code>assembly_NN_*.pdb</code>.</p>
+<h3 id="122-fig_assembly_context-does-each-subunit-fold-alone-and-how-large-is-each-contact">12.2 fig_assembly_context — does each subunit fold alone, and how large is each contact</h3>
+<p><strong>Panels a and c -&gt; folding on assembly.</strong> Two complementary measures per subunit:</p>
+<ul>
+<li><strong>A_rel</strong> (relative accessible surface from Marsh &amp; Teichmann 2011) = surface of the subunit
+  modelled alone ÷ the surface expected for a compact folded protein of its mass
+  (4.44 · M^0.77 Å²). A compact globule scores ~1.0; an extended chain that only takes its
+  shape in the assembly scores higher. Folded monomers measured with this code: 0.93–1.07
+  (green band).</li>
+<li><strong>Arm index</strong> = the share of a subunit's inter-chain contacts made by residues with fewer
+  than 5 Cα neighbours of their own chain within 10 Å. It is high when the contacts are made
+  by <strong>arms, extensions and strands that stick out from their own fold</strong> and are held only
+  by the partners.</li>
+</ul>
+<p>The two measures catch different things and must be read together. Ranges, set from the reference subunits measured with this code:</p>
+<table>
+<thead>
+<tr>
+<th>measure</th>
+<th>low</th>
+<th>moderate</th>
+<th>high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A_rel</td>
+<td>&lt; 1.10: folded monomers 0.93–1.07; Hb α 1.08, 20S β 1.06</td>
+<td>1.10–1.30: subunits of stable oligomers (ferritin 1.11, 20S α 1.12, Hcp1 1.17) and elongated or multidomain proteins (GroEL 1.26)</td>
+<td>≥ 1.30: subunits that need partners (most tail-tube proteins 1.34–1.42, histones 1.52–1.66)</td>
+</tr>
+<tr>
+<td>arm index</td>
+<td>&lt; 0.10: contacts made by the fold itself (GroEL 0.03, 20S β 0.04, Hb α 0.06)</td>
+<td>0.10–0.25: some contacts from loops or termini (ferritin 0.15, 20S α 0.16, histones 0.09–0.19)</td>
+<td>≥ 0.25: contacts dominated by arms and strands (most tail-tube proteins 0.26–0.35)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>A_rel</th>
+<th>arm index</th>
+<th>reading</th>
+<th>examples (PDB, A_rel / arm index)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>low to moderate (&lt; 1.30)</td>
+<td>low to moderate (&lt; 0.25)</td>
+<td><strong>compact subunit, folded alone</strong>; the interface is between finished surfaces</td>
+<td>haemoglobin α 4HHB 1.08 / 0.06 · 20S proteasome β 1PMA 1.06 / 0.04 · ferritin 2FHA 1.11 / 0.15 · 20S α 1PMA 1.12 / 0.16 · Hcp1 1Y12 1.17 / 0.06</td>
+</tr>
+<tr>
+<td>high (≥ 1.30)</td>
+<td>low to moderate (&lt; 0.25)</td>
+<td><strong>(i) helical subunit that folds only on its partner</strong>, or <strong>(ii) a folded but elongated or multidomain protein</strong></td>
+<td>(i) histones H3, H4, H2A, H2B 1KX5 1.52–1.66 / 0.09–0.19, unfolded alone and folded in the handshake; YSD1 TTP 6XGR 1.42 / 0.13; (ii) GroEL 1KP8 1.26 / 0.03 (upper end of moderate), three domains, folded alone</td>
+</tr>
+<tr>
+<td>moderate to high (1.15–1.45)</td>
+<td>high (≥ 0.25)</td>
+<td><strong>folded core with arms that need partners</strong>: the core folds alone, the extensions do not</td>
+<td>phage tail-tube proteins, monomeric in solution: λ gpV 7T2E/7T4F 1.34–1.38 / 0.31–0.35 · SPP1 gp17.1 6YEG 1.40 / 0.30 · P74-26 TTP 8ED0 1.16 / 0.26</td>
+</tr>
+<tr>
+<td>very high (&gt; 1.5)</td>
+<td>very high (&gt; 0.5)</td>
+<td><strong>the subunit exists only in the assembly</strong>: little own fold, held by its partners</td>
+<td>expected for donor-strand-complemented pilins and domain-swapped arms; not in the shipped reference set</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to use it.</strong> A subunit outside the green band or with a high arm index should not be
+expected to fold, or to keep its interface shape, when expressed alone. That predicts that
+it will be monomeric or disordered in solution, or will need its partners to be purified.
+It can be further validated with circular dichroism or NMR of the isolated subunit, SEC-MALS, or limited
+proteolysis.</p>
+<p><strong>Caveats.</strong>
+- <strong>A_rel is computed on the whole chain.</strong> If only one domain or one region of a large
+  protein needs partners to fold, the folded remainder pulls A_rel back towards 1 and the
+  chain reads as folded alone. A_rel therefore tends to <em>miss</em> folding on assembly in
+  multidomain proteins. The exception is a folded but elongated or
+  multidomain protein (GroEL), which reads somewhat high.
+- <strong>Trimming a multidomain protein to its interface domain can help if the cut follows domain boundaries.</strong> The whole GroEL (1KP8) chain reads 1.26, but each domain cut out alone reads within or near the folded band (apical 191–376: 1.05; the minichaperone fragment 191–345, known to fold on its own: 1.02; intermediate: 1.09; equatorial, itself discontinuous: 1.08). Cutting through a domain does the opposite, it exposes the domain's core and inflates A_rel to 1.18–1.38 (half of the apical domain, or two of its helices), a false <em>needs partners</em> reading as high as the tail-tube proteins. So delete whole domains in ChimeraX (from CATH, SCOP, InterPro or a domain parser like TED), never everything except the interface residues, and keep every chain of the assembly trimmed the same way so the arm index still sees the partners. The arm index changes little with trimming (GroEL 0.03 whole, 0.00–0.01 per domain).
+- <strong>The arm index counts only interface contacts</strong>, so it does find a partner-dependent arm
+  inside an otherwise well-folded protein. Its blind spot is helical coupled folding: the
+  histones read only 0.09–0.19.
+- YSD1 TTP (6XGR) reads 1.42 / 0.13: a high surface with few arm contacts, like the
+  histones. The two measures are evidence, not a classifier.</p>
+<p><strong>Panels b and d — contact size.</strong> Every contacting chain pair (b) and, for reference, the
+157 interface types of 19 crystal structures whose biological assembly is known (d). The
+zones come from that benchmark:</p>
+<table>
+<thead>
+<tr>
+<th>zone</th>
+<th>buried area per side</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lattice-sized</td>
+<td>&lt; 440 Å²</td>
+<td>95 % of crystal-lattice contacts fall here (median 190 Å²); a contact this small, <em>on its own</em>, is not evidence of a stable complex</td>
+</tr>
+<tr>
+<td>ambiguous</td>
+<td>440–655 Å²</td>
+<td>both kinds occur: weak complexes, some antibody–antigen and large lattice contacts</td>
+</tr>
+<tr>
+<td>larger than any lattice contact</td>
+<td>&gt; 655 Å²</td>
+<td>no lattice contact in the benchmark is this large (largest 655 Å²); 81 % of biological interfaces are ≥ 440 Å² (median 736 Å²)</td>
+</tr>
+</tbody>
+</table>
+<p>Examples measured here: TIM dimer 7TIM 1,639 Å², GST dimer 1GSE 1,475 Å², barnase–barstar
+1BRS 781 Å², trypsin–BPTI 2PTC 695 Å², haemoglobin α1β1 825 Å² and α1β2 668 Å², and the
+haemoglobin α1–α2 salt-bridge clasp 260 Å² (a real, functional contact in the lattice-sized
+zone). The numbers at the top of each column are hydrogen bonds + salt bridges per 1,000 Å².</p>
+<p><strong>How to read it.</strong> Area per side is the single best separator of biological and lattice
+contacts in the benchmark (AUC 0.93), but size alone does not say whether a piece is
+stable. A large assembly can be held by many small contacts acting together (see
+<code>fig_avidity</code>), and a small contact can be functional (the α1–α2 clasp). Many lattice-sized
+contacts around one subunit mean that subunit is held by avidity, not by any single
+interface.</p>
+<p><code>interface_size_flags.csv</code> gives each contact's zone; <code>chain_folding.csv</code> gives A_rel and
+the arm index per chain.</p>
+<hr />
+<h2 id="13-11_ligands">13. 11_ligands</h2>
+<p><strong>What it shows.</strong> One panel per ligand and host protein, averaged over the copies of the
+site. Each bar is a residue in the pocket, showing the surface it loses to the ligand, coloured by
+the <em>strongest contact it makes with the ligand in any copy</em>:</p>
+<table>
+<thead>
+<tr>
+<th>colour class</th>
+<th>rule</th>
+<th>what it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>metal bond</td>
+<td>N/O/S within 2.8 Å of a metal in the ligand</td>
+<td>coordination, e.g. the proximal His of a haem</td>
+</tr>
+<tr>
+<td>salt bridge</td>
+<td>Arg/Lys/His side-chain N within 4.0 Å of an anionic ligand O (carboxylate, phosphate, sulfate), or Asp/Glu carboxylate O within 4.0 Å of a cationic ligand N (amine, quaternary ammonium, acyclic guanidinium/amidinium)</td>
+<td>a charged pair; the same rule as between chains</td>
+</tr>
+<tr>
+<td>hydrogen bond</td>
+<td>N/O within 3.5 Å of a ligand N/O</td>
+<td>a polar contact; distance only unless the model has hydrogens</td>
+</tr>
+<tr>
+<td>apolar contact</td>
+<td>C/S within 4.0 Å of a ligand C/S</td>
+<td>van der Waals packing between non-polar atoms</td>
+</tr>
+<tr>
+<td>other atom contact ≤ 4 Å</td>
+<td>the closest pair within 4 Å is polar–apolar (e.g. a hydroxyl O against a ring carbon), or N/O–N/O between 3.5 and 4 Å</td>
+<td>the residue touches the ligand without a specific interaction: weak C–H···O contacts, a polar group lying on a ring face, or a hydrogen bond too long to count</td>
+</tr>
+<tr>
+<td>surface buried, no atom within 4 Å</td>
+<td>no atom of the residue within 4 Å of the ligand, yet it loses surface</td>
+<td>second-shell burial (see below)</td>
+</tr>
+</tbody>
+</table>
+<p>The panel title gives the share of the ligand's own surface that is buried, the protein
+surface it buries, and the numbers of metal bonds, salt bridges and H-bonds. Numbers above
+bars count the bonds of that kind when there is more than one. Residues of the host chain
+come first; after the dashed line, residues of other chains (italic).</p>
+<p><strong>Why a residue can lose surface without touching the ligand.</strong> Buried area is
+<em>solvent-accessible</em> area, traced by the centre of a 1.4 Å water probe rolled over the atoms.
+Two atoms hide each other's accessible surface whenever a water molecule cannot fit
+between them: up to roughly r₁ + r₂ + 2 × 1.4 Å ≈ 6.4–6.6 Å apart for carbon, nitrogen
+and oxygen. A residue 4–6.5 Å from the ligand is therefore shielded from water by it
+without being in van der Waals contact. These second-shell residues line the pocket and
+shape it, but make no direct interaction.</p>
+<p><strong>Charged groups in ligands</strong> are recognised from geometry alone, because models carry no
+bond orders or protonation states. Carboxylate, phosphate and sulfate oxygens are anionic, while
+alkyl amines, quaternary ammonium and acyclic guanidinium/amidinium nitrogens are cationic.
+Ring amidines (aminopyrimidines, pterins, quinazolines) are treated as neutral. If a ligand's
+charge depends on pH or on its environment, check <code>ligand_residues.csv</code>, which lists every
+contact type per residue.</p>
+<p><strong>Examples.</strong>
+- <strong>Haem in haemoglobin (4HHB).</strong> 75–82 % of each haem's surface is buried, over 22–27
+  residues. The proximal His (α His87, β His92) is the metal bond. The distal His does not
+  bond the iron, because the sixth coordination site is empty in deoxyhaemoglobin: α His58
+  makes only apolar contacts, and β His63 is coloured as a hydrogen bond only because one of
+  its two copies has an N/O pair at 3.05 Å (distance only, no hydrogens in the model). One
+  propionate of each haem makes a salt bridge at the pocket rim, to α His45 or β Lys66. α
+  Tyr42 is an <em>other atom contact</em>: its nearest atom is 3.3 Å from the haem, but the pair is
+  polar–apolar.
+- <strong>dUMP in thymidylate synthase (2TSC).</strong> 99 % of dUMP is buried. Its phosphate is held by
+  salt bridges to four arginines, two from each subunit: the site is shared across the
+  dimer interface.</p>
+<p><strong>Tables.</strong> <code>ligands.csv</code> (each ligand, flagged if it is a common crystallisation additive),
+<code>ligand_pockets.csv</code> (per ligand: free and buried surface, protein area buried, numbers of
+pocket residues and bonds, numbers of anionic and cationic atoms found),
+<code>ligand_residues.csv</code> (per pocket residue: buried area and counts of every contact type),
+<code>ligand_contacts.csv</code> (contacts with chains other than the host), <code>ligand_bonds.csv</code> (every residue atom–ligand atom pair with its type and distance; drawn in <code>fig_interaction_networks</code>).</p>
+<p>Additives (SO4, GOL, PEG, …) are kept but flagged. Say whether any interpretation depends
+on one; a sulfate is usually cryoprotectant but sometimes marks a real anion site.</p>
+<hr />
+<h2 id="14-quick-reference">14. Quick reference</h2>
+<table>
+<thead>
+<tr>
+<th>quantity</th>
+<th>where</th>
+<th>low</th>
+<th>middle</th>
+<th>high</th>
+<th>reference examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>buried area per side (Å²)</td>
+<td>inventory, assembly context b/d</td>
+<td>&lt; 440: lattice-sized</td>
+<td>440–655: ambiguous</td>
+<td>&gt; 655: larger than any lattice contact</td>
+<td>lattice median 190; biological median 736</td>
+</tr>
+<tr>
+<td><em>S</em>c</td>
+<td>packing</td>
+<td>&lt; 0.50: loose</td>
+<td>0.50–0.60: typical complex</td>
+<td>≥ 0.60: tight</td>
+<td>CD2–CD58 0.41; antibody–lysozyme 0.53–0.59; trypsin–BPTI 0.65</td>
+</tr>
+<tr>
+<td>bonds per 1,000 Å²</td>
+<td>chemistry, assembly context</td>
+<td>descriptive only</td>
+<td></td>
+<td></td>
+<td>lattice 15; obligate 18; enzyme–inhibitor 28</td>
+</tr>
+<tr>
+<td>ΔG_solv</td>
+<td>footprints, energetics, avidity</td>
+<td>negative: burial pays (hydrophobic)</td>
+<td></td>
+<td>positive: burial costs (polar seam)</td>
+<td>4HHB α1β1 −7.5 kcal/mol; α1–α2 +8.5 kcal/mol</td>
+</tr>
+<tr>
+<td>A_rel</td>
+<td>assembly context a/c</td>
+<td>&lt; 1.10: folded alone (folded monomers 0.93–1.07)</td>
+<td>1.10–1.30: stable oligomer subunits; elongated or multidomain</td>
+<td>≥ 1.30: needs partners (or elongated)</td>
+<td>Hb α 1.08; λ gpV 1.34–1.38; histones 1.52–1.66</td>
+</tr>
+<tr>
+<td>arm index</td>
+<td>assembly context a/c</td>
+<td>&lt; 0.10: contacts from the fold</td>
+<td>0.10–0.25: some contacts from loops and termini</td>
+<td>≥ 0.25: contacts from arms</td>
+<td>20S β 0.04; ferritin 0.15; tail-tube proteins 0.26–0.35</td>
+</tr>
+<tr>
+<td>kept (%)</td>
+<td>assemblies</td>
+<td>&lt; 50: not supported</td>
+<td>50–67: candidate</td>
+<td>≥ 67: strong candidate</td>
+<td>heuristic, not a standard</td>
+</tr>
+<tr>
+<td>ligand buried (%)</td>
+<td>ligands</td>
+<td>surface-bound</td>
+<td></td>
+<td>&gt; 75: enclosed pocket</td>
+<td>haem 75–82; dUMP 99</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="15-what-these-results-cannot-tell-you">15. What these results cannot tell you</h2>
+<ul>
+<li><strong>Binding affinity.</strong> Nothing here is a K_d or a binding free energy. Over a benchmark of
+  200 protein–protein complexes with measured affinities, the best structural descriptor
+  computed here (atom contacts) explains only a small part of the variance (cross-validated
+  r = 0.25 overall, 0.55 for complexes that do not change shape on binding).</li>
+<li><strong>Whether an assembly is biological.</strong> Area, <em>S</em>c, bonds and kept % are evidence. Only
+  experiment decides: SEC-MALS, mass photometry, native MS, cross-linking, mutation of the
+  hotspots the footprints identify.</li>
+<li><strong>Dynamics.</strong> A static model cannot say whether an interface slides, opens or exchanges.
+  Low <em>S</em>c with large area (haemoglobin α1β2) is a hint, not proof; molecular dynamics,
+  3D variability analysis of cryo-EM data or hydrogen–deuterium exchange address it.</li>
+<li><strong>Bonds below the resolution.</strong> At worse than ~3 Å, write "consistent with" for
+  individual bonds, and check the map at every residue you discuss.</li>
+</ul>
+<hr />
+<h2 id="16-references">16. References</h2>
+<ul>
+<li>Eisenberg D, McLachlan AD (1986) Solvation energy in protein folding and binding.
+  <em>Nature</em> 319:199–203.</li>
+<li>Lawrence MC, Colman PM (1993) Shape complementarity at protein/protein interfaces.
+  <em>J Mol Biol</em> 234:946–950.</li>
+<li>Krissinel E, Henrick K (2007) Inference of macromolecular assemblies from crystalline
+  state. <em>J Mol Biol</em> 372:774–797. (PISA; the buried-area convention)</li>
+<li>Marsh JA, Teichmann SA (2011) Relative solvent accessible surface area predicts protein
+  conformational changes upon binding. <em>Structure</em> 19:859–867. (A_rel)</li>
+<li>Perutz MF (1970) Stereochemistry of cooperative effects in haemoglobin. <em>Nature</em>
+  228:726–739.</li>
+<li>Shrake A, Rupley JA (1973) Environment and exposure to solvent of protein atoms.
+  <em>J Mol Biol</em> 79:351–371. (accessible surface)</li>
+</ul>
+</body></html>
