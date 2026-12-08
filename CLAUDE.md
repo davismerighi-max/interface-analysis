@@ -115,7 +115,8 @@ state a number that is not in the output.
 - Per residue: buried area coloured by partner (by interface in a homo-oligomer), contact
   counts by type (salt bridge, H-bond, stacking, cation–π and hydrophobic: one count per
   partner residue with >= --phobic-min apolar atom contacts), an interaction-density
-  curve, and the ΔG strip (blue pays, orange costs). Hydrophobic counts are residue-pair
+  curve, the ΔG strip (blue pays, orange costs; `--dg-colours`) and, with an alignment, the
+  conservation strip (ConSurf colours by default; `--cons-colours VARIABLE,CONSERVED`). Hydrophobic counts are residue-pair
   contacts, not bonds: do not add them to the bond totals of fig_chemistry. Name the hotspot segments and the labelled residues, and point out where two
   environments of the same protein differ — those differences are real.
 

@@ -63,6 +63,11 @@ ap.add_argument('--dg-colours', default=None, metavar='PAYS,COSTS',
                 help='two colours for the burial-ΔG scale of the footprints: the colour for '
                      'burial that pays (favourable) and for burial that costs, as hex codes or '
                      'matplotlib names, e.g. "#2C6FAD,#E08214" (the default) or "teal,crimson"')
+ap.add_argument('--cons-colours', default=None, metavar='VARIABLE,CONSERVED',
+                help='two colours for the conservation track of the footprints: grade 1 '
+                     '(variable) and grade 9 (conserved), with white at grade 5, as hex codes '
+                     'or matplotlib names, e.g. "#10C8D1,#A02560" (the default, ConSurf) or '
+                     '"grey,darkgreen"')
 ap.add_argument('--no-interaction-track', action='store_true',
                 help='omit the per-residue interaction-type track from the footprint figures')
 ap.add_argument('--network-min', type=int, default=3, metavar='N',
@@ -104,6 +109,17 @@ if args.dg_colours:
     if len(_dgc) != 2 or not all(mpl.colors.is_color_like(c_) for c_ in _dgc):
         sys.exit(f'--dg-colours needs two colours separated by a comma, got {args.dg_colours!r}')
     fs.SOLV_GOOD, fs.SOLV_BAD = (mpl.colors.to_hex(c_) for c_ in _dgc)
+if args.cons_colours:
+    _ccc = [c_.strip() for c_ in args.cons_colours.split(',') if c_.strip()]
+    if len(_ccc) != 2 or not all(mpl.colors.is_color_like(c_) for c_ in _ccc):
+        sys.exit(f'--cons-colours needs two colours separated by a comma, '
+                 f'got {args.cons_colours!r}')
+    _lo, _hi = (np.array(mpl.colors.to_rgb(c_)) for c_ in _ccc)
+    if (mpl.colors.to_hex(_lo).lower(), mpl.colors.to_hex(_hi).lower()) != \
+            (fs.CONSURF[0].lower(), fs.CONSURF[-1].lower()):     # the defaults keep ConSurf
+        _wh = np.ones(3)
+        fs.CONSURF = [mpl.colors.to_hex(_lo + (_wh - _lo) * k / 4) for k in range(5)] + \
+                     [mpl.colors.to_hex(_wh + (_hi - _wh) * k / 4) for k in range(1, 5)]
 PERLINE = max(20, args.per_line)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import runlog
@@ -1948,7 +1964,7 @@ with RPT.guard('fig_avidity', ok_detail='written'):
             ax.plot(x, y, color=CATCOL[c], lw=1.5, zorder=3, solid_capstyle='round')
             ax.scatter(x[1:], y[1:], s=7, color=CATCOL[c], edgecolor='white',
                        linewidth=0.3, zorder=4)
-            ends.append((x[-1], y[-1], c))
+            ends.append((x[-1], y[-1], c, x, y))
         ax.axhline(0, color='#BBBBBB', lw=0.6, zorder=1)
         ax.set_xlabel('contacts acting together (strongest first)')
         ax.set_ylabel(ylab)
@@ -1957,16 +1973,40 @@ with RPT.guard('fig_avidity', ok_detail='written'):
         ax.set_xlim(0, xm * 1.22 + 1)
         _y0, _y1 = ax.get_ylim()
         ax.set_ylim(_y0, _y1 + (_y1 - _y0) * 0.08)
-        # end labels, nudged apart vertically so they never overlap
-        ys = sorted(ends, key=lambda e: e[1])
+        # End labels sit level with the end of their own line and move only as far as
+        # needed: away from labels whose text overlaps theirs horizontally, and off any
+        # other curve that runs through the label (a short curve ending under a long one).
         span = (ax.get_ylim()[1] - ax.get_ylim()[0]) or 1.0
-        placed = []
-        for x_, y_, c in ys:
+        hgt = span * 0.062                                   # label height, data units
+        gap, wid = xm * 0.03, xm * 0.09                      # text start and width
+        placed = []                                          # (x0, x1, y)
+        for x_, y_, c, _x, _y in sorted(ends, key=lambda e: -e[1]):
+            x0, x1 = x_ + gap, x_ + gap + wid
+            def _free(yy):
+                if any(not (x1 < a or x0 > b) and abs(yy - py) < hgt * 0.62 for a, b, py in placed):
+                    return False
+                xs = np.linspace(x0 - gap * 0.5, x1, 6)
+                for ox, oy, oc, ex, ey in ends:
+                    if oc == c:
+                        continue
+                    inside = (xs >= ex[0]) & (xs <= ex[-1])
+                    if inside.any() and np.any(np.abs(np.interp(xs[inside], ex, ey) - yy)
+                                               < hgt * 0.38):
+                        return False
+                return True
             yy = y_
-            while any(abs(yy - p) < span * 0.075 for p in placed):
-                yy += span * 0.075
-            placed.append(yy)
-            ax.text(x_ + xm * 0.03, yy, fmt(y_), fontsize=5.2, va='center', ha='left',
+            for k in range(1, 80):
+                if _free(yy):
+                    break
+                for cand in (y_ - k * hgt * 0.25, y_ + k * hgt * 0.25):
+                    if _free(cand):
+                        yy = cand
+                        break
+                else:
+                    continue
+                break
+            placed.append((x0, x1, yy))
+            ax.text(x0, yy, fmt(y_), fontsize=5.2, va='center', ha='left',
                     color=tuple(0.62 * np.array(mpl.colors.to_rgb(CATCOL[c]))))
         tidy(ax)
 
@@ -2196,7 +2236,7 @@ with RPT.guard('fig_avidity', ok_detail='written'):
                           by_category='; '.join(f"{c} {r_['gain'].get(c, 0):.1f} kcal/{r_['bonds'].get(c, 0):.0f} b"
                                                 for c in order if c in r_['gain'])))
     pd.DataFrame(_rows).to_csv('avidity_cuts.csv', index=False)
-    add_header(fig, 'Interface avidity: what must break together', [('interface', hh)])
+    add_header(fig, 'Interface avidity', [('interface', hh)])
     save(fig, 'fig_avidity')
 
 # ============================================================ assembly context

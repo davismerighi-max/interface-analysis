@@ -115,7 +115,8 @@ One figure per protein, one panel per environment, residue number on the x axis.
 3. **density** -> the buried area smoothed along the sequence (Gaussian, σ = 3 residues).
    Peaks are the interface *patches*, indicating segments that are interface.
 4. **ΔG** -> each residue's solvation contribution. The colours can be changed with `--dg-colours`.
-5. **conservation** -> grade per residue (only with `--msa` or `--conservation`).
+5. **conservation** -> grade per residue (only with `--msa` or `--conservation`). The colours
+   can be changed with `--cons-colours` (default ConSurf: cyan = variable, maroon = conserved).
 
 **How to read it.**
 - Hotspots are residues with tall bars *and* contacts. A tall bar with no contact is

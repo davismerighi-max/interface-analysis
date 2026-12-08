@@ -161,7 +161,9 @@ of inter-chain contacts made by residues with < 5 own-chain Cα neighbours withi
 
 **`03_make_figures.py`** — `--per-line` (350 residues) · `--colours` · `--bsa-min` ·
 `--solvation-track` · `--dg-colours PAYS,COSTS` (the two colours of the footprint burial-ΔG
-scale, e.g. `"teal,crimson"`; default blue `#2C6FAD` / orange `#E08214`) · `--no-interaction-track` · `--network-min` · `--phobic-min` (apolar atom contacts a residue pair needs to count as a
+scale, e.g. `"teal,crimson"`; default blue `#2C6FAD` / orange `#E08214`) · `--cons-colours VARIABLE,CONSERVED` (the two ends of the
+footprint conservation strip, white at grade 5, e.g. `"grey,darkgreen"`; default ConSurf cyan
+`#10C8D1` / maroon `#A02560`) · `--no-interaction-track` · `--network-min` · `--phobic-min` (apolar atom contacts a residue pair needs to count as a
 hydrophobic contact in the footprints, networks, renders and ChimeraX script; default 3) ·
 `--network-per-page` · `--sc-offset` · `--partner-colours auto|molecule|subunit` (partner
 segments of the budget, footprint and 3D-budget figures in shades of the partner molecule's
