@@ -977,6 +977,8 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
         leg_rows = max(1 + len(parts) + len(ligkeys), (1 + n_int_kinds) if HAS_INT else 0, 4,
                        3 if solv else 0, 3 if cons else 0)
         TOP = 0.34 + 0.108 * leg_rows               # inches: figure title + grouped legend
+        if solv and cons:                           # two stacked colour bars at the right
+            TOP = max(TOP, 0.34 + 0.62 + 0.36 + 0.10)
         BOT = 0.40
         GAP_AX, GAP_SEG, GAP_ENV, TITLE_H = 0.05, 0.30, 0.34, 0.20
         # a wider gap before the conservation strip: its label and the density label are
@@ -1157,16 +1159,12 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
                        mpl.patches.Patch(fc='#6E7B8B', ec='none', label='α-helix'),
                        mpl.patches.Patch(fc='#AFB7C0', ec='none', label='β-strand'),
                        mpl.patches.Patch(fc=DARK[ent], ec='none', label='interaction density')])
-        if cons:
-            groups.append([title('conservation'),
-                           mpl.patches.Patch(fc=fs.CONSURF[0], ec='none', label='variable'),
-                           mpl.patches.Patch(fc=fs.CONSURF[-1], ec='none', label='conserved')])
         rows = max(len(g) for g in groups)
         h = [x for g in groups for x in (g + [BLANK] * (rows - len(g)))]
         _ttl = fig.text(L, 1 - 0.13 / H, f'Interface footprint per symmetry-independent '
                         f'environment — {ent}', fontsize=8.5, ha='left', va='top', color=fs.INK)
-        if solv:
-            # shrink (down to 6.5 pt) so the title stops short of the ΔG colour bar
+        if solv or cons:
+            # shrink (down to 6.5 pt) so the title stops short of the colour bars
             _lim = (0.985 - 1.35 / 7.2 - 0.015) * fig.get_size_inches()[0] * fig.dpi
             fig.canvas.draw()
             _x1 = _ttl.get_window_extent().x1
@@ -1181,10 +1179,27 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
                           handlelength=1.0, columnspacing=1.6, handletextpad=0.4,
                           labelspacing=0.30)
         align_group_titles(_flg)
+        # continuous and graded quantities get a scale, not two swatches; the conservation
+        # bar sits under the ΔG bar (or in its place when the ΔG strip is off)
+        cb_w, cb_h, cb_top = 1.35, 0.085, 0.34
+        x0f = 0.985 - cb_w / 7.2
+        if cons:
+            ct = cb_top + (0.62 if solv else 0.0)
+            axcc = fig.add_axes([x0f, (H - ct - cb_h) / H, cb_w / 7.2, cb_h / H])
+            mpc = mpl.cm.ScalarMappable(norm=mpl.colors.BoundaryNorm(np.arange(0.5, 10.5), 9),
+                                        cmap=mpl.colors.ListedColormap(fs.CONSURF))
+            cbc = fig.colorbar(mpc, cax=axcc, orientation='horizontal')
+            cbc.set_ticks([1, 5, 9])
+            cbc.ax.tick_params(labelsize=5.5, colors='#666666', length=2, pad=1.5)
+            cbc.outline.set_visible(False)
+            fig.text(x0f, (H - ct + 0.05) / H, r'$\bf{conservation}$  grade',
+                     fontsize=6.2, ha='left', va='bottom', color=fs.INK)
+            _dk = lambda c_: tuple(0.75 * np.array(mpl.colors.to_rgb(c_)))   # readable text
+            fig.text(x0f, (H - ct - cb_h - 0.17) / H, 'variable', fontsize=5.6,
+                     ha='left', va='top', color=_dk(fs.CONSURF[0]))
+            fig.text(0.985, (H - ct - cb_h - 0.17) / H, 'conserved', fontsize=5.6,
+                     ha='right', va='top', color=_dk(fs.CONSURF[-1]))
         if solv:
-            # a continuous quantity needs a scale, not two swatches
-            cb_w, cb_h, cb_top = 1.35, 0.085, 0.34
-            x0f = 0.985 - cb_w / 7.2
             axcb = fig.add_axes([x0f, (H - cb_top - cb_h) / H, cb_w / 7.2, cb_h / H])
             mp = mpl.cm.ScalarMappable(norm=mpl.colors.Normalize(-slim, slim), cmap=fs.solv_cmap())
             cb = fig.colorbar(mp, cax=axcb, orientation='horizontal')
