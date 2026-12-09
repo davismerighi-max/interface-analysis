@@ -161,7 +161,9 @@ Marsh & Teichmann 2011; < 1.20 folds alone, ≥ 1.30 needs partners, from 97 ref
 of inter-chain contacts made by residues with < 5 own-chain Cα neighbours within 10 Å).
 
 **`03_make_figures.py`** — `--per-line` (350 residues) · `--colours` · `--bsa-min` ·
-`--solvation-track` · `--dg-colours PAYS,COSTS` (the two colours of the footprint burial-ΔG
+`--no-solvation-track` (drop the ΔG strip) · `--flip-axis` (show the model upside
+down: a 180° rotation about an axis perpendicular to the symmetry axis, not a mirror) ·
+`--dg-colours PAYS,COSTS` (the two colours of the footprint burial-ΔG
 scale, e.g. `"teal,crimson"`; default blue `#2C6FAD` / orange `#E08214`) · `--cons-colours VARIABLE,CONSERVED` (the two ends of the
 footprint conservation strip, white at grade 5, e.g. `"grey,darkgreen"`; default ConSurf cyan
 `#10C8D1` / maroon `#A02560`) · `--no-interaction-track` · `--network-min` · `--phobic-min` (apolar atom contacts a residue pair needs to count as a
@@ -179,7 +181,8 @@ Grades are entropy-based, not ConSurf. Without an alignment the footprints simpl
 conservation track)
 
 **`04_pisa_concordance.py PDBID`** — optional cross-check of the buried areas against
-PISA at the PDBe. `--pisa-json FILE` uses a file you downloaded yourself.
+PISA at the PDBe. `--assembly` (PISA assembly number, default 1) · `--pisa-json FILE` uses a
+file you downloaded yourself · `--save-json FILE` keeps the fetched response for offline reuse.
 
 Step 03 also draws three licorice renders of the whole model, each in three views (side,
 tilted, top, in the symmetry frame) for a quick 3D picture without ChimeraX:
@@ -190,6 +193,11 @@ view; `--no-render` skips them.
 
 **`05_assemblies.py`** — `--render` (licorice figure of the main candidates) ·
 `--min-kept` (0.50) · `--strong-kept` (0.67) · `--min-area` · `--colours` · `--no-pdb`
+
+**`06_organise_results.py`** — sorts everything into `MODEL_results/`, one folder per figure,
+with the reading guide at the top. `--out` (another output folder) · `--inputs FILES` (extra
+input files to keep under `inputs/`, comma-separated; the model, `proteins.fasta` and `msa_*`
+are found automatically).
 
 ---
 
