@@ -1037,7 +1037,7 @@ with RPT.guard('footprint figures', ok_detail='fig1..N_<protein>_footprints'):
                      for r in model[c] if r.id[0] == ' '}
             _hlo, _hhi = (min(_have), max(_have)) if _have else (lo, hi)
             fig.text(L, (H - y - 0.06) / H,
-                     f'environment {env_tag(e)}  ({nco} copies)   ·   '
+                     f'environment {env_tag(e)}  ({nco} {"copy" if nco == 1 else "copies"})   ·   '
                      f'{tot.sum():.0f} Å$^2$ buried per monomer',
                      fontsize=7.5, ha='left', va='top', color=fs.INK)
             y += TITLE_H
@@ -1287,7 +1287,9 @@ with RPT.guard('fig_ligands', ok_detail='written'):
     PANELS = []
     for (code, henv), g in LR.groupby(['lig_resn', 'host_env'], sort=False):
         ncp = g[['lig_chain', 'lig_resi']].drop_duplicates().shape[0]
-        agg = (g.groupby(['res_env', 'resi', 'resn'])
+        g = g.assign(own=(g.own_chain.astype(bool) if 'own_chain' in g.columns
+                          else g.chain == g.lig_chain))      # same chain, not same environment
+        agg = (g.groupby(['own', 'res_env', 'resi', 'resn'])
                 .agg(dsasa=('dsasa', 'sum'), hb=('n_hbond', 'sum'), co=('n_coord', 'sum'),
                      sb=('n_saltbridge', 'sum'),
                      ap=('n_apolar', 'sum'), dmin=('min_dist', 'min'),
@@ -1295,7 +1297,6 @@ with RPT.guard('fig_ligands', ok_detail='written'):
         for k_ in ('dsasa', 'hb', 'co', 'ap', 'sb'):
             agg[k_] = agg[k_] / ncp
         agg = agg[(agg.dsasa >= 1.0) | (agg.hb > 0) | (agg.co > 0) | (agg.sb > 0)]
-        agg['own'] = agg.res_env == henv
         agg = agg.sort_values(['own', 'res_env', 'resi'], ascending=[False, True, True])
         pk = (LIGPOC[(LIGPOC.resn == code) & (LIGPOC.chain.map(env_of) == henv)]
               if LIGPOC is not None else None)
@@ -1321,7 +1322,7 @@ with RPT.guard('fig_ligands', ok_detail='written'):
                         ha='center', va='bottom', color=_LKCOL[kd])
         ax.set_xticks(x)
         _one = [ONE.get(r.resn, r.resn[:1]).strip() for r in agg.itertuples()]
-        ax.set_xticklabels([f'{o_}{" " if len(o_) > 1 else ""}{r.resi}'
+        ax.set_xticklabels([f'{o_}{" " if len(o_) > 1 else ""}{r.resi}{"" if r.own else "′"}'
                             for o_, r in zip(_one, agg.itertuples())],
                            rotation=90, fontsize=5.4)
         for lbl, r in zip(ax.get_xticklabels(), agg.itertuples()):
@@ -1347,7 +1348,7 @@ with RPT.guard('fig_ligands', ok_detail='written'):
     fig.text(0.085, 0.012, 'Bars: surface each residue loses to the ligand, mean over the copies of '
              'the site, coloured by the strongest contact it makes in any copy\n(metal > salt bridge > '
              'H-bond > apolar > other); numbers: count of such bonds when more than one. Residues '
-             'of the host chain first; after the dashed line,\nresidues of other chains (italic). '
+             'of the host chain first; after the dashed line,\nresidues of other chains (italic, primed). '
              'Per-residue counts of every contact type are in ligand_residues.csv.',
              fontsize=5.2, color='#8A8A8A', ha='left', va='bottom', linespacing=1.4)
     add_header(fig, 'Ligand pockets', [('strongest contact with the ligand', hc)], maxrows=3)
