@@ -1,0 +1,160 @@
+pdb,organism,cls,rfree,n_chain,n_res,asm1_count,asm1_details,uniprot
+5QUB,Pyrococcus furiosus,monomer,0.1881,1,222,1,author_defined_assembly,
+2IQ5,Salmonella enterica,homo,0.24693,2,475,6,author_and_software_defined_assembly,P0A1F6
+1A53,Archaea,monomer,0.212,1,247,1,author_defined_assembly,Q06121
+1MY5,Mus musculus,homo,0.221,2,208,2,author_defined_assembly,Q04207
+2BK9,Drosophila melanogaster,monomer,0.134,1,153,1,author_and_software_defined_assembly,Q9VF15
+4D71,Streptococcus pneumoniae,monomer,0.20107,1,586,1,author_and_software_defined_assembly,A5LBQ0
+1XPK,Staphylococcus aureus,hetero,0.234,4,1550,2,author_and_software_defined_assembly,Q79ZY6
+3V68,Pyrococcus furiosus,monomer,0.22493,1,248,1,author_and_software_defined_assembly,Q8TZE5
+1UP3,Mycobacterium tuberculosis,monomer,0.174,1,293,1,author_and_software_defined_assembly,O53607
+2O3F,Bacillus subtilis,monomer,0.21452,3,248,1,author_defined_assembly,Q45581
+1YUN,Pseudomonas aeruginosa,monomer,0.2429,2,420,1,author_defined_assembly,Q9HX21
+3KB0,Arabidopsis thaliana,homo,0.241,1,176,2,author_and_software_defined_assembly,O80992
+2W5T,Staphylococcus aureus,monomer,0.197,1,424,1,author_and_software_defined_assembly,Q7A1I3
+2C0D,Plasmodium falciparum,homo,0.204,2,343,2,author_and_software_defined_assembly,Q9BKL4
+3OBH,Streptococcus pneumoniae,homo,0.2382,2,133,2,author_and_software_defined_assembly,Q97RM2
+3QFM,Streptococcus pneumoniae,homo,0.22891,2,508,2,author_and_software_defined_assembly,Q8DNX4
+1UKV,Saccharomyces cerevisiae,hetero,0.216,2,639,2,author_and_software_defined_assembly,P01123|P39958
+1C02,Saccharomyces cerevisiae,homo,0.247,2,332,2,author_and_software_defined_assembly,Q07688
+1H5Y,Archaea,monomer,0.22724,2,505,1,author_and_software_defined_assembly,
+1TQT,Drosophila melanogaster,monomer,0.184,1,1014,1,author_defined_assembly,Q24451
+1YD2,Thermotoga maritima,monomer,0.19169,1,90,1,author_defined_assembly,Q9WYA3
+10ZB,Thermus thermophilus,hetero,0.185,2,804,2,author_and_software_defined_assembly,A0AAD1KUU5
+1ZHX,Saccharomyces cerevisiae,monomer,0.233,1,436,1,author_defined_assembly,P35844
+3F6F,Drosophila melanogaster,homo,0.21855,1,209,2,author_and_software_defined_assembly,Q9VGA1
+5A2R,Drosophila melanogaster,monomer,0.1856,1,597,1,author_and_software_defined_assembly,Q10714
+5DNL,Pyrococcus furiosus,homo,0.14916,3,528,24,author_and_software_defined_assembly,P58880
+4EQ9,Streptococcus pneumoniae,monomer,0.18993,1,240,1,author_and_software_defined_assembly,Q8DRG2
+1B8N,Bos taurus,monomer,0.246,1,278,1,author_defined_assembly,P55859
+1IXK,Archaea,monomer,0.235,1,305,1,author_defined_assembly,O50082
+13FV,Homo sapiens,homo,0.2099,2,571,2,author_and_software_defined_assembly,P19623
+1LIC,Mus musculus,homo,0.225,1,131,2,author_defined_assembly,P04117
+1DF7,Mycobacterium tuberculosis,monomer,0.246,1,159,1,author_defined_assembly,P0A546
+4OFG,Plasmodium falciparum,monomer,0.205,1,142,1,author_and_software_defined_assembly,Q8MMZ4
+1QWZ,Staphylococcus aureus,monomer,0.228,1,235,1,author_defined_assembly,Q8NX63
+4R5T,Plasmodium falciparum,monomer,0.2278,1,886,1,author_and_software_defined_assembly,O96935
+13SA,Homo sapiens,homo,0.2341,4,282,2,author_and_software_defined_assembly,Q8WY64
+2QJV,Salmonella enterica,homo,0.181,2,526,6,author_defined_assembly,Q8ZK62
+1W5P,Pseudomonas aeruginosa,homo,0.185,2,644,8,author_and_software_defined_assembly,Q59643
+13NC,Viruses,monomer,0.1742,1,313,1,author_defined_assembly,P0DTD1
+1L7M,Archaea,monomer,0.232,2,419,1,author_defined_assembly,Q58989
+3AFB,Pyrococcus furiosus,monomer,0.18232,2,600,1,author_and_software_defined_assembly,Q8U1H5
+1JAY,Archaea,homo,0.206,2,424,2,author_and_software_defined_assembly,O29370
+3NTK,Drosophila melanogaster,monomer,0.2378,2,335,1,author_and_software_defined_assembly,P25823
+13ZV,Viruses,monomer,0.2429,1,457,1,author_defined_assembly,F1T146
+2CJG,Mycobacterium tuberculosis,homo,0.186,1,435,2,author_and_software_defined_assembly,P63509
+1P6O,Saccharomyces cerevisiae,homo,0.1521,2,317,2,author_and_software_defined_assembly,Q12178
+1T9M,Pseudomonas aeruginosa,homo,0.23103,2,408,2,author_and_software_defined_assembly,O69755
+2J71,Thermotoga maritima,homo,0.24,1,102,2,author_and_software_defined_assembly,O33840
+4JIV,Vibrio cholerae,hetero,0.2077,4,372,4,author_and_software_defined_assembly,P16009|Q9KN60
+1AZF,Gallus gallus,monomer,0.24,1,129,1,author_defined_assembly,P00698
+1D1V,Bos taurus,homo,0.219,2,830,2,author_and_software_defined_assembly,P29473
+1IE0,Bacillus subtilis,homo,0.209,1,156,2,author_and_software_defined_assembly,O34667
+3GBG,Vibrio cholerae,monomer,0.245,1,260,1,author_and_software_defined_assembly,A5F384
+2WK9,Vibrio cholerae,homo,0.24,2,762,2,author_and_software_defined_assembly,Q9KM65
+1C3C,Thermotoga maritima,homo,0.207,2,848,4,author_and_software_defined_assembly,Q9X0I0
+1QXY,Staphylococcus aureus,monomer,0.16512,1,249,1,author_defined_assembly,P0A080
+2CWQ,Thermus thermophilus,homo,0.213,3,364,6,author_and_software_defined_assembly,Q5SMF5
+1BAV,Bos taurus,monomer,0.213,4,1228,1,author_defined_assembly,P00730
+1RSG,Saccharomyces cerevisiae,homo,0.245,2,972,2,author_and_software_defined_assembly,P50264
+1WMW,Thermus thermophilus,homo,0.198,4,1299,2,author_and_software_defined_assembly,Q5SMD0
+3Q11,Streptococcus pneumoniae,homo,0.24177,2,715,2,author_and_software_defined_assembly,A5MTN0
+1X1O,Thermus thermophilus,homo,0.246,3,830,6,author_defined_assembly,Q5SJM3
+2BOJ,Pseudomonas aeruginosa,homo,0.172,4,456,4,author_and_software_defined_assembly,Q9HYN5
+1USM,Thermus thermophilus,homo,0.228,1,77,2,author_and_software_defined_assembly,
+1Y0B,Bacillus subtilis,homo,0.22818,4,768,2,author_and_software_defined_assembly,P42085
+1IHC,Rattus norvegicus,homo,0.219,1,169,3,author_and_software_defined_assembly,Q03555
+1Z72,Streptococcus pneumoniae,homo,0.16709,2,431,2,author_defined_assembly,Q97RS7
+1T26,Plasmodium falciparum,homo,0.2095,1,315,4,author_and_software_defined_assembly,Q27743
+1DQG,Mus musculus,monomer,0.208,1,134,1,author_defined_assembly,Q61830
+1UJP,Thermus thermophilus,monomer,0.221,1,243,1,author_defined_assembly,P16608
+1WK9,Thermus thermophilus,monomer,0.247,1,143,1,author_defined_assembly,P96142
+1UWZ,Bacillus subtilis,homo,0.211,2,260,4,author_and_software_defined_assembly,P19079
+1B93,Escherichia coli,homo,0.202,3,443,6,author_and_software_defined_assembly,P0A731
+1E4F,Thermotoga maritima,monomer,0.249,1,378,1,author_and_software_defined_assembly,Q9WZU0
+2PLW,Plasmodium falciparum,monomer,0.247,1,182,1,author_defined_assembly,Q8IEL9
+1RCQ,Pseudomonas aeruginosa,homo,0.206,1,357,2,author_and_software_defined_assembly,Q9HTQ2
+4CXP,Arabidopsis thaliana,monomer,0.13444,1,257,1,author_and_software_defined_assembly,Q9C9G4
+1OXS,Archaea,monomer,0.20857,1,352,1,author_defined_assembly,Q97UY8
+1K2I,Bos taurus,monomer,0.1995,1,236,1,author_defined_assembly,P00766
+1XIY,Plasmodium falciparum,monomer,0.218,2,350,1,author_defined_assembly,Q5MYR6
+3UJ7,Plasmodium falciparum,monomer,0.1846,2,517,1,author_and_software_defined_assembly,Q6T755
+1R6X,Saccharomyces cerevisiae,monomer,0.217,1,386,1,author_defined_assembly,P08536
+1ZWY,Vibrio cholerae,homo,0.22552,4,690,4,author_and_software_defined_assembly,Q9KU27
+15AX,Viruses,monomer,0.1596,2,336,1,author_defined_assembly,P0DTD1
+2Z8N,Salmonella enterica,monomer,0.238,2,430,1,author_defined_assembly,P0A2M9
+4HHX,Vibrio cholerae,monomer,0.24739,1,104,1,author_and_software_defined_assembly,P0C6C9
+1F9T,Saccharomyces cerevisiae,monomer,0.244,1,304,1,author_defined_assembly,P17119
+3F9Q,Plasmodium falciparum,homo,0.222,1,325,2,author_and_software_defined_assembly,P46925
+13FA,Viruses,homo,0.2084,1,306,2,author_and_software_defined_assembly,P0DTD1
+1LMH,Staphylococcus aureus,monomer,0.212,1,184,1,author_defined_assembly,Q9F4L4
+2C1G,Streptococcus pneumoniae,monomer,0.242,1,384,1,author_and_software_defined_assembly,Q8DP63
+3LUS,Vibrio cholerae,homo,0.22697,2,292,2,author_and_software_defined_assembly,Q9KKU4
+1J20,Thermus thermophilus,homo,0.239,4,1544,4,author_and_software_defined_assembly,P59846
+21EJ,Thermotoga maritima,homo,0.1764,2,236,2,author_and_software_defined_assembly,Q9X1H0
+1MB4,Vibrio cholerae,homo,0.229,2,738,2,author_and_software_defined_assembly,Q9KQG2
+5T88,Pyrococcus furiosus,monomer,0.2473,2,1232,1,author_and_software_defined_assembly,Q51714
+1E6B,Arabidopsis thaliana,homo,0.234,1,194,2,author_and_software_defined_assembly,Q9ZVQ3
+1VR7,Thermotoga maritima,homo,0.15,2,238,2,author_and_software_defined_assembly,Q9WZC3
+2ICX,Arabidopsis thaliana,monomer,0.239,2,914,1,author_defined_assembly,Q9M9P3
+1R4Z,Bacillus subtilis,monomer,0.21,2,358,1,author_defined_assembly,P37957
+1MKY,Thermotoga maritima,monomer,0.224,1,407,1,author_defined_assembly,Q9X1F8
+1LQU,Mycobacterium tuberculosis,monomer,0.142,2,907,1,author_defined_assembly,O05783
+2Z51,Arabidopsis thaliana,homo,0.17338,1,154,2,author_and_software_defined_assembly,Q93W20
+1V98,Thermus thermophilus,homo,0.236,2,181,2,author_defined_assembly,Q5SI93
+4FTF,Vibrio cholerae,monomer,0.1765,1,109,1,author_and_software_defined_assembly,Q9KRD9
+2AQ8,Mycobacterium tuberculosis,homo,0.2128,1,267,4,author_and_software_defined_assembly,P0A5Y6
+3NWC,Pyrococcus furiosus,homo,0.2352,2,357,2,author_and_software_defined_assembly,Q877I1
+1QXO,Streptococcus pneumoniae,homo,0.222,4,1552,4,author_and_software_defined_assembly,P0A2Y6
+1WF3,Thermus thermophilus,monomer,0.227,1,296,1,author_defined_assembly,Q5SM23
+2GK4,Streptococcus pneumoniae,homo,0.22945,2,448,2,author_and_software_defined_assembly,Q97QI1
+1Q1F,Mus musculus,monomer,0.2075,1,148,1,author_defined_assembly,Q9ER97
+12AL,Homo sapiens,homo,0.1952,3,1210,2,author_and_software_defined_assembly,P04181
+4CZU,Arabidopsis thaliana,homo,0.2331,4,1167,2,author_and_software_defined_assembly,Q93VD3
+1K4E,Pseudomonas aeruginosa,homo,0.226,2,491,2,author_and_software_defined_assembly,P14489
+2XMZ,Staphylococcus aureus,monomer,0.24073,1,266,1,author_and_software_defined_assembly,Q5HH39
+1LXK,Streptococcus pneumoniae,monomer,0.239,1,719,1,author_defined_assembly,
+1MFF,Mus musculus,homo,0.231,3,342,3,author_and_software_defined_assembly,P34884
+1BS0,Escherichia coli,monomer,0.2124,1,383,1,author_defined_assembly,P12998
+4EYS,Streptococcus pneumoniae,monomer,0.19756,1,343,1,author_defined_assembly,Q97SY1
+13UL,Viruses,homo,0.2365,2,162,2,author_and_software_defined_assembly,P0DTD2
+1WX1,Thermus thermophilus,homo,0.219,2,660,2,author_and_software_defined_assembly,Q7SIC7
+3EI6,Arabidopsis thaliana,homo,0.18905,2,821,2,author_and_software_defined_assembly,Q93ZN9
+1MXV,Rattus norvegicus,homo,0.248,3,775,2,author_and_software_defined_assembly,P19491
+2O04,Bacillus subtilis,monomer,0.20136,1,399,1,author_defined_assembly,P39116
+2CLE,Salmonella enterica,hetero,0.21,2,647,4,author_and_software_defined_assembly,P00929|P0A2K1
+1KN2,Mus musculus,hetero,0.238,2,441,2,author_and_software_defined_assembly,Q8K0F8
+1W7J,Gallus gallus,hetero,0.224,2,883,4,author_and_software_defined_assembly,P14649|Q02440
+1T0H,Rattus norvegicus,hetero,0.21321,2,283,2,author_and_software_defined_assembly,Q8VGC3
+12TB,Homo sapiens,hetero,0.2131,2,205,2,author_and_software_defined_assembly,P08603|Q9S013
+2Q5W,Staphylococcus aureus,hetero,0.19321,2,214,4,author_defined_assembly,P65401|Q5HDT7
+2VLQ,text:hetero,hetero,0.199,2,218,2,author_and_software_defined_assembly,P09883|P13479
+3N4I,text:hetero,hetero,0.179,2,430,2,author_and_software_defined_assembly,P0AD64|P35804
+8VQ4,text:hetero,hetero,0.2186,2,564,2,author_and_software_defined_assembly,P24864|P24941
+5D1M,text:hetero,hetero,0.2231,2,256,2,author_and_software_defined_assembly,P62837|Q96BH1
+6YQ8,text:hetero,hetero,0.201,2,334,2,author_and_software_defined_assembly,P50032|P50033
+7VBQ,text:hetero,hetero,0.2137,2,547,2,author_and_software_defined_assembly,
+4JDE,text:hetero,hetero,0.2253,2,287,2,author_and_software_defined_assembly,G5EBF3|G5EET8
+7B0W,text:hetero,hetero,0.187,2,341,2,author_and_software_defined_assembly,P31697|P39264
+6ONB,text:hetero,hetero,0.2073,4,449,2,author_and_software_defined_assembly,C6KRM7|G5ED00
+1XG2,text:hetero,hetero,0.23176,2,468,2,author_defined_assembly,P14280|P83326
+9YO9,text:hetero,hetero,0.2268,2,1041,2,author_and_software_defined_assembly,P05556|P06756|P13612
+5B3G,text:hetero,hetero,0.2296,2,777,2,author_and_software_defined_assembly,Q9M384|Q9SZF7
+3SDE,text:hetero,hetero,0.228,2,494,2,author_and_software_defined_assembly,Q15233|Q8WXF1
+8QEG,text:hetero,hetero,0.1881,3,726,3,author_defined_assembly,P29992|P59768|P62873
+2FHZ,text:hetero,hetero,0.2,2,199,2,author_and_software_defined_assembly,P13476|P18000
+4DZ8,text:hetero,hetero,0.23658,2,418,2,author_and_software_defined_assembly,P01857
+7AE2,text:hetero,hetero,0.2266,2,282,4,author_and_software_defined_assembly,A0A0B0QJN8|A0A0B0QJR1
+4CEX,text:hetero,hetero,0.1502,3,792,9,author_and_software_defined_assembly,P41020|P41021|P41022
+1UB4,text:hetero,hetero,0.232,3,278,6,author_and_software_defined_assembly,P18534|P33645
+3DLQ,text:hetero,hetero,0.2361,2,332,2,author_and_software_defined_assembly,Q8N6P7|Q9GZX6
+2FJB,text:hetero,hetero,0.192,4,1582,4,author_and_software_defined_assembly,
+1V7P,text:hetero,hetero,0.235,3,454,3,author_defined_assembly,P17301|Q7T2Q0|Q7T2Q1
+6M5M,text:hetero,hetero,0.2161,2,273,2,author_and_software_defined_assembly,A0A2Z6G7U3|A0A2Z6G7U6
+6FKG,text:hetero,hetero,0.2111,4,589,12,author_and_software_defined_assembly,P9WLP7|P9WLP9
+3S9D,text:hetero,hetero,0.233,4,609,2,author_and_software_defined_assembly,P01563|P48551
+9KAN,text:hetero,hetero,0.2492,4,427,4,author_and_software_defined_assembly,A0A3Z8NCW8
+6OVN,text:hetero,hetero,0.2007,2,440,2,author_and_software_defined_assembly,
+6IXX,text:hetero,hetero,0.23,2,560,2,author_and_software_defined_assembly,D0VMS8|G3MEU6
+1GCQ,text:hetero,hetero,0.235,3,182,3,author_defined_assembly,P27870|P62993

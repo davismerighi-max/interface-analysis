@@ -11,7 +11,9 @@ Step 03 draws them as the grey reference cloud.
 
 Groups:
 
-- **folded monomer:** 193L, 1UBQ, 4PTI, 7RSA, 1HRC, 2CI2, 1CRN. These have A_rel only (no partners) and calibrate the expected-surface formula for this code: 0.93-1.07.
+- **folded monomer:** 193L, 1UBQ, 4PTI, 7RSA, 1HRC, 2CI2, 1CRN, plus 60 monomers of the v2 crystal set. These have A_rel only (no partners) and calibrate the expected-surface formula for this code: 0.88-1.21 (median 1.03).
+- **folds on binding** (v2): chains shown to be unstructured or unfolded alone and folded in the complex: SNAP-25 and synaptobrevin (1SFC), ACTR and CBP NCBD (1KBH), p27 KID (1JSU), CREB pKID (1KDX), p53 tetramerisation domain (1C26), GCN4 leucine zipper (2ZTA), Arc repressor (1ARR), E-cadherin cytoplasmic domain (1I7X); the paper behind each is in the `evidence` column.
+- **folded partner** (v2): the folded partners in those complexes (Cdk2, cyclin A, CBP KIX, β-catenin), as controls.
 - **oligomer, subunit folded alone:**
   - GroEL 1KP8, haemoglobin 4HHB, Hcp1 1Y12 (hexamer in solution), ferritin 2FHA.
   - Archaeal 20S proteasome α and β (1PMA). The α7 ring self-assembles, while the β subunit is monomeric alone but folded.
@@ -24,14 +26,17 @@ All values were computed with InterACCT's Shrake-Rupley settings (probe 1.40 A, 
 
 ## crystal_contacts.csv (panel d of fig_assembly_context)
 
-157 interface types from 19 crystal structures (the avidity crystal benchmark): every chain pair in a
-cluster built from the asymmetric unit plus its symmetry images, labelled **biological** (27) when it
-reproduces a chain pair of the author-defined PDB assembly, otherwise **lattice** (130).
+Version 2 (December 2026): 1,342 interface types from 178 crystal structures, the 19 of the avidity
+crystal benchmark (`source` = v1) plus 159 non-redundant X-ray structures (`source` = v2; how they
+were chosen and measured: `../reference_v2/README.md`). Every chain pair in a cluster built from the
+asymmetric unit plus its symmetry images is labelled **biological** (243) when it reproduces a chain
+pair of the author-defined PDB assembly, otherwise **lattice** (1,099).
 
-Columns: `pdb`, `asu1`, `asu2`, `class` (obligate, enzyme-inhibitor, antibody-antigen, weak/transient,
-monomer (lattice only)), `truth` (biological / lattice), `copies`, `area` (Å² per side), `n_hbond`,
-`n_salt`, `bonds` (H-bonds + salt bridges + disulfides).
+Columns: `pdb`, `source`, `class` (homo-oligomer, hetero-complex, obligate, enzyme-inhibitor,
+antibody-antigen, weak/transient, monomer (lattice only)), `truth` (biological / lattice), `copies`, `area` (Å² per side), `n_hbond`,
+`n_salt`, `bonds` (H-bonds + salt bridges + disulfides), `bond_density`, `gain` (−ΔG_solv; v2 only).
 
-The two zone edges in panels b and d come from this table: 440 Å² per side best separates biological
-from lattice contacts (area AUC 0.93), and 655 Å² is the largest lattice contact. Bond densities in the
+The two zone edges in panels b and d come from this table: 566 Å² per side best separates biological
+from lattice contacts (95 % CI 466–655; area AUC 0.90), and 95 % of lattice contacts are below 670 Å²
+(CI 614–740). The v1 edges were 440 and 655 Å² (the largest lattice contact of 19 crystals). Bond densities in the
 top row of panel d use H-bonds + salt bridges only, the same definition as for the model in panel b.

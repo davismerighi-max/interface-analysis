@@ -1788,14 +1788,20 @@ with RPT.guard('fig_packing', ok_detail='written'):
         _bench_f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks',
                                 'sc_calibration', 'sc_calibration.csv')
         BEN = pd.read_csv(_bench_f) if os.path.exists(_bench_f) else None
-        BEN_CATS = [('obligate', 'obligate oligomer'), ('enzyme-inhibitor', 'enzyme–inhibitor'),
+        _bench2 = os.path.join(os.path.dirname(_bench_f), 'sc_reference_v2.csv')
+        if BEN is not None and os.path.exists(_bench2):
+            BEN = pd.concat([BEN.assign(sampling='all'), pd.read_csv(_bench2)], ignore_index=True)
+        if BEN is not None and 'sampling' not in BEN:
+            BEN['sampling'] = 'all'
+        BEN_CATS = [('homo-oligomer', 'homo-oligomer'), ('hetero-complex', 'hetero-complex'),
+                    ('obligate', 'obligate oligomer'), ('enzyme-inhibitor', 'enzyme–inhibitor'),
                     ('antibody-antigen', 'antibody–antigen'), ('weak/transient', 'weak / transient'),
                     ('crystal contact', 'crystal lattice')]
         _two = BEN is not None
-        fig = plt.figure(figsize=(7.2, 6.2 if _two else 3.3))
-        gs = fig.add_gridspec(2 if _two else 1, 2, width_ratios=[1.0, 1.25], wspace=0.22,
-                              hspace=0.80, left=0.085, right=0.975,
-                              top=0.93, bottom=0.17 if _two else 0.27)
+        fig = plt.figure(figsize=(7.2, 6.6 if _two else 3.3))
+        gs = fig.add_gridspec(2 if _two else 1, 2, width_ratios=[1.15, 1.15], wspace=0.22,
+                              hspace=0.85, left=0.085, right=0.975,
+                              top=0.93, bottom=0.21 if _two else 0.27)
 
         def band_edges():
             for lo, hi, col, lab in SC_BANDS:
@@ -1823,6 +1829,20 @@ with RPT.guard('fig_packing', ok_detail='written'):
                 ax_.scatter(i + jit, v, s=s, color=color, edgecolor='white',
                             linewidth=0.35, zorder=4)
             ax_.plot([i - 0.30, i + 0.30], [np.median(v)] * 2, color=fs.INK, lw=1.3, zorder=5)
+
+        # contact-size zones of the crystal benchmark (benchmarks/reference_v2), as vertical
+        # bars: a contact below 566 A^2 is lattice-sized whatever its fit, one above 670 A^2 is
+        # larger than 95 % of lattice contacts even when its fit is loose
+        SIZE_EDGES = [(566.0, 'lattice-sized'), (670.0, 'ambiguous')]
+
+        def size_bars(ax_):
+            for x_, _l in SIZE_EDGES:
+                ax_.axvline(x_, color='#9A9A9A', lw=0.7, ls=(0, (3, 2)), zorder=1)
+            _t = mpl.transforms.blended_transform_factory(ax_.transData, ax_.transAxes)
+            ax_.text(SIZE_EDGES[0][0] / 1.06, 0.985, 'lattice-sized', transform=_t, ha='right',
+                     va='top', fontsize=5.0, color='#7A7A7A')
+            ax_.text(SIZE_EDGES[1][0] * 1.06, 0.985, '> 95 % of lattice', transform=_t,
+                     ha='left', va='top', fontsize=5.0, color='#7A7A7A')
 
         def sc_axis(ax_):
             ax_.set_ylim(0, SC_MAX)
@@ -1865,6 +1885,7 @@ with RPT.guard('fig_packing', ok_detail='written'):
         # ---- b: this model only, against interface size
         ax2 = fig.add_subplot(gs[0, 1], sharey=ax)
         bands(ax2)
+        size_bars(ax2)
         for c in order:
             d = SHA[SHA.ctg == c]
             ax2.scatter(d.area, d.sc, s=16, color=CATCOL[c], edgecolor='white',
@@ -1889,10 +1910,11 @@ with RPT.guard('fig_packing', ok_detail='written'):
             _xr3 = len(BEN_CATS) + 1 - 0.4 + 0.9
             bands(ax3, labels_at=_xr3 - 0.08)
             for i, (k, _lab) in enumerate(BEN_CATS):
-                v = BEN.sc[BEN.category == k].values
+                # lattice contacts > 670 A^2 were all measured, not sampled: keep the strip random
+                v = BEN.sc[(BEN.category == k) & (BEN.sampling != 'all large lattice')].values
                 if len(v):
                     strip(ax3, i, v, '#A8A8A8', open_=k in ('weak/transient', 'crystal contact'))
-                    ax3.text(i, 0.015, f'n = {len(v)}', ha='center', va='bottom', fontsize=5.2,
+                    ax3.text(i, 0.015, f'{len(v)}', ha='center', va='bottom', fontsize=5.2,
                              color='#8A8A8A')
             _i = len(BEN_CATS)
             jit = np.linspace(-0.22, 0.22, len(SHP)) if len(SHP) > 1 else np.array([0.0])
@@ -1902,8 +1924,8 @@ with RPT.guard('fig_packing', ok_detail='written'):
                      zorder=5)
             ax3.axvline(_i - 0.5, color='#CCCCCC', lw=0.6, ls=(0, (3, 2)), zorder=1)
             ax3.set_xticks(range(len(BEN_CATS) + 1))
-            ax3.set_xticklabels([l_ for _k, l_ in BEN_CATS] + ['this model'], rotation=38,
-                                ha='right', fontsize=5.9)
+            ax3.set_xticklabels([l_ for _k, l_ in BEN_CATS] + ['this model'], rotation=45,
+                                ha='right', fontsize=5.9, rotation_mode='anchor')
             ax3.set_xlim(-0.62, _xr3)
             sc_axis(ax3)
             panel(ax3, 'c', 'Reference: crystal structures of known biology')
@@ -1911,7 +1933,9 @@ with RPT.guard('fig_packing', ok_detail='written'):
             # ---- d: this model against the benchmark, at the same interface size
             ax4 = fig.add_subplot(gs[1, 1], sharey=ax3)
             bands(ax4)
-            spec_ = BEN.category.isin(['obligate', 'enzyme-inhibitor', 'antibody-antigen'])
+            size_bars(ax4)
+            spec_ = BEN.category.isin(['obligate', 'enzyme-inhibitor', 'antibody-antigen',
+                                       'homo-oligomer', 'hetero-complex'])
             ax4.scatter(BEN.area[spec_], BEN.sc[spec_], s=13, facecolor='#C4C4C4',
                         edgecolor='white', linewidth=0.4, zorder=2)
             ax4.scatter(BEN.area[~spec_], BEN.sc[~spec_], s=13, facecolor='white',
@@ -1937,8 +1961,11 @@ with RPT.guard('fig_packing', ok_detail='written'):
                  '0.53–0.59), loose < 0.50\n(cyt c peroxidase–cyt c 0.43, CD2–CD58 0.41, '
                  'most crystal-lattice contacts). Values within ±0.02 of an edge are on the '
                  'edge. Sc rises with size: read the model against\nreference interfaces of '
-                 'similar area (d). Values read ~0.10 below the original sc program; Sc does '
-                 'not predict affinity.',
+                 'similar area (d); dashed bars = contact-size edges 566 / 670 Å$^2$ (above 670 Å$^2$ '
+                 'lattice contacts are rare and mostly loose: median Sc 0.49 vs 0.57).\nReference: '
+                 '51 curated interfaces plus 418 from 159 crystals (benchmarks/reference_v2; numbers at '
+                 'the foot of c = interfaces per group).\nValues '
+                 'read ~0.10 below the original sc program; Sc does not predict affinity.',
                  fontsize=5.3, color='#8A8A8A', va='bottom', linespacing=1.5)
         add_header(fig, 'Interface packing', groups)
         save(fig, 'fig_packing')
@@ -2259,8 +2286,9 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
     # a: is each subunit folded on its own? A_rel against the arm index (step 02,
     #    chain_folding.csv), over reference subunits of known solution behaviour.
     # b: how large is each contact? Buried area per contact against the crystal-lattice
-    #    range: 440 A^2 per side best separates biological from lattice contacts in the
-    #    crystal benchmark, and no lattice contact there exceeds 655 A^2.
+    #    range: 566 A^2 per side best separates biological from lattice contacts in the
+    #    crystal benchmark (178 crystals, 1,342 interface types; benchmarks/reference_v2), and
+    #    95 % of its lattice contacts are below 670 A^2.
     if not os.path.exists('chain_folding.csv'):
         RPT.skip('fig_assembly_context', 'chain_folding.csv missing: re-run step 02')
         raise runlog.Skip()
@@ -2268,11 +2296,11 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
     _rf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks',
                        'assembly_context', 'reference_chains.csv')
     REFC = pd.read_csv(_rf) if os.path.exists(_rf) else None
-    LAT_CUT, LAT_MAX = 440.0, 655.0
+    LAT_CUT, LAT_MAX = 566.0, 670.0
     SZ = S.copy()
-    SZ['size_class'] = np.where(SZ.area < LAT_CUT, 'lattice-sized (< 440 Å² per side)',
-                                np.where(SZ.area <= LAT_MAX, 'ambiguous (440–655 Å²)',
-                                         'above every lattice contact (> 655 Å²)'))
+    SZ['size_class'] = np.where(SZ.area < LAT_CUT, 'lattice-sized (< 566 Å² per side)',
+                                np.where(SZ.area <= LAT_MAX, 'ambiguous (566–670 Å²)',
+                                         'above 95 % of lattice contacts (> 670 Å²)'))
     SZ[['c1', 'c2', 'ctg', 'area', 'n_hbond', 'n_saltbridge', 'size_class']].to_csv(
         'interface_size_flags.csv', index=False)
 
@@ -2289,14 +2317,24 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
     if len(CF):
         _xr = [min(0.88, CF.a_rel.min() - 0.05), max(1.95, CF.a_rel.max() + 0.08)]
     _yr = [-0.03, max(0.8, float(CF.arm_index.max()) + 0.1 if len(CF) else 0.8)]
-    mono = REFC[REFC.group == 'folded monomer'].a_rel if REFC is not None else pd.Series(dtype=float)
+    # A_rel zones from the reference benchmark (benchmarks/reference_v2): below 1.20 lie 75 of
+    # 77 chains that fold alone and 1 of 20 that are disordered alone; at or above 1.30, 16 of
+    # those 20 and no chain that folds alone.
+    AREL_LO, AREL_HI = 1.20, 1.30
+    _trf = None
 
     def fold_axis(ax_):
-        if len(mono):
-            ax_.axvspan(mono.min(), mono.max(), color='#E8F0EA', lw=0, zorder=0)
-            ax_.text((mono.min() + mono.max()) / 2, 0.97, f'folded\nmonomers\n(n = {len(mono)})',
-                     transform=mpl.transforms.blended_transform_factory(ax_.transData, ax_.transAxes),
-                     ha='center', va='top', fontsize=5.2, color='#8A8A8A')
+        _t = mpl.transforms.blended_transform_factory(ax_.transData, ax_.transAxes)
+        for lo, hi, col, lab in [(_xr[0] - 1, AREL_LO, '#E8F0EA', 'folds\nalone'),
+                                 (AREL_LO, AREL_HI, '#F2F4EF', ''),
+                                 (AREL_HI, _xr[1] + 1, '#FAF3EA', 'needs\npartners')]:
+            ax_.axvspan(lo, hi, color=col, lw=0, zorder=0)
+            if lab:
+                ax_.text(max(lo, _xr[0]) + 0.015 if lo > _xr[0] else _xr[0] + 0.015, 0.97, lab,
+                         transform=_t, ha='left', va='top', fontsize=5.2, color='#8A8A8A',
+                         linespacing=1.2)
+        for x_ in (AREL_LO, AREL_HI):
+            ax_.axvline(x_, color='white', lw=1.1, zorder=1)
         ax_.set_xlim(*_xr); ax_.set_ylim(*_yr)
         ax_.set_xlabel('relative surface of the subunit alone, A$_{rel}$')
         ax_.set_ylabel('arm index')
@@ -2325,10 +2363,10 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
     # ---- shared axes for b and d (contact size)
     SIZE_ZONES = [(0.0, LAT_CUT, '#FAF3EA', 'lattice-sized'),
                   (LAT_CUT, LAT_MAX, '#F2F4EF', 'ambiguous'),
-                  (LAT_MAX, np.inf, '#E8F0EA', 'larger than any\nlattice contact')]
+                  (LAT_MAX, np.inf, '#E8F0EA', 'larger than 95 % of\nlattice contacts')]
     ytop = max(float(SZ.area.max()) if len(SZ) else 0.0, 800.0)
-    if XTL is not None:
-        ytop = max(ytop, float(XTL.area.max()))
+    if XTL is not None:      # a few huge reference contacts would squash the zones: cap at the 98th %
+        ytop = max(ytop, float(XTL.area.quantile(0.98)))
     ytop *= 1.30
 
     def size_axis(ax_, xlab_at):
@@ -2336,10 +2374,15 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
             ax_.axhspan(lo, min(hi, ytop), facecolor=col, edgecolor='none', zorder=0)
             if lo > 0:
                 ax_.axhline(lo, color='white', lw=1.1, zorder=1)
-        for lo, hi, col, lab in SIZE_ZONES:          # hung from the top of each zone
-            top_ = min(hi, ytop * 0.90)                # leave the top row for bond densities
-            ax_.text(xlab_at, top_ - ytop * 0.012, lab, fontsize=5.4, color='#8A8A8A', ha='right',
-                     va='top', linespacing=1.25, multialignment='right', zorder=2)
+        for lo, hi, col, lab in SIZE_ZONES:
+            if lo == 0:                                # bottom zone: label at its foot
+                y_, va_ = ytop * 0.015, 'bottom'
+            elif min(hi, ytop) - lo < ytop * 0.08:     # thin zone: label centred in it
+                y_, va_ = (lo + min(hi, ytop)) / 2, 'center'
+            else:                                      # hung from the top, below the bond row
+                y_, va_ = min(hi, ytop * 0.90) - ytop * 0.012, 'top'
+            ax_.text(xlab_at, y_, lab, fontsize=5.4, color='#8A8A8A', ha='right',
+                     va=va_, linespacing=1.25, multialignment='right', zorder=2)
         ax_.set_ylim(0, ytop)
         ax_.set_yticks([t_ for t_ in mpl.ticker.MaxNLocator(5).tick_values(0, ytop)
                         if t_ <= ytop * 0.86])
@@ -2376,8 +2419,11 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
     if _two:
         # ---- c: reference subunits of known solution behaviour, with this model on top
         _REFSTY = {'oligomer, subunit folded alone': dict(marker='o', mfc='#8F8F8F', mec='#8F8F8F'),
+                   'folded partner': dict(marker='o', mfc='#C8C8C8', mec='#C8C8C8'),
                    'tail-tube protein, monomeric alone': dict(marker='^', mfc='white', mec='#6F6F6F'),
-                   'histone fold, unfolded alone': dict(marker='D', mfc='white', mec='#6F6F6F')}
+                   'histone fold, unfolded alone': dict(marker='D', mfc='white', mec='#6F6F6F'),
+                   'folds on binding': dict(marker='s', mfc='white', mec='#6F6F6F')}
+        _NOLABEL = {'folds on binding', 'folded partner'}     # markers only: names would crowd
         # fixed reference points, so their labels are placed by hand to stay clear of each other
         _REFOFF = {'Hb': (-0.014, 0.016, 'right'), '20S β': (-0.014, -0.018, 'right'),
                    'Hcp1': (0.014, -0.012, 'left'), 'ferritin': (-0.014, 0.0, 'right'),
@@ -2394,6 +2440,8 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
                 g = REFC[REFC.group == grp]
                 for r in g.itertuples():
                     ax3.plot(r.a_rel, r.arm_index, ls='', ms=4.2, mew=0.8, zorder=3, **sty)
+                    if grp in _NOLABEL:
+                        continue
                     dx, dy, ha = _REFOFF.get(r.name, (0.014, 0.0, 'left'))
                     ax3.text(r.a_rel + dx, r.arm_index + dy, r.name, fontsize=4.8,
                              color='#7A7A7A', va='center', ha=ha, zorder=6)
@@ -2405,7 +2453,9 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
 
         # ---- d: crystal contacts of known biology, with this model beside them
         ax4 = fig.add_subplot(gs[1, 1])
-        XC = [('obligate', 'obligate oligomer', 'biological'),
+        XC = [('homo-oligomer', 'homo-oligomer', 'biological'),
+              ('hetero-complex', 'hetero-complex', 'biological'),
+              ('obligate', 'obligate oligomer', 'biological'),
               ('enzyme-inhibitor', 'enzyme–inhibitor', 'biological'),
               ('antibody-antigen', 'antibody–antigen', 'biological'),
               ('weak/transient', 'weak / transient', 'biological'),
@@ -2418,7 +2468,12 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
                 v = XTL[(XTL.truth == tr) & ((XTL['class'] == k) if k else True)]
                 if not len(v):
                     labs_.append(lab); continue
+                _over = int((v.area > ytop * 0.86).sum())     # above the plotted range
+                v = v[v.area <= ytop * 0.86]
                 jit = rng_.uniform(-0.22, 0.22, len(v))
+                if _over:
+                    ax4.text(i, ytop * 0.905, f'+{_over}', ha='center', va='center',
+                             fontsize=5.0, color='#8A8A8A', zorder=3)
                 if tr == 'lattice':
                     ax4.scatter(i + jit, v.area, s=9, facecolor='white', edgecolor='#A8A8A8',
                                 linewidth=0.7, zorder=3)
@@ -2428,7 +2483,7 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
                 ax4.plot([i - 0.28, i + 0.28], [v.area.median()] * 2, color=fs.INK, lw=1.1,
                          zorder=4)
                 bond_row(ax4, i, v.area, v.n_hbond + v.n_salt)
-                labs_.append(f'{lab} ({len(v)})')
+                labs_.append(f'{lab} ({len(v) + _over})')
         _i = len(XC)
         ax4.scatter(_i + rng_.uniform(-0.22, 0.22, len(SZ)), SZ.area, s=10,
                     color=[CATCOL[c] for c in SZ.ctg], edgecolor='white', linewidth=0.3, zorder=3)
@@ -2443,12 +2498,13 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
         tidy(ax4)
 
     fig.text(0.095, 0.012, 'a, c: squares = mean of the copies of each environment, line = their '
-             'range; green band = folded monomers. A$_{rel}$ (Marsh & Teichmann 2011) is computed '
-             'on the whole chain and\ncatches helical folding on assembly; the arm index counts only '
-             'interface contacts and catches extended arms and strands. b, d: every contacting '
-             'chain pair; zone edges\nfrom the crystal benchmark (19 crystals, 157 interface types): '
-             '440 Å$^2$ best separates biological from lattice contacts, 655 Å$^2$ is the largest '
-             'lattice contact. Size does not\nsay whether a piece is stable on its own.',
+             'range. A$_{rel}$ (Marsh & Teichmann 2011) is computed on the whole chain and\ncatches '
+             'helical folding on assembly; the arm index counts only interface contacts and catches '
+             'extended arms and strands. A$_{rel}$ zones from\n97 reference chains: < 1.20 folds alone, '
+             '≥ 1.30 needs partners. b, d: every contacting chain pair; zone edges from the crystal '
+             'benchmark (178 crystals,\n1,342 interface types): 566 Å$^2$ best separates biological '
+             'from lattice contacts, 95 % of lattice contacts are below 670 Å$^2$; +n = reference '
+             'contacts\nabove the axis. Size does not say whether a piece is stable on its own.',
              fontsize=5.2, color='#8A8A8A', ha='left', va='bottom', linespacing=1.4)
     groups_ = [('subunits (this model)', hm), ('contacts (this model)', hb_)]
     if hr:

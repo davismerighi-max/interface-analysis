@@ -1,0 +1,1343 @@
+pdb,source,class,truth,copies,area,n_hbond,n_salt,bonds,bond_density,gain,bio
+193L,v1 (19 crystals),monomer (lattice only),lattice,2,150.7,1.0,0.0,1.0,6.64,,False
+193L,v1 (19 crystals),monomer (lattice only),lattice,1,371.8,14.0,0.0,14.0,37.65,,False
+193L,v1 (19 crystals),monomer (lattice only),lattice,2,249.2,7.0,0.0,7.0,28.09,,False
+193L,v1 (19 crystals),monomer (lattice only),lattice,1,56.2,0.0,0.0,0.0,0.0,,False
+193L,v1 (19 crystals),monomer (lattice only),lattice,1,552.5,18.0,0.0,18.0,32.58,,False
+1UBQ,v1 (19 crystals),monomer (lattice only),lattice,2,287.8,3.0,4.0,7.0,24.32,,False
+1UBQ,v1 (19 crystals),monomer (lattice only),lattice,2,44.3,0.0,0.0,0.0,0.0,,False
+1UBQ,v1 (19 crystals),monomer (lattice only),lattice,2,73.0,1.0,0.0,1.0,13.7,,False
+1UBQ,v1 (19 crystals),monomer (lattice only),lattice,2,262.4,1.0,2.0,3.0,11.43,,False
+1UBQ,v1 (19 crystals),monomer (lattice only),lattice,2,288.6,0.0,1.0,1.0,3.47,,False
+1UBQ,v1 (19 crystals),monomer (lattice only),lattice,2,144.5,3.0,2.0,5.0,34.6,,False
+1UBQ,v1 (19 crystals),monomer (lattice only),lattice,2,120.4,0.0,0.0,0.0,0.0,,False
+4PTI,v1 (19 crystals),monomer (lattice only),lattice,2,167.5,2.0,0.0,2.0,11.94,,False
+4PTI,v1 (19 crystals),monomer (lattice only),lattice,2,126.6,0.0,0.0,0.0,0.0,,False
+4PTI,v1 (19 crystals),monomer (lattice only),lattice,2,170.7,1.0,0.0,1.0,5.86,,False
+4PTI,v1 (19 crystals),monomer (lattice only),lattice,2,323.3,7.0,4.0,11.0,34.02,,False
+4PTI,v1 (19 crystals),monomer (lattice only),lattice,2,238.8,1.0,0.0,1.0,4.19,,False
+4PTI,v1 (19 crystals),monomer (lattice only),lattice,2,75.7,0.0,0.0,0.0,0.0,,False
+7RSA,v1 (19 crystals),monomer (lattice only),lattice,2,75.4,2.0,0.0,2.0,26.53,,False
+7RSA,v1 (19 crystals),monomer (lattice only),lattice,2,212.3,3.0,3.0,6.0,28.26,,False
+7RSA,v1 (19 crystals),monomer (lattice only),lattice,2,199.0,1.0,0.0,1.0,5.03,,False
+7RSA,v1 (19 crystals),monomer (lattice only),lattice,2,164.6,1.0,0.0,1.0,6.08,,False
+7RSA,v1 (19 crystals),monomer (lattice only),lattice,2,180.6,5.0,0.0,5.0,27.69,,False
+1HRC,v1 (19 crystals),monomer (lattice only),lattice,2,372.0,4.0,0.0,4.0,10.75,,False
+1HRC,v1 (19 crystals),monomer (lattice only),lattice,2,239.5,2.0,1.0,3.0,12.53,,False
+2CI2,v1 (19 crystals),monomer (lattice only),lattice,1,256.5,0.0,0.0,0.0,0.0,,False
+2CI2,v1 (19 crystals),monomer (lattice only),lattice,2,559.8,6.0,2.0,8.0,14.29,,False
+2CI2,v1 (19 crystals),monomer (lattice only),lattice,1,268.9,0.0,0.0,0.0,0.0,,False
+2CI2,v1 (19 crystals),monomer (lattice only),lattice,1,62.7,0.0,0.0,0.0,0.0,,False
+1CRN,v1 (19 crystals),monomer (lattice only),lattice,2,268.9,0.0,0.0,0.0,0.0,,False
+1CRN,v1 (19 crystals),monomer (lattice only),lattice,2,213.0,0.0,0.0,0.0,0.0,,False
+1CRN,v1 (19 crystals),monomer (lattice only),lattice,2,191.3,3.0,0.0,3.0,15.68,,False
+1CRN,v1 (19 crystals),monomer (lattice only),lattice,2,56.6,0.0,0.0,0.0,0.0,,False
+1CRN,v1 (19 crystals),monomer (lattice only),lattice,2,163.5,3.0,0.0,3.0,18.35,,False
+7TIM,v1 (19 crystals),obligate,lattice,2,256.3,2.0,0.0,2.0,7.8,,False
+7TIM,v1 (19 crystals),obligate,lattice,2,278.0,2.0,0.0,2.0,7.19,,False
+7TIM,v1 (19 crystals),obligate,lattice,2,203.0,0.0,0.0,0.0,0.0,,False
+7TIM,v1 (19 crystals),obligate,biological,1,1639.4,33.0,8.0,41.0,25.01,,True
+7TIM,v1 (19 crystals),obligate,lattice,2,84.4,0.0,0.0,0.0,0.0,,False
+7TIM,v1 (19 crystals),obligate,lattice,2,44.7,0.0,1.0,1.0,22.37,,False
+1GSE,v1 (19 crystals),obligate,biological,1,1475.3,23.0,2.0,25.0,16.95,,True
+1GSE,v1 (19 crystals),obligate,lattice,2,74.0,1.0,4.0,5.0,67.57,,False
+1GSE,v1 (19 crystals),obligate,lattice,1,288.1,0.0,0.0,0.0,0.0,,False
+1GSE,v1 (19 crystals),obligate,lattice,2,312.2,2.0,4.0,6.0,19.22,,False
+1GSE,v1 (19 crystals),obligate,lattice,2,147.2,3.0,0.0,3.0,20.38,,False
+1GSE,v1 (19 crystals),obligate,lattice,2,67.1,1.0,0.0,1.0,14.9,,False
+1GSE,v1 (19 crystals),obligate,lattice,1,305.8,0.0,0.0,0.0,0.0,,False
+1GSE,v1 (19 crystals),obligate,lattice,2,80.2,0.0,0.0,0.0,0.0,,False
+1GSE,v1 (19 crystals),obligate,lattice,1,51.2,0.0,0.0,0.0,0.0,,False
+2PTC,v1 (19 crystals),enzyme-inhibitor,biological,1,695.3,17.0,2.0,19.0,27.33,,True
+2PTC,v1 (19 crystals),enzyme-inhibitor,lattice,2,165.2,1.0,0.0,1.0,6.05,,False
+2PTC,v1 (19 crystals),enzyme-inhibitor,lattice,1,200.7,0.0,0.0,0.0,0.0,,False
+2PTC,v1 (19 crystals),enzyme-inhibitor,lattice,2,353.8,6.0,0.0,6.0,16.96,,False
+2PTC,v1 (19 crystals),enzyme-inhibitor,lattice,1,364.3,5.0,0.0,5.0,13.72,,False
+2PTC,v1 (19 crystals),enzyme-inhibitor,lattice,2,298.4,7.0,0.0,7.0,23.46,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,2,149.1,1.0,0.0,1.0,6.71,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,2,123.6,0.0,0.0,0.0,0.0,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,1,251.6,2.0,0.0,2.0,7.95,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,2,69.1,0.0,0.0,0.0,0.0,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,1,539.5,18.0,0.0,18.0,33.36,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,biological,1,777.9,17.0,12.0,29.0,37.28,,True
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,2,206.2,7.0,0.0,7.0,33.95,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,2,537.6,11.0,6.0,17.0,31.62,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,2,254.8,7.0,6.0,13.0,51.02,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,biological,1,781.2,17.0,12.0,29.0,37.12,,True
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,1,557.2,18.0,12.0,30.0,53.84,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,2,93.6,2.0,1.0,3.0,32.05,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,2,122.7,1.0,0.0,1.0,8.15,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,2,191.0,2.0,1.0,3.0,15.71,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,lattice,1,92.0,0.0,0.0,0.0,0.0,,False
+1BRS,v1 (19 crystals),enzyme-inhibitor,biological,1,750.5,14.0,7.0,21.0,27.98,,True
+1CSE,v1 (19 crystals),enzyme-inhibitor,lattice,2,327.3,5.0,0.0,5.0,15.28,,False
+1CSE,v1 (19 crystals),enzyme-inhibitor,lattice,2,112.7,0.0,0.0,0.0,0.0,,False
+1CSE,v1 (19 crystals),enzyme-inhibitor,biological,1,736.5,22.0,0.0,22.0,29.87,,True
+1CSE,v1 (19 crystals),enzyme-inhibitor,lattice,2,281.7,3.0,0.0,3.0,10.65,,False
+1CSE,v1 (19 crystals),enzyme-inhibitor,lattice,2,422.2,3.0,0.0,3.0,7.11,,False
+1CSE,v1 (19 crystals),enzyme-inhibitor,lattice,2,310.6,5.0,0.0,5.0,16.1,,False
+1EMV,v1 (19 crystals),enzyme-inhibitor,lattice,2,309.5,5.0,4.0,9.0,29.08,,False
+1EMV,v1 (19 crystals),enzyme-inhibitor,lattice,2,287.2,3.0,2.0,5.0,17.41,,False
+1EMV,v1 (19 crystals),enzyme-inhibitor,biological,1,753.7,14.0,5.0,19.0,25.21,,True
+1EMV,v1 (19 crystals),enzyme-inhibitor,lattice,2,186.4,3.0,0.0,3.0,16.09,,False
+1EMV,v1 (19 crystals),enzyme-inhibitor,lattice,2,406.3,5.0,0.0,5.0,12.31,,False
+1EMV,v1 (19 crystals),enzyme-inhibitor,lattice,2,58.7,0.0,0.0,0.0,0.0,,False
+1EMV,v1 (19 crystals),enzyme-inhibitor,lattice,2,55.0,1.0,0.0,1.0,18.18,,False
+1EMV,v1 (19 crystals),enzyme-inhibitor,lattice,2,62.7,0.0,0.0,0.0,0.0,,False
+1EMV,v1 (19 crystals),enzyme-inhibitor,lattice,2,43.1,0.0,0.0,0.0,0.0,,False
+3HFM,v1 (19 crystals),antibody-antigen,biological,1,1829.1,15.0,5.0,21.0,10.93,,True
+3HFM,v1 (19 crystals),antibody-antigen,lattice,2,102.6,0.0,0.0,0.0,0.0,,False
+3HFM,v1 (19 crystals),antibody-antigen,lattice,2,407.1,7.0,0.0,7.0,17.19,,False
+3HFM,v1 (19 crystals),antibody-antigen,lattice,2,95.1,0.0,0.0,0.0,0.0,,False
+3HFM,v1 (19 crystals),antibody-antigen,biological,1,487.4,13.0,1.0,14.0,28.72,,True
+3HFM,v1 (19 crystals),antibody-antigen,biological,1,360.0,9.0,0.0,9.0,25.0,,True
+3HFM,v1 (19 crystals),antibody-antigen,lattice,2,433.2,5.0,1.0,6.0,13.85,,False
+3HFM,v1 (19 crystals),antibody-antigen,lattice,2,123.8,0.0,0.0,0.0,0.0,,False
+3HFM,v1 (19 crystals),antibody-antigen,lattice,2,191.2,3.0,2.0,5.0,26.15,,False
+1ACB,v1 (19 crystals),enzyme-inhibitor,lattice,2,235.3,3.0,2.0,5.0,21.25,,False
+1ACB,v1 (19 crystals),enzyme-inhibitor,lattice,2,120.1,1.0,0.0,1.0,8.33,,False
+1ACB,v1 (19 crystals),enzyme-inhibitor,lattice,2,438.9,5.0,0.0,5.0,11.39,,False
+1ACB,v1 (19 crystals),enzyme-inhibitor,lattice,2,272.8,4.0,3.0,7.0,25.66,,False
+1ACB,v1 (19 crystals),enzyme-inhibitor,lattice,2,250.0,3.0,0.0,3.0,12.0,,False
+1ACB,v1 (19 crystals),enzyme-inhibitor,biological,1,750.8,15.0,0.0,15.0,19.98,,True
+1ACB,v1 (19 crystals),enzyme-inhibitor,lattice,2,296.7,7.0,1.0,8.0,26.96,,False
+1ACB,v1 (19 crystals),enzyme-inhibitor,lattice,2,91.9,0.0,0.0,0.0,0.0,,False
+3SGB,v1 (19 crystals),enzyme-inhibitor,biological,1,612.8,11.0,0.0,11.0,17.95,,True
+3SGB,v1 (19 crystals),enzyme-inhibitor,lattice,2,200.8,1.0,0.0,1.0,4.98,,False
+3SGB,v1 (19 crystals),enzyme-inhibitor,lattice,2,268.3,4.0,0.0,4.0,14.91,,False
+3SGB,v1 (19 crystals),enzyme-inhibitor,lattice,2,105.4,0.0,0.0,0.0,0.0,,False
+3SGB,v1 (19 crystals),enzyme-inhibitor,lattice,2,56.4,0.0,0.0,0.0,0.0,,False
+3SGB,v1 (19 crystals),enzyme-inhibitor,lattice,2,186.1,3.0,0.0,3.0,16.12,,False
+3SGB,v1 (19 crystals),enzyme-inhibitor,lattice,2,126.0,1.0,0.0,1.0,7.94,,False
+3SGB,v1 (19 crystals),enzyme-inhibitor,lattice,2,208.1,1.0,0.0,1.0,4.81,,False
+3SGB,v1 (19 crystals),enzyme-inhibitor,lattice,2,235.7,1.0,0.0,1.0,4.24,,False
+4HHB,v1 (19 crystals),obligate,biological,1,825.1,10.0,0.0,10.0,12.12,,True
+4HHB,v1 (19 crystals),obligate,lattice,2,171.3,2.0,0.0,2.0,11.68,,False
+4HHB,v1 (19 crystals),obligate,biological,1,799.6,9.0,0.0,9.0,11.26,,True
+4HHB,v1 (19 crystals),obligate,lattice,2,177.7,3.0,0.0,3.0,16.88,,False
+4HHB,v1 (19 crystals),obligate,lattice,2,197.0,0.0,0.0,0.0,0.0,,False
+4HHB,v1 (19 crystals),obligate,biological,1,661.5,9.0,0.0,9.0,13.61,,True
+4HHB,v1 (19 crystals),obligate,biological,1,668.4,9.0,1.0,10.0,14.96,,True
+4HHB,v1 (19 crystals),obligate,lattice,2,69.1,0.0,0.0,0.0,0.0,,False
+4HHB,v1 (19 crystals),obligate,lattice,2,189.6,1.0,1.0,2.0,10.55,,False
+4HHB,v1 (19 crystals),obligate,lattice,2,100.1,0.0,0.0,0.0,0.0,,False
+4HHB,v1 (19 crystals),obligate,lattice,2,51.4,0.0,0.0,0.0,0.0,,False
+4HHB,v1 (19 crystals),obligate,biological,1,259.9,8.0,4.0,12.0,46.17,,True
+4HHB,v1 (19 crystals),obligate,lattice,2,238.6,3.0,0.0,3.0,12.57,,False
+4HHB,v1 (19 crystals),obligate,lattice,2,287.1,4.0,0.0,4.0,13.93,,False
+4HHB,v1 (19 crystals),obligate,lattice,2,56.5,0.0,0.0,0.0,0.0,,False
+4HHB,v1 (19 crystals),obligate,lattice,2,55.4,0.0,0.0,0.0,0.0,,False
+4HHB,v1 (19 crystals),obligate,lattice,2,88.0,0.0,0.0,0.0,0.0,,False
+4HHB,v1 (19 crystals),obligate,lattice,2,87.1,0.0,0.0,0.0,0.0,,False
+2PCC,v1 (19 crystals),weak/transient,lattice,2,420.8,6.0,4.0,10.0,23.76,,False
+2PCC,v1 (19 crystals),weak/transient,biological,1,552.8,2.0,2.0,4.0,7.24,,True
+2PCC,v1 (19 crystals),weak/transient,lattice,2,148.8,2.0,0.0,2.0,13.44,,False
+2PCC,v1 (19 crystals),weak/transient,lattice,2,80.5,1.0,1.0,2.0,24.84,,False
+2PCC,v1 (19 crystals),weak/transient,biological,1,528.4,3.0,1.0,4.0,7.57,,True
+2PCC,v1 (19 crystals),weak/transient,lattice,2,490.4,7.0,3.0,10.0,20.39,,False
+2PCC,v1 (19 crystals),weak/transient,lattice,2,86.6,3.0,0.0,3.0,34.64,,False
+2PCC,v1 (19 crystals),weak/transient,lattice,1,127.8,0.0,0.0,0.0,0.0,,False
+2PCC,v1 (19 crystals),weak/transient,lattice,2,158.0,1.0,0.0,1.0,6.33,,False
+2PCC,v1 (19 crystals),weak/transient,lattice,1,393.7,3.0,0.0,3.0,7.62,,False
+2PCC,v1 (19 crystals),weak/transient,lattice,2,78.2,0.0,0.0,0.0,0.0,,False
+2PCC,v1 (19 crystals),weak/transient,lattice,1,184.0,2.0,3.0,5.0,27.17,,False
+1AO7,v1 (19 crystals),weak/transient,biological,1,1249.5,18.0,5.0,23.0,18.41,,True
+1AO7,v1 (19 crystals),weak/transient,lattice,2,222.1,2.0,3.0,5.0,22.51,,False
+1AO7,v1 (19 crystals),weak/transient,lattice,2,340.1,3.0,0.0,3.0,8.82,,False
+1AO7,v1 (19 crystals),weak/transient,lattice,2,67.0,0.0,0.0,0.0,0.0,,False
+1AO7,v1 (19 crystals),weak/transient,lattice,2,311.8,9.0,0.0,9.0,28.86,,False
+1AO7,v1 (19 crystals),weak/transient,biological,1,862.9,11.0,0.0,11.0,12.75,,True
+1AO7,v1 (19 crystals),weak/transient,biological,1,207.5,4.0,0.0,4.0,19.28,,True
+1AO7,v1 (19 crystals),weak/transient,lattice,2,34.9,0.0,0.0,0.0,0.0,,False
+1AO7,v1 (19 crystals),weak/transient,biological,1,567.6,9.0,4.0,13.0,22.9,,True
+1AO7,v1 (19 crystals),weak/transient,lattice,1,338.8,4.0,2.0,6.0,17.71,,False
+1AO7,v1 (19 crystals),weak/transient,biological,1,841.6,8.0,0.0,8.0,9.51,,True
+1AO7,v1 (19 crystals),weak/transient,lattice,2,74.4,1.0,0.0,1.0,13.44,,False
+1AO7,v1 (19 crystals),weak/transient,lattice,1,654.7,7.0,0.0,7.0,10.69,,False
+1AO7,v1 (19 crystals),weak/transient,biological,1,241.1,3.0,0.0,3.0,12.44,,True
+1AO7,v1 (19 crystals),weak/transient,biological,1,203.2,6.0,0.0,6.0,29.53,,True
+10ZB,v2 (159 crystals),hetero-complex,biological,1,3576.65,54.0,20.0,74.0,20.69,16.97,True
+10ZB,v2 (159 crystals),hetero-complex,lattice,2,215.17,3.0,1.0,4.0,18.59,-4.71,False
+10ZB,v2 (159 crystals),hetero-complex,lattice,2,389.82,7.0,5.0,12.0,30.78,-7.04,False
+10ZB,v2 (159 crystals),hetero-complex,lattice,2,406.26,3.0,4.0,7.0,17.23,-5.19,False
+10ZB,v2 (159 crystals),hetero-complex,lattice,2,117.01,1.0,3.0,4.0,34.18,-3.6,False
+10ZB,v2 (159 crystals),hetero-complex,lattice,2,535.11,5.0,0.0,5.0,9.34,1.32,False
+10ZB,v2 (159 crystals),hetero-complex,lattice,2,56.67,0.0,0.0,0.0,0.0,-0.7,False
+10ZB,v2 (159 crystals),hetero-complex,lattice,2,34.84,0.0,0.0,0.0,0.0,-1.92,False
+12AL,v2 (159 crystals),homo-oligomer,lattice,2,194.26,1.0,3.0,4.0,20.59,-4.69,False
+12AL,v2 (159 crystals),homo-oligomer,biological,1,5179.83,76.0,8.0,84.0,16.22,37.46,True
+12AL,v2 (159 crystals),homo-oligomer,biological,2,5188.09,78.0,7.0,85.0,16.38,37.76,True
+12AL,v2 (159 crystals),homo-oligomer,lattice,1,571.49,6.0,0.0,6.0,10.5,-6.42,False
+12AL,v2 (159 crystals),homo-oligomer,lattice,2,180.74,3.0,1.0,4.0,22.13,0.11,False
+12AL,v2 (159 crystals),homo-oligomer,lattice,2,135.85,1.0,0.0,1.0,7.36,-0.77,False
+12AL,v2 (159 crystals),homo-oligomer,lattice,1,451.08,4.0,2.0,6.0,13.3,-1.19,False
+12AL,v2 (159 crystals),homo-oligomer,lattice,2,79.09,0.0,0.0,0.0,0.0,-0.55,False
+12AL,v2 (159 crystals),homo-oligomer,lattice,2,179.29,3.0,1.0,4.0,22.31,-0.17,False
+12AL,v2 (159 crystals),homo-oligomer,lattice,2,204.65,1.0,1.0,2.0,9.77,-4.94,False
+12AL,v2 (159 crystals),homo-oligomer,lattice,1,203.6,2.0,0.0,2.0,9.82,-1.4,False
+12TB,v2 (159 crystals),hetero-complex,lattice,2,250.81,3.0,1.0,4.0,15.95,-1.63,False
+12TB,v2 (159 crystals),hetero-complex,lattice,2,193.82,5.0,0.0,5.0,25.8,-2.15,False
+12TB,v2 (159 crystals),hetero-complex,biological,1,1267.24,16.0,5.0,21.0,16.57,-0.6,True
+12TB,v2 (159 crystals),hetero-complex,lattice,1,104.66,0.0,0.0,0.0,0.0,0.15,False
+12TB,v2 (159 crystals),hetero-complex,lattice,2,247.92,3.0,3.0,6.0,24.2,-4.8,False
+12TB,v2 (159 crystals),hetero-complex,lattice,2,225.91,6.0,0.0,6.0,26.56,-0.95,False
+12TB,v2 (159 crystals),hetero-complex,lattice,2,59.3,0.0,1.0,1.0,16.86,-0.51,False
+12TB,v2 (159 crystals),hetero-complex,lattice,1,275.45,13.0,0.0,13.0,47.2,-2.28,False
+13FA,v2 (159 crystals),homo-oligomer,lattice,2,296.11,10.0,2.0,12.0,40.53,-3.52,False
+13FA,v2 (159 crystals),homo-oligomer,biological,1,1610.69,36.0,6.0,42.0,26.08,4.03,True
+13FA,v2 (159 crystals),homo-oligomer,lattice,1,503.83,5.0,0.0,5.0,9.92,-4.03,False
+13FV,v2 (159 crystals),homo-oligomer,lattice,2,188.51,3.0,0.0,3.0,15.91,-1.67,False
+13FV,v2 (159 crystals),homo-oligomer,lattice,2,543.46,9.0,2.0,11.0,20.24,-3.97,False
+13FV,v2 (159 crystals),homo-oligomer,biological,1,1603.89,23.0,0.0,23.0,14.34,10.5,True
+13FV,v2 (159 crystals),homo-oligomer,lattice,2,160.51,3.0,0.0,3.0,18.69,-0.74,False
+13FV,v2 (159 crystals),homo-oligomer,lattice,2,480.24,6.0,1.0,7.0,14.58,-0.34,False
+13FV,v2 (159 crystals),homo-oligomer,lattice,2,417.79,6.0,1.0,7.0,16.75,-2.44,False
+13NC,v2 (159 crystals),monomer (lattice only),lattice,2,313.38,4.0,1.0,5.0,15.96,0.26,False
+13NC,v2 (159 crystals),monomer (lattice only),lattice,2,276.06,1.0,0.0,1.0,3.62,3.78,False
+13NC,v2 (159 crystals),monomer (lattice only),lattice,1,1452.33,21.0,10.0,31.0,21.35,-5.58,False
+13NC,v2 (159 crystals),monomer (lattice only),lattice,1,64.58,6.0,0.0,6.0,92.91,-2.55,False
+13SA,v2 (159 crystals),homo-oligomer,biological,1,1062.36,7.0,0.0,7.0,6.59,21.01,True
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,376.57,7.0,1.0,8.0,21.24,-1.87,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,137.89,0.0,0.0,0.0,0.0,-1.42,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,421.15,12.0,1.0,13.0,30.87,-2.38,False
+13SA,v2 (159 crystals),homo-oligomer,biological,1,1066.54,7.0,0.0,7.0,6.56,20.82,True
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,86.23,2.0,0.0,2.0,23.2,-1.04,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,1,483.83,9.0,0.0,9.0,18.6,3.93,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,57.0,2.0,0.0,2.0,35.09,-0.55,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,1,204.39,3.0,1.0,4.0,19.57,1.18,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,47.18,1.0,0.0,1.0,21.19,-0.19,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,80.06,2.0,0.0,2.0,24.98,-1.0,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,58.47,2.0,0.0,2.0,34.2,-0.52,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,272.77,0.0,0.0,0.0,0.0,-3.27,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,1,160.7,3.0,1.0,4.0,24.89,-0.12,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,360.21,4.0,0.0,4.0,11.1,-7.24,False
+13SA,v2 (159 crystals),homo-oligomer,lattice,2,295.48,5.0,0.0,5.0,16.92,-7.52,False
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,63.79,0.0,0.0,0.0,0.0,0.43,False
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,316.53,6.0,0.0,6.0,18.96,2.72,False
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,44.64,0.0,0.0,0.0,0.0,0.54,False
+13UL,v2 (159 crystals),homo-oligomer,biological,1,1539.41,34.0,6.0,40.0,25.98,9.45,True
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,61.07,0.0,0.0,0.0,0.0,0.89,False
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,413.06,9.0,0.0,9.0,21.79,1.7,False
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,66.9,0.0,0.0,0.0,0.0,1.59,False
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,359.5,4.0,3.0,7.0,19.47,-0.58,False
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,90.04,2.0,0.0,2.0,22.21,0.61,False
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,100.87,0.0,0.0,0.0,0.0,0.14,False
+13UL,v2 (159 crystals),homo-oligomer,lattice,2,85.71,0.0,0.0,0.0,0.0,0.52,False
+13ZV,v2 (159 crystals),monomer (lattice only),lattice,2,407.21,3.0,2.0,5.0,12.28,-8.43,False
+13ZV,v2 (159 crystals),monomer (lattice only),lattice,2,480.61,8.0,5.0,13.0,27.05,-5.22,False
+13ZV,v2 (159 crystals),monomer (lattice only),lattice,2,148.28,0.0,0.0,0.0,0.0,1.61,False
+13ZV,v2 (159 crystals),monomer (lattice only),lattice,2,352.1,7.0,5.0,12.0,34.08,-9.83,False
+15AX,v2 (159 crystals),monomer (lattice only),lattice,2,399.99,5.0,1.0,6.0,15.0,1.61,False
+15AX,v2 (159 crystals),monomer (lattice only),lattice,2,121.88,0.0,0.0,0.0,0.0,0.51,False
+15AX,v2 (159 crystals),monomer (lattice only),lattice,2,510.71,8.0,2.0,10.0,19.58,2.73,False
+15AX,v2 (159 crystals),monomer (lattice only),lattice,2,208.98,1.0,0.0,1.0,4.79,3.4,False
+15AX,v2 (159 crystals),monomer (lattice only),lattice,2,128.49,1.0,0.0,1.0,7.78,1.1,False
+15AX,v2 (159 crystals),monomer (lattice only),lattice,1,473.98,22.0,7.0,29.0,61.18,-11.85,False
+15AX,v2 (159 crystals),monomer (lattice only),lattice,2,565.89,2.0,1.0,3.0,5.3,2.27,False
+1A53,v2 (159 crystals),monomer (lattice only),lattice,2,542.08,12.0,6.0,18.0,33.21,-6.24,False
+1A53,v2 (159 crystals),monomer (lattice only),lattice,2,389.59,7.0,0.0,7.0,17.97,-3.16,False
+1AZF,v2 (159 crystals),monomer (lattice only),lattice,1,336.81,1.0,0.0,1.0,2.97,-1.11,False
+1AZF,v2 (159 crystals),monomer (lattice only),lattice,2,211.53,1.0,0.0,1.0,4.73,-3.84,False
+1AZF,v2 (159 crystals),monomer (lattice only),lattice,2,41.86,0.0,0.0,0.0,0.0,-1.74,False
+1AZF,v2 (159 crystals),monomer (lattice only),lattice,1,52.17,0.0,0.0,0.0,0.0,1.26,False
+1AZF,v2 (159 crystals),monomer (lattice only),lattice,1,532.33,16.0,0.0,16.0,30.06,-4.19,False
+1AZF,v2 (159 crystals),monomer (lattice only),lattice,2,235.44,6.0,0.0,6.0,25.48,-3.34,False
+1B8N,v2 (159 crystals),monomer (lattice only),lattice,2,395.78,5.0,0.0,5.0,12.63,-2.29,False
+1B8N,v2 (159 crystals),monomer (lattice only),lattice,2,1179.47,15.0,2.0,17.0,14.41,8.14,False
+1B8N,v2 (159 crystals),monomer (lattice only),lattice,2,285.12,4.0,2.0,6.0,21.04,-2.48,False
+1B8N,v2 (159 crystals),monomer (lattice only),lattice,2,38.82,0.0,0.0,0.0,0.0,0.02,False
+1B8N,v2 (159 crystals),monomer (lattice only),lattice,2,221.89,2.0,0.0,2.0,9.01,0.04,False
+1B93,v2 (159 crystals),homo-oligomer,lattice,2,387.89,4.0,2.0,6.0,15.47,-2.34,False
+1B93,v2 (159 crystals),homo-oligomer,lattice,1,385.84,15.0,4.0,19.0,49.24,-6.32,False
+1B93,v2 (159 crystals),homo-oligomer,biological,1,1023.83,19.0,8.0,27.0,26.37,8.59,True
+1B93,v2 (159 crystals),homo-oligomer,biological,1,138.45,0.0,0.0,0.0,0.0,3.13,True
+1B93,v2 (159 crystals),homo-oligomer,biological,1,1156.07,18.0,0.0,18.0,15.57,18.87,True
+1B93,v2 (159 crystals),homo-oligomer,biological,2,142.28,0.0,0.0,0.0,0.0,3.3,True
+1B93,v2 (159 crystals),homo-oligomer,biological,1,1121.41,18.0,0.0,18.0,16.05,18.18,True
+1B93,v2 (159 crystals),homo-oligomer,lattice,2,316.11,5.0,4.0,9.0,28.47,-0.74,False
+1B93,v2 (159 crystals),homo-oligomer,biological,2,133.64,0.0,0.0,0.0,0.0,2.94,True
+1B93,v2 (159 crystals),homo-oligomer,biological,1,1419.46,26.0,14.0,40.0,28.18,5.36,True
+1B93,v2 (159 crystals),homo-oligomer,lattice,1,46.82,3.0,0.0,3.0,64.07,-0.16,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,169.24,4.0,0.0,4.0,23.64,-1.68,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,122.84,1.0,0.0,1.0,8.14,-1.56,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,155.16,2.0,0.0,2.0,12.89,0.13,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,245.61,5.0,0.0,5.0,20.36,-1.45,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,419.73,10.0,0.0,10.0,23.82,-3.97,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,30.06,0.0,0.0,0.0,0.0,-1.05,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,1,385.52,5.0,0.0,5.0,12.97,-2.74,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,1,113.11,0.0,0.0,0.0,0.0,0.17,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,400.04,7.0,0.0,7.0,17.5,-3.95,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,150.19,4.0,0.0,4.0,26.63,-1.46,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,172.31,1.0,1.0,2.0,11.61,-0.71,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,67.48,2.0,1.0,3.0,44.46,-3.34,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,1,385.42,8.0,0.0,8.0,20.76,-3.67,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,163.66,2.0,0.0,2.0,12.22,-0.04,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,1,132.62,1.0,0.0,1.0,7.54,-0.66,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,30.23,1.0,0.0,1.0,33.08,0.04,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,117.31,1.0,0.0,1.0,8.52,-0.39,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,61.16,1.0,2.0,3.0,49.06,-3.1,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,152.9,4.0,0.0,4.0,26.16,-0.75,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,248.19,6.0,0.0,6.0,24.18,-2.35,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,161.87,3.0,0.0,3.0,18.53,-1.5,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,144.5,3.0,0.0,3.0,20.76,-0.44,False
+1BAV,v2 (159 crystals),monomer (lattice only),lattice,2,30.03,0.0,0.0,0.0,0.0,-1.39,False
+1BS0,v2 (159 crystals),monomer (lattice only),lattice,1,613.4,11.0,10.0,21.0,34.24,-10.77,False
+1BS0,v2 (159 crystals),monomer (lattice only),lattice,1,3970.86,60.0,14.0,74.0,18.64,34.75,False
+1BS0,v2 (159 crystals),monomer (lattice only),lattice,2,263.74,13.0,2.0,15.0,56.87,-6.87,False
+1BS0,v2 (159 crystals),monomer (lattice only),lattice,1,482.62,10.0,8.0,18.0,37.3,-5.23,False
+1BS0,v2 (159 crystals),monomer (lattice only),lattice,2,227.13,1.0,0.0,1.0,4.4,2.73,False
+1C02,v2 (159 crystals),homo-oligomer,biological,1,850.12,14.0,10.0,24.0,28.23,-0.09,True
+1C02,v2 (159 crystals),homo-oligomer,lattice,2,66.74,1.0,0.0,1.0,14.98,0.51,False
+1C02,v2 (159 crystals),homo-oligomer,lattice,2,257.78,3.0,0.0,3.0,11.64,-4.1,False
+1C02,v2 (159 crystals),homo-oligomer,lattice,2,528.45,7.0,2.0,9.0,17.03,-2.07,False
+1C02,v2 (159 crystals),homo-oligomer,lattice,2,386.08,8.0,0.0,8.0,20.72,-0.21,False
+1C02,v2 (159 crystals),homo-oligomer,lattice,2,193.03,0.0,0.0,0.0,0.0,-0.12,False
+1C02,v2 (159 crystals),homo-oligomer,lattice,2,740.71,5.0,4.0,9.0,12.15,2.21,False
+1C3C,v2 (159 crystals),homo-oligomer,biological,1,3201.2,59.0,38.0,97.0,30.3,3.66,True
+1C3C,v2 (159 crystals),homo-oligomer,lattice,2,308.12,3.0,4.0,7.0,22.72,-2.75,False
+1C3C,v2 (159 crystals),homo-oligomer,biological,1,3215.13,61.0,36.0,97.0,30.17,3.65,True
+1C3C,v2 (159 crystals),homo-oligomer,lattice,2,357.31,8.0,2.0,10.0,27.99,-4.13,False
+1C3C,v2 (159 crystals),homo-oligomer,lattice,2,138.65,1.0,0.0,1.0,7.21,-0.4,False
+1C3C,v2 (159 crystals),homo-oligomer,biological,1,1742.02,28.0,12.0,40.0,22.96,9.96,True
+1C3C,v2 (159 crystals),homo-oligomer,lattice,1,326.35,3.0,2.0,5.0,15.32,-2.67,False
+1C3C,v2 (159 crystals),homo-oligomer,lattice,2,84.17,1.0,1.0,2.0,23.76,-1.41,False
+1C3C,v2 (159 crystals),homo-oligomer,biological,2,1622.12,28.0,16.0,44.0,27.12,-9.57,True
+1D1V,v2 (159 crystals),homo-oligomer,biological,1,2755.98,38.0,8.0,46.0,16.69,20.33,True
+1D1V,v2 (159 crystals),homo-oligomer,lattice,2,34.8,0.0,0.0,0.0,0.0,-0.77,False
+1D1V,v2 (159 crystals),homo-oligomer,lattice,2,387.04,3.0,4.0,7.0,18.09,-1.63,False
+1D1V,v2 (159 crystals),homo-oligomer,lattice,2,50.6,0.0,0.0,0.0,0.0,0.52,False
+1D1V,v2 (159 crystals),homo-oligomer,lattice,2,687.36,6.0,6.0,12.0,17.46,-3.69,False
+1D1V,v2 (159 crystals),homo-oligomer,lattice,2,62.35,0.0,0.0,0.0,0.0,-0.95,False
+1D1V,v2 (159 crystals),homo-oligomer,lattice,2,173.21,1.0,0.0,1.0,5.77,2.25,False
+1DF7,v2 (159 crystals),monomer (lattice only),lattice,2,464.38,4.0,0.0,4.0,8.61,-0.92,False
+1DF7,v2 (159 crystals),monomer (lattice only),lattice,2,68.0,0.0,0.0,0.0,0.0,-1.26,False
+1DF7,v2 (159 crystals),monomer (lattice only),lattice,2,271.82,2.0,0.0,2.0,7.36,0.16,False
+1DQG,v2 (159 crystals),monomer (lattice only),lattice,2,251.31,4.0,0.0,4.0,15.92,-2.76,False
+1DQG,v2 (159 crystals),monomer (lattice only),lattice,2,399.64,9.0,2.0,11.0,27.52,-2.79,False
+1E4F,v2 (159 crystals),monomer (lattice only),lattice,2,720.24,14.0,4.0,18.0,24.99,-1.44,False
+1E4F,v2 (159 crystals),monomer (lattice only),lattice,2,379.62,7.0,1.0,8.0,21.07,-2.94,False
+1E4F,v2 (159 crystals),monomer (lattice only),lattice,2,103.69,0.0,0.0,0.0,0.0,-3.29,False
+1E4F,v2 (159 crystals),monomer (lattice only),lattice,2,440.14,2.0,1.0,3.0,6.82,-10.46,False
+1E4F,v2 (159 crystals),monomer (lattice only),lattice,2,286.33,5.0,1.0,6.0,20.96,-4.46,False
+1E6B,v2 (159 crystals),homo-oligomer,lattice,2,639.66,10.0,1.0,11.0,17.2,5.45,False
+1E6B,v2 (159 crystals),homo-oligomer,lattice,2,275.17,4.0,3.0,7.0,25.44,-3.92,False
+1E6B,v2 (159 crystals),homo-oligomer,biological,1,1114.84,14.0,6.0,20.0,17.94,17.52,True
+1E6B,v2 (159 crystals),homo-oligomer,lattice,1,38.17,3.0,0.0,3.0,78.59,-1.74,False
+1F9T,v2 (159 crystals),monomer (lattice only),lattice,2,486.41,9.0,10.0,19.0,39.06,-11.91,False
+1F9T,v2 (159 crystals),monomer (lattice only),lattice,2,350.0,8.0,0.0,8.0,22.86,-2.73,False
+1F9T,v2 (159 crystals),monomer (lattice only),lattice,2,448.99,5.0,0.0,5.0,11.14,2.75,False
+1F9T,v2 (159 crystals),monomer (lattice only),lattice,2,283.73,2.0,2.0,4.0,14.1,-2.17,False
+1F9T,v2 (159 crystals),monomer (lattice only),lattice,2,58.91,1.0,0.0,1.0,16.98,-2.24,False
+1F9T,v2 (159 crystals),monomer (lattice only),lattice,2,92.68,2.0,0.0,2.0,21.58,-0.98,False
+1GCQ,v2 (159 crystals),hetero-complex,lattice,1,297.28,3.0,0.0,3.0,10.09,3.83,False
+1GCQ,v2 (159 crystals),hetero-complex,lattice,2,338.09,7.0,3.0,10.0,29.58,-0.29,False
+1GCQ,v2 (159 crystals),hetero-complex,lattice,2,40.46,0.0,0.0,0.0,0.0,0.36,False
+1GCQ,v2 (159 crystals),hetero-complex,lattice,2,295.48,7.0,2.0,9.0,30.46,0.89,False
+1GCQ,v2 (159 crystals),hetero-complex,biological,1,599.32,11.0,0.0,11.0,18.35,0.11,True
+1GCQ,v2 (159 crystals),hetero-complex,lattice,2,115.26,1.0,1.0,2.0,17.35,1.36,False
+1GCQ,v2 (159 crystals),hetero-complex,biological,1,413.73,7.0,1.0,8.0,19.34,3.77,True
+1GCQ,v2 (159 crystals),hetero-complex,lattice,2,345.26,11.0,8.0,19.0,55.03,-4.05,False
+1GCQ,v2 (159 crystals),hetero-complex,lattice,2,64.8,0.0,0.0,0.0,0.0,-2.87,False
+1GCQ,v2 (159 crystals),hetero-complex,lattice,1,114.91,2.0,0.0,2.0,17.4,0.16,False
+1H5Y,v2 (159 crystals),monomer (lattice only),lattice,2,595.07,8.0,0.0,8.0,13.44,9.4,False
+1H5Y,v2 (159 crystals),monomer (lattice only),lattice,2,390.01,11.0,13.0,24.0,61.54,-15.23,False
+1H5Y,v2 (159 crystals),monomer (lattice only),lattice,1,607.24,12.0,4.0,16.0,26.35,-0.93,False
+1IE0,v2 (159 crystals),homo-oligomer,lattice,2,592.8,6.0,2.0,8.0,13.5,-2.26,False
+1IE0,v2 (159 crystals),homo-oligomer,biological,1,2116.85,40.0,2.0,42.0,19.84,12.74,True
+1IHC,v2 (159 crystals),homo-oligomer,lattice,2,158.57,1.0,0.0,1.0,6.31,0.31,False
+1IHC,v2 (159 crystals),homo-oligomer,lattice,2,84.59,0.0,0.0,0.0,0.0,1.17,False
+1IHC,v2 (159 crystals),homo-oligomer,biological,2,771.22,7.0,1.0,8.0,10.37,11.35,True
+1IXK,v2 (159 crystals),monomer (lattice only),lattice,2,348.31,2.0,0.0,2.0,5.74,0.36,False
+1IXK,v2 (159 crystals),monomer (lattice only),lattice,2,477.4,10.0,2.0,12.0,25.14,-3.58,False
+1IXK,v2 (159 crystals),monomer (lattice only),lattice,2,105.45,3.0,2.0,5.0,47.41,-4.26,False
+1IXK,v2 (159 crystals),monomer (lattice only),lattice,2,757.59,11.0,6.0,17.0,22.44,-6.59,False
+1J20,v2 (159 crystals),homo-oligomer,biological,1,4536.85,64.0,26.0,90.0,19.84,8.7,True
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,141.55,4.0,3.0,7.0,49.45,-5.34,False
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,389.95,11.0,6.0,17.0,43.59,-3.6,False
+1J20,v2 (159 crystals),homo-oligomer,biological,1,4609.68,66.0,24.0,90.0,19.52,12.37,True
+1J20,v2 (159 crystals),homo-oligomer,biological,1,1198.42,9.0,6.0,15.0,12.52,-1.32,True
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,60.63,0.0,0.0,0.0,0.0,-1.7,False
+1J20,v2 (159 crystals),homo-oligomer,biological,1,850.11,0.0,0.0,0.0,0.0,16.17,True
+1J20,v2 (159 crystals),homo-oligomer,biological,1,833.76,0.0,0.0,0.0,0.0,15.64,True
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,237.11,3.0,0.0,3.0,12.65,-2.79,False
+1J20,v2 (159 crystals),homo-oligomer,biological,1,1157.71,8.0,5.0,13.0,11.23,-0.89,True
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,47.47,0.0,0.0,0.0,0.0,-0.13,False
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,137.89,1.0,1.0,2.0,14.5,-2.55,False
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,216.74,3.0,1.0,4.0,18.46,-0.92,False
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,120.79,1.0,0.0,1.0,8.28,0.48,False
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,29.01,0.0,0.0,0.0,0.0,-0.76,False
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,84.93,0.0,1.0,1.0,11.77,-3.83,False
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,304.66,1.0,2.0,3.0,9.85,-2.58,False
+1J20,v2 (159 crystals),homo-oligomer,lattice,2,153.8,4.0,4.0,8.0,52.02,-5.46,False
+1JAY,v2 (159 crystals),homo-oligomer,lattice,2,81.76,3.0,4.0,7.0,85.61,-4.31,False
+1JAY,v2 (159 crystals),homo-oligomer,lattice,2,609.08,10.0,12.0,22.0,36.12,-14.27,False
+1JAY,v2 (159 crystals),homo-oligomer,lattice,2,497.57,8.0,5.0,13.0,26.13,-11.59,False
+1JAY,v2 (159 crystals),homo-oligomer,biological,1,1351.89,23.0,0.0,23.0,17.01,14.52,True
+1JAY,v2 (159 crystals),homo-oligomer,lattice,2,287.55,5.0,4.0,9.0,31.3,-4.99,False
+1K2I,v2 (159 crystals),monomer (lattice only),lattice,2,192.53,2.0,0.0,2.0,10.39,-0.24,False
+1K2I,v2 (159 crystals),monomer (lattice only),lattice,2,440.34,4.0,0.0,4.0,9.08,3.35,False
+1K2I,v2 (159 crystals),monomer (lattice only),lattice,1,825.55,6.0,4.0,10.0,12.11,4.48,False
+1K2I,v2 (159 crystals),monomer (lattice only),lattice,1,362.37,0.0,0.0,0.0,0.0,0.53,False
+1K4E,v2 (159 crystals),homo-oligomer,lattice,2,387.26,2.0,0.0,2.0,5.16,4.76,False
+1K4E,v2 (159 crystals),homo-oligomer,biological,1,1293.33,23.0,16.0,39.0,30.15,-5.63,True
+1K4E,v2 (159 crystals),homo-oligomer,lattice,2,561.8,5.0,2.0,7.0,12.46,-1.98,False
+1KN2,v2 (159 crystals),hetero-complex,biological,1,2040.14,22.0,6.0,28.0,13.72,17.11,True
+1KN2,v2 (159 crystals),hetero-complex,lattice,2,138.47,1.0,0.0,1.0,7.22,0.21,False
+1KN2,v2 (159 crystals),hetero-complex,lattice,2,32.68,1.0,0.0,1.0,30.6,-0.26,False
+1KN2,v2 (159 crystals),hetero-complex,lattice,2,73.01,1.0,0.0,1.0,13.7,-0.89,False
+1KN2,v2 (159 crystals),hetero-complex,lattice,2,162.73,1.0,0.0,1.0,6.15,0.91,False
+1KN2,v2 (159 crystals),hetero-complex,lattice,2,248.13,2.0,0.0,2.0,8.06,1.16,False
+1KN2,v2 (159 crystals),hetero-complex,lattice,2,157.4,2.0,3.0,5.0,31.77,-3.66,False
+1KN2,v2 (159 crystals),hetero-complex,lattice,2,398.25,6.0,2.0,8.0,20.09,1.29,False
+1KN2,v2 (159 crystals),hetero-complex,lattice,1,195.57,8.0,0.0,8.0,40.91,1.8,False
+1KN2,v2 (159 crystals),hetero-complex,lattice,2,60.44,0.0,0.0,0.0,0.0,0.76,False
+1L7M,v2 (159 crystals),monomer (lattice only),lattice,2,511.76,5.0,3.0,8.0,15.63,-1.33,False
+1L7M,v2 (159 crystals),monomer (lattice only),lattice,2,400.66,11.0,6.0,17.0,42.43,-11.71,False
+1L7M,v2 (159 crystals),monomer (lattice only),lattice,2,182.13,1.0,1.0,2.0,10.98,-4.17,False
+1L7M,v2 (159 crystals),monomer (lattice only),lattice,1,51.43,0.0,0.0,0.0,0.0,-1.98,False
+1L7M,v2 (159 crystals),monomer (lattice only),lattice,2,507.86,5.0,2.0,7.0,13.78,-0.49,False
+1L7M,v2 (159 crystals),monomer (lattice only),lattice,1,457.62,5.0,1.0,6.0,13.11,-1.81,False
+1L7M,v2 (159 crystals),monomer (lattice only),lattice,2,290.59,8.0,3.0,11.0,37.85,-7.59,False
+1L7M,v2 (159 crystals),monomer (lattice only),lattice,1,94.66,2.0,0.0,2.0,21.13,-8.29,False
+1L7M,v2 (159 crystals),monomer (lattice only),lattice,1,351.75,5.0,0.0,5.0,14.21,-5.37,False
+1LIC,v2 (159 crystals),homo-oligomer,lattice,2,299.42,11.0,6.0,17.0,56.78,-7.57,False
+1LIC,v2 (159 crystals),homo-oligomer,lattice,1,326.3,0.0,0.0,0.0,0.0,7.47,False
+1LIC,v2 (159 crystals),homo-oligomer,biological,1,290.02,13.0,10.0,23.0,79.3,-3.21,True
+1LIC,v2 (159 crystals),homo-oligomer,lattice,2,230.79,5.0,2.0,7.0,30.33,-5.16,False
+1LIC,v2 (159 crystals),homo-oligomer,lattice,2,277.66,6.0,0.0,6.0,21.61,-1.64,False
+1LIC,v2 (159 crystals),homo-oligomer,lattice,2,318.05,6.0,7.0,13.0,40.87,-2.64,False
+1LMH,v2 (159 crystals),monomer (lattice only),lattice,2,306.63,4.0,0.0,4.0,13.04,0.09,False
+1LMH,v2 (159 crystals),monomer (lattice only),lattice,2,36.35,0.0,0.0,0.0,0.0,0.64,False
+1LMH,v2 (159 crystals),monomer (lattice only),lattice,1,225.87,6.0,0.0,6.0,26.56,2.84,False
+1LMH,v2 (159 crystals),monomer (lattice only),lattice,1,738.82,24.0,10.0,34.0,46.02,-13.45,False
+1LQU,v2 (159 crystals),monomer (lattice only),lattice,2,456.4,6.0,2.0,8.0,17.53,-0.51,False
+1LQU,v2 (159 crystals),monomer (lattice only),lattice,2,647.07,9.0,9.0,18.0,27.82,-7.91,False
+1LQU,v2 (159 crystals),monomer (lattice only),lattice,2,765.96,11.0,7.0,18.0,23.5,-9.95,False
+1LQU,v2 (159 crystals),monomer (lattice only),lattice,2,327.59,2.0,4.0,6.0,18.32,-2.83,False
+1LQU,v2 (159 crystals),monomer (lattice only),lattice,1,1074.25,16.0,8.0,24.0,22.34,-4.37,False
+1LQU,v2 (159 crystals),monomer (lattice only),lattice,2,311.75,6.0,6.0,12.0,38.49,-5.13,False
+1LQU,v2 (159 crystals),monomer (lattice only),lattice,2,31.44,0.0,0.0,0.0,0.0,-1.72,False
+1LQU,v2 (159 crystals),monomer (lattice only),lattice,2,87.31,0.0,0.0,0.0,0.0,0.5,False
+1LXK,v2 (159 crystals),monomer (lattice only),lattice,2,880.02,14.0,0.0,14.0,15.91,2.2,False
+1LXK,v2 (159 crystals),monomer (lattice only),lattice,2,1016.11,8.0,2.0,10.0,9.84,-2.66,False
+1LXK,v2 (159 crystals),monomer (lattice only),lattice,2,104.75,0.0,0.0,0.0,0.0,0.57,False
+1LXK,v2 (159 crystals),monomer (lattice only),lattice,2,33.92,0.0,1.0,1.0,29.48,-2.19,False
+1MB4,v2 (159 crystals),homo-oligomer,lattice,2,212.21,5.0,4.0,9.0,42.41,-5.68,False
+1MB4,v2 (159 crystals),homo-oligomer,biological,1,3367.61,64.0,23.0,87.0,25.83,15.59,True
+1MB4,v2 (159 crystals),homo-oligomer,lattice,1,311.6,7.0,6.0,13.0,41.72,-11.68,False
+1MB4,v2 (159 crystals),homo-oligomer,lattice,2,115.55,1.0,0.0,1.0,8.65,-1.0,False
+1MB4,v2 (159 crystals),homo-oligomer,lattice,2,544.09,4.0,4.0,8.0,14.7,2.64,False
+1MB4,v2 (159 crystals),homo-oligomer,lattice,2,251.78,1.0,0.0,1.0,3.97,1.4,False
+1MB4,v2 (159 crystals),homo-oligomer,lattice,2,137.21,1.0,0.0,1.0,7.29,0.34,False
+1MB4,v2 (159 crystals),homo-oligomer,lattice,2,128.38,0.0,0.0,0.0,0.0,2.31,False
+1MB4,v2 (159 crystals),homo-oligomer,lattice,1,48.5,4.0,0.0,4.0,82.47,-0.02,False
+1MFF,v2 (159 crystals),homo-oligomer,biological,1,1075.19,20.0,0.0,20.0,18.6,12.53,True
+1MFF,v2 (159 crystals),homo-oligomer,biological,1,1029.07,17.0,0.0,17.0,16.52,13.33,True
+1MFF,v2 (159 crystals),homo-oligomer,lattice,2,322.38,3.0,2.0,5.0,15.51,-0.21,False
+1MFF,v2 (159 crystals),homo-oligomer,lattice,2,33.67,0.0,0.0,0.0,0.0,-1.24,False
+1MFF,v2 (159 crystals),homo-oligomer,lattice,2,294.97,6.0,0.0,6.0,20.34,0.98,False
+1MFF,v2 (159 crystals),homo-oligomer,biological,1,1084.29,20.0,0.0,20.0,18.45,9.97,True
+1MFF,v2 (159 crystals),homo-oligomer,lattice,2,135.43,5.0,0.0,5.0,36.92,-0.28,False
+1MFF,v2 (159 crystals),homo-oligomer,lattice,2,112.02,2.0,3.0,5.0,44.63,-3.62,False
+1MFF,v2 (159 crystals),homo-oligomer,lattice,2,71.5,0.0,0.0,0.0,0.0,-2.1,False
+1MFF,v2 (159 crystals),homo-oligomer,lattice,2,72.75,2.0,0.0,2.0,27.49,-0.62,False
+1MFF,v2 (159 crystals),homo-oligomer,lattice,2,74.25,1.0,2.0,3.0,40.4,-0.8,False
+1MKY,v2 (159 crystals),monomer (lattice only),lattice,2,746.65,12.0,4.0,16.0,21.43,-7.59,False
+1MKY,v2 (159 crystals),monomer (lattice only),lattice,2,727.4,5.0,5.0,10.0,13.75,-4.68,False
+1MKY,v2 (159 crystals),monomer (lattice only),lattice,2,798.19,12.0,3.0,15.0,18.79,-3.14,False
+1MXV,v2 (159 crystals),homo-oligomer,biological,1,778.04,10.0,3.0,13.0,16.71,2.88,True
+1MXV,v2 (159 crystals),homo-oligomer,lattice,2,65.2,2.0,2.0,4.0,61.35,-1.82,False
+1MXV,v2 (159 crystals),homo-oligomer,lattice,2,241.11,2.0,2.0,4.0,16.59,4.54,False
+1MXV,v2 (159 crystals),homo-oligomer,lattice,2,84.38,0.0,0.0,0.0,0.0,0.6,False
+1MXV,v2 (159 crystals),homo-oligomer,lattice,2,151.75,1.0,0.0,1.0,6.59,1.02,False
+1MXV,v2 (159 crystals),homo-oligomer,lattice,2,140.57,2.0,2.0,4.0,28.46,-2.23,False
+1MXV,v2 (159 crystals),homo-oligomer,lattice,2,155.48,1.0,0.0,1.0,6.43,1.44,False
+1MXV,v2 (159 crystals),homo-oligomer,lattice,1,292.09,7.0,5.0,12.0,41.08,-5.85,False
+1MXV,v2 (159 crystals),homo-oligomer,lattice,2,164.03,1.0,0.0,1.0,6.1,0.99,False
+1MXV,v2 (159 crystals),homo-oligomer,biological,1,776.78,10.0,4.0,14.0,18.02,3.14,True
+1MY5,v2 (159 crystals),homo-oligomer,lattice,2,227.24,3.0,4.0,7.0,30.8,-7.33,False
+1MY5,v2 (159 crystals),homo-oligomer,lattice,2,404.96,6.0,4.0,10.0,24.69,-1.48,False
+1MY5,v2 (159 crystals),homo-oligomer,lattice,1,426.8,5.0,0.0,5.0,11.72,1.54,False
+1MY5,v2 (159 crystals),homo-oligomer,lattice,2,338.77,8.0,0.0,8.0,23.62,-4.74,False
+1MY5,v2 (159 crystals),homo-oligomer,lattice,1,384.98,4.0,4.0,8.0,20.78,-2.98,False
+1MY5,v2 (159 crystals),homo-oligomer,biological,1,643.96,9.0,6.0,15.0,23.29,-1.81,True
+1MY5,v2 (159 crystals),homo-oligomer,lattice,2,106.74,0.0,0.0,0.0,0.0,-1.44,False
+1OXS,v2 (159 crystals),monomer (lattice only),lattice,2,149.16,0.0,0.0,0.0,0.0,0.76,False
+1OXS,v2 (159 crystals),monomer (lattice only),lattice,2,262.39,7.0,0.0,7.0,26.68,-4.49,False
+1OXS,v2 (159 crystals),monomer (lattice only),lattice,2,258.19,3.0,0.0,3.0,11.62,-1.38,False
+1OXS,v2 (159 crystals),monomer (lattice only),lattice,2,348.55,7.0,2.0,9.0,25.82,-9.15,False
+1OXS,v2 (159 crystals),monomer (lattice only),lattice,2,620.35,5.0,1.0,6.0,9.67,1.07,False
+1P6O,v2 (159 crystals),homo-oligomer,biological,1,1471.58,28.0,16.0,44.0,29.9,-5.44,True
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,401.27,8.0,1.0,9.0,22.43,1.45,False
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,250.52,3.0,1.0,4.0,15.97,-1.52,False
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,53.34,1.0,0.0,1.0,18.75,-1.21,False
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,168.06,3.0,2.0,5.0,29.75,0.72,False
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,46.14,1.0,2.0,3.0,65.03,-2.95,False
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,60.62,0.0,0.0,0.0,0.0,-1.42,False
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,83.26,0.0,0.0,0.0,0.0,-0.4,False
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,133.4,3.0,2.0,5.0,37.48,-0.39,False
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,86.55,1.0,1.0,2.0,23.11,-2.31,False
+1P6O,v2 (159 crystals),homo-oligomer,lattice,2,195.68,3.0,1.0,4.0,20.44,-0.3,False
+1Q1F,v2 (159 crystals),monomer (lattice only),lattice,2,495.5,10.0,0.0,10.0,20.18,-6.13,False
+1Q1F,v2 (159 crystals),monomer (lattice only),lattice,1,107.21,4.0,0.0,4.0,37.31,-0.88,False
+1Q1F,v2 (159 crystals),monomer (lattice only),lattice,1,640.87,8.0,4.0,12.0,18.72,1.81,False
+1Q1F,v2 (159 crystals),monomer (lattice only),lattice,1,596.28,4.0,4.0,8.0,13.42,1.12,False
+1QWZ,v2 (159 crystals),monomer (lattice only),lattice,2,903.92,12.0,5.0,17.0,18.81,-4.19,False
+1QWZ,v2 (159 crystals),monomer (lattice only),lattice,1,424.48,10.0,6.0,16.0,37.69,-4.38,False
+1QWZ,v2 (159 crystals),monomer (lattice only),lattice,2,776.36,5.0,0.0,5.0,6.44,8.59,False
+1QWZ,v2 (159 crystals),monomer (lattice only),lattice,1,157.05,2.0,2.0,4.0,25.47,-2.43,False
+1QWZ,v2 (159 crystals),monomer (lattice only),lattice,2,364.94,12.0,4.0,16.0,43.84,-5.07,False
+1QWZ,v2 (159 crystals),monomer (lattice only),lattice,2,59.69,1.0,1.0,2.0,33.51,-1.53,False
+1QWZ,v2 (159 crystals),monomer (lattice only),lattice,1,325.15,2.0,0.0,2.0,6.15,1.47,False
+1QXO,v2 (159 crystals),homo-oligomer,biological,1,4513.04,56.0,2.0,58.0,12.85,31.82,True
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,365.62,4.0,1.0,5.0,13.68,-4.97,False
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,222.73,2.0,4.0,6.0,26.94,-6.54,False
+1QXO,v2 (159 crystals),homo-oligomer,biological,1,4451.61,55.0,0.0,55.0,12.36,36.33,True
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,53.89,2.0,1.0,3.0,55.67,-0.59,False
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,45.25,0.0,0.0,0.0,0.0,-1.22,False
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,87.73,2.0,2.0,4.0,45.59,-1.14,False
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,81.13,4.0,3.0,7.0,86.28,-3.13,False
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,244.87,2.0,1.0,3.0,12.25,-2.0,False
+1QXO,v2 (159 crystals),homo-oligomer,biological,1,1958.33,39.0,22.0,61.0,31.15,-8.62,True
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,220.38,3.0,2.0,5.0,22.69,-3.07,False
+1QXO,v2 (159 crystals),homo-oligomer,biological,1,759.01,14.0,18.0,32.0,42.16,-20.76,True
+1QXO,v2 (159 crystals),homo-oligomer,biological,1,1981.11,38.0,22.0,60.0,30.29,-8.53,True
+1QXO,v2 (159 crystals),homo-oligomer,biological,1,703.45,12.0,16.0,28.0,39.8,-18.3,True
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,683.19,8.0,2.0,10.0,14.64,-5.27,False
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,48.79,1.0,0.0,1.0,20.5,-2.39,False
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,175.02,5.0,2.0,7.0,39.99,-4.48,False
+1QXO,v2 (159 crystals),homo-oligomer,lattice,2,43.18,0.0,0.0,0.0,0.0,0.05,False
+1QXY,v2 (159 crystals),monomer (lattice only),lattice,2,295.77,3.0,0.0,3.0,10.14,1.05,False
+1QXY,v2 (159 crystals),monomer (lattice only),lattice,2,404.63,3.0,0.0,3.0,7.41,-5.15,False
+1QXY,v2 (159 crystals),monomer (lattice only),lattice,2,237.64,4.0,1.0,5.0,21.04,-2.72,False
+1QXY,v2 (159 crystals),monomer (lattice only),lattice,2,352.86,2.0,2.0,4.0,11.34,-0.68,False
+1R4Z,v2 (159 crystals),monomer (lattice only),lattice,2,135.91,2.0,3.0,5.0,36.79,-1.93,False
+1R4Z,v2 (159 crystals),monomer (lattice only),lattice,2,149.72,2.0,0.0,2.0,13.36,1.17,False
+1R4Z,v2 (159 crystals),monomer (lattice only),lattice,2,290.73,6.0,0.0,6.0,20.64,-1.64,False
+1R4Z,v2 (159 crystals),monomer (lattice only),lattice,2,233.04,0.0,0.0,0.0,0.0,2.67,False
+1R4Z,v2 (159 crystals),monomer (lattice only),lattice,2,320.98,2.0,0.0,2.0,6.23,6.12,False
+1R4Z,v2 (159 crystals),monomer (lattice only),lattice,2,709.01,5.0,0.0,5.0,7.05,4.37,False
+1R4Z,v2 (159 crystals),monomer (lattice only),lattice,2,407.06,3.0,4.0,7.0,17.2,-2.9,False
+1R4Z,v2 (159 crystals),monomer (lattice only),lattice,2,118.26,2.0,2.0,4.0,33.82,-0.93,False
+1R4Z,v2 (159 crystals),monomer (lattice only),lattice,2,209.43,4.0,0.0,4.0,19.1,-0.3,False
+1R6X,v2 (159 crystals),monomer (lattice only),lattice,2,294.8,4.0,0.0,4.0,13.57,-1.7,False
+1R6X,v2 (159 crystals),monomer (lattice only),lattice,2,215.47,2.0,0.0,2.0,9.28,-0.98,False
+1R6X,v2 (159 crystals),monomer (lattice only),lattice,2,694.62,10.0,2.0,12.0,17.28,-9.36,False
+1R6X,v2 (159 crystals),monomer (lattice only),lattice,2,275.72,2.0,0.0,2.0,7.25,-0.18,False
+1RCQ,v2 (159 crystals),homo-oligomer,biological,1,2853.13,36.0,8.0,44.0,15.42,0.67,True
+1RCQ,v2 (159 crystals),homo-oligomer,lattice,2,645.21,6.0,5.0,11.0,17.05,-1.89,False
+1RCQ,v2 (159 crystals),homo-oligomer,lattice,1,421.42,3.0,2.0,5.0,11.86,-0.42,False
+1RCQ,v2 (159 crystals),homo-oligomer,lattice,2,222.73,3.0,0.0,3.0,13.47,-1.88,False
+1RSG,v2 (159 crystals),homo-oligomer,lattice,2,49.94,0.0,0.0,0.0,0.0,-0.16,False
+1RSG,v2 (159 crystals),homo-oligomer,lattice,2,262.1,7.0,1.0,8.0,30.52,-3.27,False
+1RSG,v2 (159 crystals),homo-oligomer,lattice,1,1099.61,25.0,6.0,31.0,28.19,-17.24,False
+1RSG,v2 (159 crystals),homo-oligomer,lattice,2,268.6,6.0,0.0,6.0,22.34,-0.98,False
+1RSG,v2 (159 crystals),homo-oligomer,biological,1,1486.18,20.0,8.0,28.0,18.84,2.12,True
+1RSG,v2 (159 crystals),homo-oligomer,lattice,1,470.94,0.0,2.0,2.0,4.25,2.6,False
+1RSG,v2 (159 crystals),homo-oligomer,lattice,2,183.11,3.0,5.0,8.0,43.69,-4.83,False
+1T0H,v2 (159 crystals),hetero-complex,lattice,2,356.59,3.0,2.0,5.0,14.02,1.16,False
+1T0H,v2 (159 crystals),hetero-complex,biological,1,802.23,13.0,1.0,14.0,17.45,4.23,True
+1T0H,v2 (159 crystals),hetero-complex,lattice,2,586.6,14.0,8.0,22.0,37.5,-6.43,False
+1T0H,v2 (159 crystals),hetero-complex,lattice,2,283.23,5.0,0.0,5.0,17.65,-5.29,False
+1T0H,v2 (159 crystals),hetero-complex,lattice,2,156.82,0.0,1.0,1.0,6.38,0.21,False
+1T0H,v2 (159 crystals),hetero-complex,lattice,2,38.31,0.0,0.0,0.0,0.0,-0.58,False
+1T0H,v2 (159 crystals),hetero-complex,lattice,2,217.75,0.0,0.0,0.0,0.0,6.14,False
+1T26,v2 (159 crystals),homo-oligomer,lattice,2,279.36,5.0,5.0,10.0,35.8,-7.1,False
+1T26,v2 (159 crystals),homo-oligomer,lattice,2,170.76,1.0,0.0,1.0,5.86,-2.2,False
+1T26,v2 (159 crystals),homo-oligomer,biological,1,1204.48,24.0,0.0,24.0,19.93,7.1,True
+1T26,v2 (159 crystals),homo-oligomer,lattice,1,134.39,6.0,2.0,8.0,59.53,-2.87,False
+1T26,v2 (159 crystals),homo-oligomer,biological,1,1988.75,16.0,0.0,16.0,8.05,26.86,True
+1T26,v2 (159 crystals),homo-oligomer,biological,1,361.27,4.0,0.0,4.0,11.07,2.42,True
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,375.9,5.0,3.0,8.0,21.28,-5.43,False
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,291.48,5.0,1.0,6.0,20.58,-5.88,False
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,271.9,0.0,0.0,0.0,0.0,5.92,False
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,156.29,5.0,3.0,8.0,51.19,-5.4,False
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,209.28,2.0,0.0,2.0,9.56,-0.08,False
+1T9M,v2 (159 crystals),homo-oligomer,biological,1,2620.24,60.0,8.0,68.0,25.95,-12.8,True
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,136.7,4.0,4.0,8.0,58.52,-4.67,False
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,46.01,0.0,0.0,0.0,0.0,-2.26,False
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,236.7,5.0,0.0,5.0,21.12,0.54,False
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,189.05,1.0,1.0,2.0,10.58,-0.71,False
+1T9M,v2 (159 crystals),homo-oligomer,lattice,2,286.42,4.0,0.0,4.0,13.97,-1.96,False
+1TQT,v2 (159 crystals),monomer (lattice only),lattice,2,535.87,8.0,0.0,8.0,14.93,-0.39,False
+1TQT,v2 (159 crystals),monomer (lattice only),lattice,2,280.94,1.0,0.0,1.0,3.56,-0.02,False
+1TQT,v2 (159 crystals),monomer (lattice only),lattice,2,472.63,6.0,2.0,8.0,16.93,-3.42,False
+1TQT,v2 (159 crystals),monomer (lattice only),lattice,2,353.43,8.0,0.0,8.0,22.64,2.29,False
+1TQT,v2 (159 crystals),monomer (lattice only),lattice,2,208.07,2.0,0.0,2.0,9.61,1.07,False
+1UB4,v2 (159 crystals),hetero-complex,biological,1,1367.53,14.0,2.0,16.0,11.7,12.28,True
+1UB4,v2 (159 crystals),hetero-complex,biological,1,1919.68,26.0,2.0,28.0,14.59,24.61,True
+1UB4,v2 (159 crystals),hetero-complex,lattice,2,466.58,11.0,0.0,11.0,23.58,-1.02,False
+1UB4,v2 (159 crystals),hetero-complex,biological,2,124.4,3.0,4.0,7.0,56.27,-2.98,True
+1UB4,v2 (159 crystals),hetero-complex,lattice,2,102.47,2.0,0.0,2.0,19.52,-0.58,False
+1UB4,v2 (159 crystals),hetero-complex,biological,1,792.8,5.0,0.0,5.0,6.31,12.0,True
+1UB4,v2 (159 crystals),hetero-complex,lattice,1,323.15,4.0,0.0,4.0,12.38,3.99,False
+1UB4,v2 (159 crystals),hetero-complex,lattice,2,48.37,0.0,2.0,2.0,41.35,-0.92,False
+1UB4,v2 (159 crystals),hetero-complex,biological,1,379.35,4.0,0.0,4.0,10.54,4.53,True
+1UB4,v2 (159 crystals),hetero-complex,lattice,2,53.03,2.0,2.0,4.0,75.42,-2.04,False
+1UB4,v2 (159 crystals),hetero-complex,lattice,1,400.9,13.0,6.0,19.0,47.39,-4.33,False
+1UB4,v2 (159 crystals),hetero-complex,lattice,2,64.57,0.0,0.0,0.0,0.0,1.06,False
+1UB4,v2 (159 crystals),hetero-complex,lattice,2,83.78,0.0,0.0,0.0,0.0,0.18,False
+1UB4,v2 (159 crystals),hetero-complex,lattice,2,161.72,1.0,0.0,1.0,6.18,0.86,False
+1UB4,v2 (159 crystals),hetero-complex,lattice,2,67.14,0.0,0.0,0.0,0.0,1.56,False
+1UJP,v2 (159 crystals),monomer (lattice only),lattice,2,599.1,11.0,2.0,13.0,21.7,-0.14,False
+1UJP,v2 (159 crystals),monomer (lattice only),lattice,2,269.07,3.0,0.0,3.0,11.15,-4.7,False
+1UJP,v2 (159 crystals),monomer (lattice only),lattice,2,346.29,3.0,2.0,5.0,14.44,-0.27,False
+1UJP,v2 (159 crystals),monomer (lattice only),lattice,2,109.24,0.0,0.0,0.0,0.0,-1.89,False
+1UKV,v2 (159 crystals),hetero-complex,lattice,2,334.09,2.0,4.0,6.0,17.96,-7.12,False
+1UKV,v2 (159 crystals),hetero-complex,lattice,2,297.68,3.0,0.0,3.0,10.08,-3.49,False
+1UKV,v2 (159 crystals),hetero-complex,lattice,2,188.99,3.0,0.0,3.0,15.87,-2.4,False
+1UKV,v2 (159 crystals),hetero-complex,lattice,2,84.31,2.0,0.0,2.0,23.72,0.73,False
+1UKV,v2 (159 crystals),hetero-complex,lattice,2,219.04,6.0,2.0,8.0,36.52,-3.9,False
+1UKV,v2 (159 crystals),hetero-complex,biological,1,1562.7,29.0,8.0,37.0,23.68,-4.79,True
+1UKV,v2 (159 crystals),hetero-complex,lattice,2,25.29,0.0,0.0,0.0,0.0,-0.49,False
+1UKV,v2 (159 crystals),hetero-complex,lattice,2,111.43,2.0,2.0,4.0,35.9,-0.71,False
+1UKV,v2 (159 crystals),hetero-complex,lattice,2,75.91,1.0,0.0,1.0,13.17,-0.87,False
+1UKV,v2 (159 crystals),hetero-complex,lattice,2,70.21,1.0,0.0,1.0,14.24,-0.6,False
+1UP3,v2 (159 crystals),monomer (lattice only),lattice,2,256.1,2.0,0.0,2.0,7.81,2.93,False
+1UP3,v2 (159 crystals),monomer (lattice only),lattice,1,313.54,8.0,2.0,10.0,31.89,-15.1,False
+1UP3,v2 (159 crystals),monomer (lattice only),lattice,2,412.0,4.0,0.0,4.0,9.71,1.92,False
+1UP3,v2 (159 crystals),monomer (lattice only),lattice,2,161.09,2.0,0.0,2.0,12.42,0.31,False
+1UP3,v2 (159 crystals),monomer (lattice only),lattice,1,473.77,2.0,0.0,2.0,4.22,-0.78,False
+1USM,v2 (159 crystals),homo-oligomer,lattice,2,364.76,2.0,1.0,3.0,8.22,-0.8,False
+1USM,v2 (159 crystals),homo-oligomer,biological,1,680.58,8.0,0.0,8.0,11.75,6.75,True
+1USM,v2 (159 crystals),homo-oligomer,lattice,1,195.45,4.0,0.0,4.0,20.47,-1.27,False
+1USM,v2 (159 crystals),homo-oligomer,lattice,2,97.73,2.0,0.0,2.0,20.47,-1.16,False
+1USM,v2 (159 crystals),homo-oligomer,lattice,1,54.7,1.0,0.0,1.0,18.28,-2.5,False
+1UWZ,v2 (159 crystals),homo-oligomer,biological,1,1180.57,16.0,2.0,18.0,15.25,16.55,True
+1UWZ,v2 (159 crystals),homo-oligomer,biological,1,670.35,6.0,0.0,6.0,8.95,7.16,True
+1UWZ,v2 (159 crystals),homo-oligomer,biological,1,1192.83,16.0,2.0,18.0,15.09,16.6,True
+1UWZ,v2 (159 crystals),homo-oligomer,biological,2,392.69,2.0,0.0,2.0,5.09,8.74,True
+1UWZ,v2 (159 crystals),homo-oligomer,lattice,2,513.37,8.0,7.0,15.0,29.22,-4.53,False
+1V7P,v2 (159 crystals),hetero-complex,biological,1,1832.75,42.0,9.0,52.0,27.83,7.29,True
+1V7P,v2 (159 crystals),hetero-complex,lattice,2,139.84,0.0,0.0,0.0,0.0,2.25,False
+1V7P,v2 (159 crystals),hetero-complex,lattice,2,198.75,1.0,1.0,2.0,10.06,-0.31,False
+1V7P,v2 (159 crystals),hetero-complex,lattice,2,622.77,8.0,3.0,11.0,17.66,1.14,False
+1V7P,v2 (159 crystals),hetero-complex,lattice,2,85.7,2.0,3.0,5.0,58.34,-2.71,False
+1V7P,v2 (159 crystals),hetero-complex,lattice,2,27.13,0.0,0.0,0.0,0.0,-1.11,False
+1V7P,v2 (159 crystals),hetero-complex,biological,1,344.17,3.0,0.0,3.0,8.72,2.82,True
+1V7P,v2 (159 crystals),hetero-complex,biological,1,598.38,7.0,0.0,7.0,11.7,-4.19,True
+1V7P,v2 (159 crystals),hetero-complex,lattice,2,300.64,3.0,2.0,5.0,16.63,-0.41,False
+1V7P,v2 (159 crystals),hetero-complex,lattice,1,155.03,0.0,0.0,0.0,0.0,-2.02,False
+1V7P,v2 (159 crystals),hetero-complex,lattice,2,63.56,1.0,0.0,1.0,15.73,-1.1,False
+1V7P,v2 (159 crystals),hetero-complex,lattice,2,256.41,1.0,0.0,1.0,3.9,-0.2,False
+1V7P,v2 (159 crystals),hetero-complex,lattice,1,492.57,5.0,4.0,9.0,18.27,-0.33,False
+1V98,v2 (159 crystals),homo-oligomer,lattice,2,432.81,13.0,14.0,27.0,62.38,-16.96,False
+1V98,v2 (159 crystals),homo-oligomer,biological,1,542.21,10.0,0.0,10.0,18.44,-9.22,True
+1V98,v2 (159 crystals),homo-oligomer,lattice,2,440.51,2.0,1.0,3.0,6.81,2.99,False
+1V98,v2 (159 crystals),homo-oligomer,lattice,1,434.3,3.0,2.0,5.0,11.51,2.16,False
+1V98,v2 (159 crystals),homo-oligomer,biological,1,423.31,10.0,0.0,10.0,23.62,-6.59,True
+1VR7,v2 (159 crystals),homo-oligomer,lattice,2,645.63,13.0,4.0,17.0,26.33,-1.34,False
+1VR7,v2 (159 crystals),homo-oligomer,biological,1,1477.88,31.0,15.0,46.0,31.13,8.82,True
+1VR7,v2 (159 crystals),homo-oligomer,lattice,2,163.25,3.0,0.0,3.0,18.38,1.3,False
+1VR7,v2 (159 crystals),homo-oligomer,lattice,2,97.28,0.0,0.0,0.0,0.0,1.8,False
+1VR7,v2 (159 crystals),homo-oligomer,lattice,2,205.95,2.0,0.0,2.0,9.71,0.13,False
+1W5P,v2 (159 crystals),homo-oligomer,biological,1,3001.54,76.0,30.0,106.0,35.32,-19.14,True
+1W5P,v2 (159 crystals),homo-oligomer,lattice,2,323.97,2.0,0.0,2.0,6.17,2.83,False
+1W5P,v2 (159 crystals),homo-oligomer,lattice,1,185.4,0.0,0.0,0.0,0.0,1.09,False
+1W5P,v2 (159 crystals),homo-oligomer,biological,2,2139.63,45.0,25.0,70.0,32.72,-9.82,True
+1W5P,v2 (159 crystals),homo-oligomer,lattice,1,63.33,0.0,0.0,0.0,0.0,-3.69,False
+1W5P,v2 (159 crystals),homo-oligomer,biological,2,191.13,3.0,0.0,3.0,15.7,-1.1,True
+1W5P,v2 (159 crystals),homo-oligomer,biological,2,186.2,3.0,0.0,3.0,16.11,-0.78,True
+1W5P,v2 (159 crystals),homo-oligomer,lattice,1,48.73,0.0,0.0,0.0,0.0,0.24,False
+1W7J,v2 (159 crystals),hetero-complex,biological,2,239.21,6.0,1.0,7.0,29.26,-1.26,True
+1W7J,v2 (159 crystals),hetero-complex,lattice,2,109.39,1.0,0.0,1.0,9.14,-1.12,False
+1W7J,v2 (159 crystals),hetero-complex,biological,1,1467.35,14.0,0.0,14.0,9.54,15.86,True
+1W7J,v2 (159 crystals),hetero-complex,lattice,2,50.59,0.0,0.0,0.0,0.0,1.26,False
+1W7J,v2 (159 crystals),hetero-complex,lattice,1,925.03,14.0,8.0,22.0,23.78,-1.8,False
+1W7J,v2 (159 crystals),hetero-complex,biological,1,701.06,8.0,0.0,8.0,11.41,-4.0,True
+1W7J,v2 (159 crystals),hetero-complex,lattice,2,382.57,1.0,2.0,3.0,7.84,-1.29,False
+1WF3,v2 (159 crystals),monomer (lattice only),lattice,2,302.47,0.0,2.0,2.0,6.61,2.86,False
+1WF3,v2 (159 crystals),monomer (lattice only),lattice,2,74.18,2.0,0.0,2.0,26.96,-2.69,False
+1WF3,v2 (159 crystals),monomer (lattice only),lattice,2,375.6,5.0,5.0,10.0,26.62,-6.52,False
+1WK9,v2 (159 crystals),monomer (lattice only),lattice,1,582.94,3.0,0.0,3.0,5.15,4.05,False
+1WK9,v2 (159 crystals),monomer (lattice only),lattice,2,306.49,6.0,5.0,11.0,35.89,-3.77,False
+1WMW,v2 (159 crystals),homo-oligomer,biological,1,1835.23,20.0,12.0,32.0,17.44,22.48,True
+1WMW,v2 (159 crystals),homo-oligomer,lattice,2,752.61,11.0,5.0,16.0,21.26,-8.6,False
+1WMW,v2 (159 crystals),homo-oligomer,lattice,2,321.79,3.0,0.0,3.0,9.32,-6.53,False
+1WMW,v2 (159 crystals),homo-oligomer,lattice,2,185.72,0.0,0.0,0.0,0.0,2.71,False
+1WMW,v2 (159 crystals),homo-oligomer,lattice,2,267.59,3.0,4.0,7.0,26.16,-1.57,False
+1WMW,v2 (159 crystals),homo-oligomer,lattice,1,177.61,3.0,1.0,4.0,22.52,-2.93,False
+1WMW,v2 (159 crystals),homo-oligomer,lattice,1,294.35,4.0,3.0,7.0,23.78,-0.15,False
+1WMW,v2 (159 crystals),homo-oligomer,biological,1,1816.93,16.0,12.0,28.0,15.41,22.57,True
+1WMW,v2 (159 crystals),homo-oligomer,lattice,1,501.24,8.0,4.0,12.0,23.94,-5.74,False
+1WMW,v2 (159 crystals),homo-oligomer,lattice,2,491.03,7.0,2.0,9.0,18.33,-2.48,False
+1WMW,v2 (159 crystals),homo-oligomer,lattice,2,732.49,4.0,4.0,8.0,10.92,-5.9,False
+1WMW,v2 (159 crystals),homo-oligomer,lattice,2,175.41,1.0,1.0,2.0,11.4,-0.14,False
+1WMW,v2 (159 crystals),homo-oligomer,lattice,2,173.75,0.0,0.0,0.0,0.0,2.89,False
+1WX1,v2 (159 crystals),homo-oligomer,lattice,1,218.14,6.0,11.0,17.0,77.93,-6.72,False
+1WX1,v2 (159 crystals),homo-oligomer,lattice,1,270.67,2.0,0.0,2.0,7.39,1.82,False
+1WX1,v2 (159 crystals),homo-oligomer,lattice,1,332.74,8.0,0.0,8.0,24.04,-1.97,False
+1WX1,v2 (159 crystals),homo-oligomer,biological,1,2042.67,29.0,0.0,29.0,14.2,20.16,True
+1WX1,v2 (159 crystals),homo-oligomer,lattice,1,947.35,12.0,6.0,18.0,19.0,-8.08,False
+1WX1,v2 (159 crystals),homo-oligomer,lattice,2,183.01,6.0,6.0,12.0,65.57,-6.48,False
+1WX1,v2 (159 crystals),homo-oligomer,lattice,1,376.21,0.0,0.0,0.0,0.0,-1.39,False
+1WX1,v2 (159 crystals),homo-oligomer,lattice,2,403.47,2.0,1.0,3.0,7.44,0.36,False
+1WX1,v2 (159 crystals),homo-oligomer,lattice,2,50.31,0.0,0.0,0.0,0.0,-2.0,False
+1X1O,v2 (159 crystals),homo-oligomer,biological,1,854.09,8.0,2.0,10.0,11.71,-1.1,True
+1X1O,v2 (159 crystals),homo-oligomer,lattice,2,371.74,6.0,8.0,14.0,37.66,-8.66,False
+1X1O,v2 (159 crystals),homo-oligomer,biological,1,2487.7,45.0,12.0,57.0,22.91,6.36,True
+1X1O,v2 (159 crystals),homo-oligomer,biological,2,218.33,1.0,2.0,3.0,13.74,-2.09,True
+1X1O,v2 (159 crystals),homo-oligomer,biological,1,801.98,8.0,5.0,13.0,16.21,3.48,True
+1X1O,v2 (159 crystals),homo-oligomer,biological,1,331.0,2.0,0.0,2.0,6.04,-0.68,True
+1X1O,v2 (159 crystals),homo-oligomer,biological,2,176.28,2.0,1.0,3.0,17.02,-1.85,True
+1X1O,v2 (159 crystals),homo-oligomer,biological,1,2629.23,56.0,12.0,68.0,25.86,5.3,True
+1X1O,v2 (159 crystals),homo-oligomer,lattice,2,353.5,2.0,0.0,2.0,5.66,-1.54,False
+1X1O,v2 (159 crystals),homo-oligomer,lattice,2,325.92,5.0,0.0,5.0,15.34,-3.07,False
+1X1O,v2 (159 crystals),homo-oligomer,lattice,2,93.22,0.0,3.0,3.0,32.18,-2.96,False
+1X1O,v2 (159 crystals),homo-oligomer,lattice,2,269.49,8.0,0.0,8.0,29.69,-9.02,False
+1X1O,v2 (159 crystals),homo-oligomer,lattice,2,35.53,1.0,3.0,4.0,112.57,-2.49,False
+1XG2,v2 (159 crystals),hetero-complex,lattice,2,585.67,7.0,0.0,7.0,11.95,4.85,False
+1XG2,v2 (159 crystals),hetero-complex,lattice,2,79.72,0.0,0.0,0.0,0.0,1.45,False
+1XG2,v2 (159 crystals),hetero-complex,lattice,2,364.28,4.0,0.0,4.0,10.98,0.64,False
+1XG2,v2 (159 crystals),hetero-complex,lattice,1,1181.28,18.0,2.0,20.0,16.93,-2.01,False
+1XG2,v2 (159 crystals),hetero-complex,biological,1,1060.15,20.0,3.0,23.0,21.7,-5.52,True
+1XIY,v2 (159 crystals),monomer (lattice only),lattice,2,250.61,5.0,2.0,7.0,27.93,-3.16,False
+1XIY,v2 (159 crystals),monomer (lattice only),lattice,2,219.5,2.0,0.0,2.0,9.11,-2.88,False
+1XIY,v2 (159 crystals),monomer (lattice only),lattice,2,141.56,0.0,0.0,0.0,0.0,-2.69,False
+1XIY,v2 (159 crystals),monomer (lattice only),lattice,2,242.52,7.0,4.0,11.0,45.36,-2.12,False
+1XIY,v2 (159 crystals),monomer (lattice only),lattice,1,875.1,11.0,4.0,15.0,17.14,10.96,False
+1XIY,v2 (159 crystals),monomer (lattice only),lattice,2,239.83,3.0,0.0,3.0,12.51,-1.64,False
+1XIY,v2 (159 crystals),monomer (lattice only),lattice,2,39.89,1.0,1.0,2.0,50.14,-1.72,False
+1XIY,v2 (159 crystals),monomer (lattice only),lattice,2,270.9,3.0,0.0,3.0,11.07,1.81,False
+1XPK,v2 (159 crystals),hetero-complex,lattice,2,552.86,8.0,4.0,12.0,21.71,-6.99,False
+1XPK,v2 (159 crystals),hetero-complex,biological,1,2483.0,50.0,15.0,65.0,26.18,-2.01,True
+1XPK,v2 (159 crystals),hetero-complex,lattice,2,579.91,9.0,4.0,13.0,22.42,-6.42,False
+1XPK,v2 (159 crystals),hetero-complex,lattice,2,625.05,12.0,5.0,17.0,27.2,-9.83,False
+1XPK,v2 (159 crystals),hetero-complex,lattice,2,615.58,10.0,4.0,14.0,22.74,-8.08,False
+1XPK,v2 (159 crystals),hetero-complex,lattice,2,360.91,9.0,0.0,9.0,24.94,-1.82,False
+1XPK,v2 (159 crystals),hetero-complex,lattice,2,266.56,1.0,0.0,1.0,3.75,2.62,False
+1XPK,v2 (159 crystals),hetero-complex,lattice,2,121.2,0.0,0.0,0.0,0.0,1.65,False
+1XPK,v2 (159 crystals),hetero-complex,biological,1,2510.77,50.0,14.0,64.0,25.49,-2.91,True
+1Y0B,v2 (159 crystals),homo-oligomer,biological,1,1536.33,28.0,0.0,28.0,18.23,16.7,True
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,33.17,1.0,1.0,2.0,60.3,-1.99,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,131.11,1.0,0.0,1.0,7.63,1.16,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,527.75,7.0,2.0,9.0,17.05,-1.57,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,1,174.17,1.0,0.0,1.0,5.74,-0.03,False
+1Y0B,v2 (159 crystals),homo-oligomer,biological,1,1546.44,29.0,1.0,30.0,19.4,13.6,True
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,1,337.48,7.0,0.0,7.0,20.74,-1.41,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,163.34,1.0,0.0,1.0,6.12,1.4,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,57.05,1.0,2.0,3.0,52.59,-1.66,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,140.93,0.0,0.0,0.0,0.0,0.7,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,94.34,0.0,0.0,0.0,0.0,-0.22,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,87.94,0.0,0.0,0.0,0.0,-0.95,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,172.78,1.0,0.0,1.0,5.79,-3.33,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,44.7,0.0,0.0,0.0,0.0,1.0,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,139.57,1.0,0.0,1.0,7.16,-1.37,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,190.3,2.0,0.0,2.0,10.51,-0.13,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,157.31,2.0,0.0,2.0,12.71,-0.01,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,1,63.79,0.0,0.0,0.0,0.0,-0.91,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,462.39,6.0,2.0,8.0,17.3,-1.5,False
+1Y0B,v2 (159 crystals),homo-oligomer,lattice,2,151.55,2.0,0.0,2.0,13.2,-3.92,False
+1YD2,v2 (159 crystals),monomer (lattice only),lattice,2,365.32,5.0,4.0,9.0,24.64,-1.45,False
+1YD2,v2 (159 crystals),monomer (lattice only),lattice,2,419.26,7.0,1.0,8.0,19.08,-2.88,False
+1YUN,v2 (159 crystals),monomer (lattice only),lattice,1,180.09,0.0,0.0,0.0,0.0,1.54,False
+1YUN,v2 (159 crystals),monomer (lattice only),lattice,2,206.71,1.0,0.0,1.0,4.84,1.82,False
+1YUN,v2 (159 crystals),monomer (lattice only),lattice,1,889.63,16.0,6.0,22.0,24.73,-3.59,False
+1YUN,v2 (159 crystals),monomer (lattice only),lattice,2,140.61,0.0,0.0,0.0,0.0,-0.71,False
+1YUN,v2 (159 crystals),monomer (lattice only),lattice,1,372.07,3.0,3.0,6.0,16.13,-2.83,False
+1YUN,v2 (159 crystals),monomer (lattice only),lattice,1,912.41,19.0,12.0,31.0,33.98,-7.47,False
+1YUN,v2 (159 crystals),monomer (lattice only),lattice,2,264.0,2.0,0.0,2.0,7.58,2.12,False
+1YUN,v2 (159 crystals),monomer (lattice only),lattice,2,340.19,2.0,0.0,2.0,5.88,-1.32,False
+1YUN,v2 (159 crystals),monomer (lattice only),lattice,1,177.02,2.0,4.0,6.0,33.89,1.17,False
+1Z72,v2 (159 crystals),homo-oligomer,lattice,2,182.05,3.0,1.0,4.0,21.97,-1.62,False
+1Z72,v2 (159 crystals),homo-oligomer,lattice,2,415.16,4.0,2.0,6.0,14.45,-0.62,False
+1Z72,v2 (159 crystals),homo-oligomer,lattice,2,415.62,3.0,0.0,3.0,7.22,1.29,False
+1Z72,v2 (159 crystals),homo-oligomer,biological,1,898.89,13.0,2.0,15.0,16.69,10.36,True
+1Z72,v2 (159 crystals),homo-oligomer,lattice,2,195.72,3.0,1.0,4.0,20.44,-2.25,False
+1ZHX,v2 (159 crystals),monomer (lattice only),lattice,2,294.8,7.0,1.0,8.0,27.14,-2.81,False
+1ZHX,v2 (159 crystals),monomer (lattice only),lattice,1,772.15,8.0,2.0,10.0,12.95,-1.2,False
+1ZHX,v2 (159 crystals),monomer (lattice only),lattice,2,610.77,6.0,6.0,12.0,19.65,-6.46,False
+1ZHX,v2 (159 crystals),monomer (lattice only),lattice,1,1056.71,22.0,12.0,34.0,32.18,-4.09,False
+1ZWY,v2 (159 crystals),homo-oligomer,biological,1,1709.12,16.0,2.0,18.0,10.53,15.49,True
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,28.76,1.0,0.0,1.0,34.77,-1.33,False
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,153.94,4.0,1.0,5.0,32.48,-2.29,False
+1ZWY,v2 (159 crystals),homo-oligomer,biological,1,159.84,1.0,1.0,2.0,12.51,-1.41,True
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,61.8,0.0,0.0,0.0,0.0,0.71,False
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,282.57,12.0,1.0,13.0,46.01,-4.33,False
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,113.02,1.0,0.0,1.0,8.85,-0.02,False
+1ZWY,v2 (159 crystals),homo-oligomer,biological,1,110.92,1.0,0.0,1.0,9.02,0.84,True
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,277.71,12.0,0.0,12.0,43.21,-4.36,False
+1ZWY,v2 (159 crystals),homo-oligomer,biological,1,78.82,0.0,0.0,0.0,0.0,1.29,True
+1ZWY,v2 (159 crystals),homo-oligomer,biological,1,1705.94,19.0,3.0,22.0,12.9,14.37,True
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,34.26,0.0,0.0,0.0,0.0,0.24,False
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,190.28,0.0,0.0,0.0,0.0,-4.01,False
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,418.84,4.0,0.0,4.0,9.55,-3.78,False
+1ZWY,v2 (159 crystals),homo-oligomer,biological,1,883.21,17.0,3.0,20.0,22.64,0.32,True
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,42.72,0.0,0.0,0.0,0.0,0.04,False
+1ZWY,v2 (159 crystals),homo-oligomer,lattice,2,271.22,3.0,2.0,5.0,18.44,0.15,False
+21EJ,v2 (159 crystals),homo-oligomer,biological,1,1967.66,26.0,0.0,26.0,13.21,24.89,True
+21EJ,v2 (159 crystals),homo-oligomer,lattice,2,176.73,3.0,0.0,3.0,16.97,1.69,False
+21EJ,v2 (159 crystals),homo-oligomer,lattice,2,87.85,0.0,0.0,0.0,0.0,-0.56,False
+21EJ,v2 (159 crystals),homo-oligomer,lattice,2,254.1,6.0,0.0,6.0,23.61,-1.73,False
+21EJ,v2 (159 crystals),homo-oligomer,lattice,2,357.2,4.0,1.0,5.0,14.0,0.44,False
+21EJ,v2 (159 crystals),homo-oligomer,lattice,2,468.93,6.0,2.0,8.0,17.06,-15.07,False
+21EJ,v2 (159 crystals),homo-oligomer,lattice,2,112.72,0.0,0.0,0.0,0.0,-0.86,False
+2AQ8,v2 (159 crystals),homo-oligomer,lattice,1,878.29,26.0,20.0,46.0,52.37,-21.47,False
+2AQ8,v2 (159 crystals),homo-oligomer,biological,1,1425.81,20.0,6.0,26.0,18.24,14.55,True
+2AQ8,v2 (159 crystals),homo-oligomer,biological,1,1482.36,21.0,2.0,23.0,15.52,15.53,True
+2AQ8,v2 (159 crystals),homo-oligomer,biological,1,672.23,11.0,0.0,11.0,16.36,0.65,True
+2BK9,v2 (159 crystals),monomer (lattice only),lattice,2,149.08,0.0,0.0,0.0,0.0,-1.02,False
+2BK9,v2 (159 crystals),monomer (lattice only),lattice,2,534.41,11.0,5.0,16.0,29.94,-0.63,False
+2BK9,v2 (159 crystals),monomer (lattice only),lattice,2,133.16,3.0,0.0,3.0,22.53,-0.27,False
+2BK9,v2 (159 crystals),monomer (lattice only),lattice,2,179.03,1.0,0.0,1.0,5.59,0.13,False
+2BK9,v2 (159 crystals),monomer (lattice only),lattice,2,216.95,3.0,2.0,5.0,23.05,-2.31,False
+2BK9,v2 (159 crystals),monomer (lattice only),lattice,2,190.95,2.0,0.0,2.0,10.47,-2.91,False
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,118.95,1.0,0.0,1.0,8.41,0.41,False
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,284.04,5.0,1.0,6.0,21.12,-6.52,False
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,133.71,1.0,0.0,1.0,7.48,0.79,False
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,308.49,8.0,0.0,8.0,25.93,1.16,False
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,203.94,5.0,0.0,5.0,24.52,-1.91,False
+2BOJ,v2 (159 crystals),homo-oligomer,biological,1,1330.5,21.0,0.0,21.0,15.78,16.45,True
+2BOJ,v2 (159 crystals),homo-oligomer,biological,1,202.37,2.0,0.0,2.0,9.88,2.21,True
+2BOJ,v2 (159 crystals),homo-oligomer,biological,1,501.45,12.0,0.0,12.0,23.93,3.57,True
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,124.69,1.0,0.0,1.0,8.02,-1.68,False
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,45.93,2.0,0.0,2.0,43.54,0.06,False
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,380.02,11.0,0.0,11.0,28.95,2.4,False
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,122.35,1.0,0.0,1.0,8.17,0.45,False
+2BOJ,v2 (159 crystals),homo-oligomer,biological,1,1310.22,24.0,0.0,24.0,18.32,16.9,True
+2BOJ,v2 (159 crystals),homo-oligomer,biological,1,193.09,2.0,0.0,2.0,10.36,2.04,True
+2BOJ,v2 (159 crystals),homo-oligomer,biological,1,496.54,12.0,0.0,12.0,24.17,3.39,True
+2BOJ,v2 (159 crystals),homo-oligomer,lattice,2,81.53,1.0,0.0,1.0,12.27,0.29,False
+2C0D,v2 (159 crystals),homo-oligomer,lattice,2,388.46,8.0,0.0,8.0,20.59,1.18,False
+2C0D,v2 (159 crystals),homo-oligomer,lattice,1,605.94,16.0,2.0,18.0,29.71,-3.47,False
+2C0D,v2 (159 crystals),homo-oligomer,biological,1,1048.26,19.0,8.0,28.0,25.76,13.94,True
+2C0D,v2 (159 crystals),homo-oligomer,lattice,2,365.35,8.0,0.0,8.0,21.9,4.17,False
+2C0D,v2 (159 crystals),homo-oligomer,lattice,2,173.88,4.0,2.0,6.0,34.51,-2.97,False
+2C0D,v2 (159 crystals),homo-oligomer,lattice,1,207.36,0.0,0.0,0.0,0.0,2.84,False
+2C0D,v2 (159 crystals),homo-oligomer,lattice,2,238.89,5.0,0.0,5.0,20.93,2.71,False
+2C0D,v2 (159 crystals),homo-oligomer,lattice,1,167.51,0.0,0.0,0.0,0.0,-0.4,False
+2C1G,v2 (159 crystals),monomer (lattice only),lattice,2,874.6,16.0,8.0,24.0,27.44,-12.71,False
+2C1G,v2 (159 crystals),monomer (lattice only),lattice,2,91.65,1.0,1.0,2.0,21.82,-3.25,False
+2C1G,v2 (159 crystals),monomer (lattice only),lattice,2,1046.63,16.0,8.0,24.0,22.93,-8.13,False
+2C1G,v2 (159 crystals),monomer (lattice only),lattice,2,496.94,9.0,1.0,10.0,20.12,-0.28,False
+2C1G,v2 (159 crystals),monomer (lattice only),lattice,2,257.58,5.0,1.0,6.0,23.29,-2.39,False
+2C1G,v2 (159 crystals),monomer (lattice only),lattice,2,275.0,5.0,4.0,9.0,32.73,-4.94,False
+2C1G,v2 (159 crystals),monomer (lattice only),lattice,2,71.04,0.0,0.0,0.0,0.0,0.73,False
+2CJG,v2 (159 crystals),homo-oligomer,biological,1,4339.14,55.0,4.0,59.0,13.6,28.14,True
+2CJG,v2 (159 crystals),homo-oligomer,lattice,2,443.8,2.0,3.0,5.0,11.27,-1.07,False
+2CJG,v2 (159 crystals),homo-oligomer,lattice,2,73.41,0.0,0.0,0.0,0.0,-0.32,False
+2CLE,v2 (159 crystals),hetero-complex,lattice,2,333.97,3.0,0.0,3.0,8.98,-2.95,False
+2CLE,v2 (159 crystals),hetero-complex,biological,1,1258.05,31.0,1.0,32.0,25.44,4.16,True
+2CLE,v2 (159 crystals),hetero-complex,biological,1,1533.03,22.0,6.0,28.0,18.26,6.38,True
+2CLE,v2 (159 crystals),hetero-complex,lattice,2,235.45,2.0,2.0,4.0,16.99,-1.37,False
+2CLE,v2 (159 crystals),hetero-complex,lattice,1,507.69,14.0,4.0,18.0,35.45,-1.98,False
+2CWQ,v2 (159 crystals),homo-oligomer,lattice,2,49.01,0.0,0.0,0.0,0.0,0.11,False
+2CWQ,v2 (159 crystals),homo-oligomer,biological,2,1278.16,2.0,0.0,2.0,1.56,23.6,True
+2CWQ,v2 (159 crystals),homo-oligomer,biological,1,2231.08,30.0,10.0,40.0,17.93,21.82,True
+2CWQ,v2 (159 crystals),homo-oligomer,biological,1,2160.0,26.0,8.0,34.0,15.74,28.4,True
+2CWQ,v2 (159 crystals),homo-oligomer,lattice,2,96.92,2.0,0.0,2.0,20.63,-2.13,False
+2CWQ,v2 (159 crystals),homo-oligomer,lattice,2,172.53,3.0,2.0,5.0,28.98,-2.86,False
+2CWQ,v2 (159 crystals),homo-oligomer,lattice,2,94.43,0.0,0.0,0.0,0.0,-0.35,False
+2CWQ,v2 (159 crystals),homo-oligomer,lattice,2,161.56,1.0,0.0,1.0,6.19,-1.49,False
+2CWQ,v2 (159 crystals),homo-oligomer,biological,2,226.41,2.0,0.0,2.0,8.83,-1.61,True
+2CWQ,v2 (159 crystals),homo-oligomer,biological,1,218.23,2.0,0.0,2.0,9.16,-1.32,True
+2CWQ,v2 (159 crystals),homo-oligomer,biological,1,249.69,4.0,4.0,8.0,32.04,-2.76,True
+2CWQ,v2 (159 crystals),homo-oligomer,lattice,2,110.75,2.0,1.0,3.0,27.09,-3.86,False
+2CWQ,v2 (159 crystals),homo-oligomer,lattice,2,175.64,3.0,1.0,4.0,22.77,-3.03,False
+2CWQ,v2 (159 crystals),homo-oligomer,lattice,2,260.17,1.0,0.0,1.0,3.84,-1.19,False
+2CWQ,v2 (159 crystals),homo-oligomer,biological,1,1263.05,0.0,0.0,0.0,0.0,24.01,True
+2CWQ,v2 (159 crystals),homo-oligomer,biological,2,212.81,2.0,0.0,2.0,9.4,-1.43,True
+2CWQ,v2 (159 crystals),homo-oligomer,biological,1,233.02,12.0,6.0,18.0,77.25,-4.68,True
+2FHZ,v2 (159 crystals),hetero-complex,biological,1,1201.89,26.0,8.0,34.0,28.29,-5.43,True
+2FHZ,v2 (159 crystals),hetero-complex,lattice,1,331.32,3.0,0.0,3.0,9.05,1.42,False
+2FHZ,v2 (159 crystals),hetero-complex,lattice,2,296.52,6.0,0.0,6.0,20.23,-2.27,False
+2FHZ,v2 (159 crystals),hetero-complex,lattice,2,58.6,1.0,0.0,1.0,17.06,0.84,False
+2FHZ,v2 (159 crystals),hetero-complex,lattice,1,78.0,0.0,0.0,0.0,0.0,1.91,False
+2FHZ,v2 (159 crystals),hetero-complex,lattice,2,246.5,3.0,3.0,6.0,24.34,-0.98,False
+2FHZ,v2 (159 crystals),hetero-complex,lattice,2,155.64,2.0,0.0,2.0,12.85,0.33,False
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,100.49,1.0,0.0,1.0,9.95,-3.05,False
+2FJB,v2 (159 crystals),hetero-complex,biological,1,1549.98,32.0,9.0,41.0,26.45,-3.77,True
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,213.75,3.0,0.0,3.0,14.04,-0.69,False
+2FJB,v2 (159 crystals),hetero-complex,biological,1,4330.3,77.0,28.0,105.0,24.25,10.32,True
+2FJB,v2 (159 crystals),hetero-complex,biological,1,4311.85,77.0,29.0,106.0,24.58,7.03,True
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,424.29,5.0,1.0,6.0,14.14,-7.48,False
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,384.32,6.0,0.0,6.0,15.61,-1.84,False
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,98.4,1.0,0.0,1.0,10.16,-2.4,False
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,36.11,0.0,0.0,0.0,0.0,-2.25,False
+2FJB,v2 (159 crystals),hetero-complex,biological,1,814.03,8.0,5.0,13.0,15.97,3.39,True
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,38.43,0.0,0.0,0.0,0.0,-0.72,False
+2FJB,v2 (159 crystals),hetero-complex,biological,1,804.3,8.0,5.0,13.0,16.16,3.4,True
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,153.64,1.0,0.0,1.0,6.51,-2.63,False
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,194.08,1.0,0.0,1.0,5.15,-1.85,False
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,37.29,0.0,0.0,0.0,0.0,-2.14,False
+2FJB,v2 (159 crystals),hetero-complex,lattice,2,391.04,11.0,0.0,11.0,28.13,-2.28,False
+2GK4,v2 (159 crystals),homo-oligomer,biological,1,1508.91,31.0,2.0,33.0,21.87,12.21,True
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,116.17,1.0,0.0,1.0,8.61,-0.54,False
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,153.21,1.0,0.0,1.0,6.53,-0.51,False
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,184.23,5.0,0.0,5.0,27.14,0.41,False
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,366.08,8.0,5.0,13.0,35.51,-6.18,False
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,123.78,0.0,0.0,0.0,0.0,1.04,False
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,43.01,0.0,0.0,0.0,0.0,0.76,False
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,194.48,0.0,0.0,0.0,0.0,3.47,False
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,281.38,0.0,0.0,0.0,0.0,3.81,False
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,156.4,3.0,0.0,3.0,19.18,-2.41,False
+2GK4,v2 (159 crystals),homo-oligomer,lattice,2,604.09,13.0,6.0,19.0,31.45,-3.2,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,2,463.96,7.0,0.0,7.0,15.09,1.43,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,2,426.47,5.0,4.0,9.0,21.1,-4.79,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,2,100.42,0.0,0.0,0.0,0.0,-0.94,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,1,441.52,3.0,2.0,5.0,11.32,-5.91,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,2,190.01,4.0,0.0,4.0,21.05,-0.57,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,2,272.53,3.0,2.0,5.0,18.35,-3.98,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,2,260.99,7.0,0.0,7.0,26.82,-1.25,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,1,166.51,4.0,0.0,4.0,24.02,0.27,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,2,145.07,1.0,0.0,1.0,6.89,-0.54,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,2,194.9,3.0,0.0,3.0,15.39,-1.9,False
+2ICX,v2 (159 crystals),monomer (lattice only),lattice,1,192.19,2.0,2.0,4.0,20.81,-2.91,False
+2IQ5,v2 (159 crystals),homo-oligomer,biological,1,1476.31,19.0,1.0,20.0,13.55,9.61,True
+2IQ5,v2 (159 crystals),homo-oligomer,lattice,2,38.85,0.0,0.0,0.0,0.0,-0.59,False
+2IQ5,v2 (159 crystals),homo-oligomer,lattice,2,382.27,5.0,0.0,5.0,13.08,-4.21,False
+2IQ5,v2 (159 crystals),homo-oligomer,lattice,2,71.57,2.0,0.0,2.0,27.95,-2.69,False
+2IQ5,v2 (159 crystals),homo-oligomer,lattice,2,209.43,3.0,3.0,6.0,28.65,-5.94,False
+2IQ5,v2 (159 crystals),homo-oligomer,biological,2,986.51,4.0,0.0,4.0,4.05,21.25,True
+2IQ5,v2 (159 crystals),homo-oligomer,lattice,2,134.08,2.0,0.0,2.0,14.92,-0.96,False
+2IQ5,v2 (159 crystals),homo-oligomer,lattice,2,72.79,0.0,0.0,0.0,0.0,-0.46,False
+2IQ5,v2 (159 crystals),homo-oligomer,lattice,2,296.87,4.0,1.0,5.0,16.84,0.0,False
+2IQ5,v2 (159 crystals),homo-oligomer,biological,2,151.58,2.0,0.0,2.0,13.19,-3.0,True
+2J71,v2 (159 crystals),homo-oligomer,lattice,1,112.01,0.0,0.0,0.0,0.0,-2.88,False
+2J71,v2 (159 crystals),homo-oligomer,lattice,2,230.95,1.0,1.0,2.0,8.66,1.19,False
+2J71,v2 (159 crystals),homo-oligomer,biological,1,511.9,14.0,12.0,26.0,50.79,-5.87,True
+2J71,v2 (159 crystals),homo-oligomer,lattice,1,483.16,3.0,0.0,3.0,6.21,8.53,False
+2O04,v2 (159 crystals),monomer (lattice only),lattice,2,187.01,0.0,0.0,0.0,0.0,2.45,False
+2O04,v2 (159 crystals),monomer (lattice only),lattice,2,275.89,6.0,0.0,6.0,21.75,2.66,False
+2O04,v2 (159 crystals),monomer (lattice only),lattice,2,354.74,11.0,0.0,11.0,31.01,-0.43,False
+2O04,v2 (159 crystals),monomer (lattice only),lattice,2,74.69,2.0,0.0,2.0,26.78,-2.61,False
+2O04,v2 (159 crystals),monomer (lattice only),lattice,2,301.49,3.0,0.0,3.0,9.95,3.06,False
+2O3F,v2 (159 crystals),monomer (lattice only),lattice,2,465.81,3.0,0.0,3.0,6.44,6.34,False
+2O3F,v2 (159 crystals),monomer (lattice only),lattice,2,218.93,2.0,0.0,2.0,9.14,1.43,False
+2O3F,v2 (159 crystals),monomer (lattice only),lattice,1,545.9,4.0,2.0,6.0,10.99,4.75,False
+2O3F,v2 (159 crystals),monomer (lattice only),lattice,1,444.71,3.0,0.0,3.0,6.75,5.86,False
+2O3F,v2 (159 crystals),monomer (lattice only),lattice,1,550.34,4.0,2.0,6.0,10.9,4.14,False
+2O3F,v2 (159 crystals),monomer (lattice only),lattice,1,457.05,3.0,0.0,3.0,6.56,6.22,False
+2O3F,v2 (159 crystals),monomer (lattice only),lattice,2,239.74,1.0,0.0,1.0,4.17,1.87,False
+2O3F,v2 (159 crystals),monomer (lattice only),lattice,2,225.85,2.0,0.0,2.0,8.86,0.98,False
+2O3F,v2 (159 crystals),monomer (lattice only),lattice,1,544.54,6.0,2.0,8.0,14.69,5.22,False
+2PLW,v2 (159 crystals),monomer (lattice only),lattice,2,596.85,6.0,0.0,6.0,10.05,5.82,False
+2PLW,v2 (159 crystals),monomer (lattice only),lattice,2,470.04,14.0,2.0,16.0,34.04,-1.25,False
+2PLW,v2 (159 crystals),monomer (lattice only),lattice,2,179.54,3.0,0.0,3.0,16.71,-3.23,False
+2PLW,v2 (159 crystals),monomer (lattice only),lattice,2,165.29,2.0,2.0,4.0,24.2,-0.35,False
+2Q5W,v2 (159 crystals),hetero-complex,biological,1,935.9,12.0,4.0,16.0,17.1,4.18,True
+2Q5W,v2 (159 crystals),hetero-complex,lattice,2,480.9,7.0,2.0,9.0,18.71,4.9,False
+2Q5W,v2 (159 crystals),hetero-complex,lattice,2,182.69,2.0,0.0,2.0,10.95,-0.46,False
+2Q5W,v2 (159 crystals),hetero-complex,lattice,2,40.29,0.0,0.0,0.0,0.0,-0.39,False
+2Q5W,v2 (159 crystals),hetero-complex,lattice,2,343.85,5.0,0.0,5.0,14.54,2.06,False
+2Q5W,v2 (159 crystals),hetero-complex,biological,1,1490.5,23.0,4.0,27.0,18.11,-9.72,True
+2Q5W,v2 (159 crystals),hetero-complex,lattice,1,173.47,2.0,0.0,2.0,11.53,0.31,False
+2QJV,v2 (159 crystals),homo-oligomer,lattice,2,454.93,6.0,0.0,6.0,13.19,1.14,False
+2QJV,v2 (159 crystals),homo-oligomer,biological,2,479.45,6.0,2.0,8.0,16.69,2.9,True
+2QJV,v2 (159 crystals),homo-oligomer,biological,1,1194.16,24.0,0.0,25.0,20.1,6.44,True
+2QJV,v2 (159 crystals),homo-oligomer,biological,2,481.19,7.0,2.0,9.0,18.7,2.65,True
+2VLQ,v2 (159 crystals),hetero-complex,lattice,2,44.45,0.0,1.0,1.0,22.5,-0.97,False
+2VLQ,v2 (159 crystals),hetero-complex,lattice,2,193.29,1.0,0.0,1.0,5.17,-3.08,False
+2VLQ,v2 (159 crystals),hetero-complex,lattice,2,315.51,2.0,0.0,2.0,6.34,-2.73,False
+2VLQ,v2 (159 crystals),hetero-complex,biological,1,748.71,17.0,6.0,23.0,30.72,0.52,True
+2VLQ,v2 (159 crystals),hetero-complex,lattice,2,591.04,11.0,1.0,12.0,20.3,0.98,False
+2VLQ,v2 (159 crystals),hetero-complex,lattice,2,359.68,1.0,0.0,1.0,2.78,0.11,False
+2W5T,v2 (159 crystals),monomer (lattice only),lattice,2,171.28,2.0,0.0,2.0,11.68,0.18,False
+2W5T,v2 (159 crystals),monomer (lattice only),lattice,2,290.24,2.0,0.0,2.0,6.89,0.65,False
+2W5T,v2 (159 crystals),monomer (lattice only),lattice,2,339.35,1.0,0.0,1.0,2.95,-1.7,False
+2W5T,v2 (159 crystals),monomer (lattice only),lattice,2,381.68,6.0,0.0,6.0,15.72,1.87,False
+2W5T,v2 (159 crystals),monomer (lattice only),lattice,2,311.7,8.0,3.0,11.0,35.29,-10.38,False
+2WK9,v2 (159 crystals),homo-oligomer,biological,1,3651.8,32.0,8.0,40.0,10.95,38.65,True
+2WK9,v2 (159 crystals),homo-oligomer,lattice,2,452.76,6.0,1.0,7.0,15.46,0.26,False
+2WK9,v2 (159 crystals),homo-oligomer,lattice,2,374.46,2.0,0.0,2.0,5.34,3.3,False
+2WK9,v2 (159 crystals),homo-oligomer,lattice,2,142.38,5.0,0.0,5.0,35.12,-0.42,False
+2WK9,v2 (159 crystals),homo-oligomer,lattice,2,170.4,1.0,0.0,1.0,5.87,-0.22,False
+2WK9,v2 (159 crystals),homo-oligomer,lattice,2,144.69,3.0,0.0,3.0,20.73,0.98,False
+2WK9,v2 (159 crystals),homo-oligomer,lattice,2,328.18,2.0,0.0,2.0,6.09,-3.81,False
+2WK9,v2 (159 crystals),homo-oligomer,lattice,2,216.34,0.0,2.0,2.0,9.24,2.34,False
+2WK9,v2 (159 crystals),homo-oligomer,lattice,1,116.97,0.0,0.0,0.0,0.0,3.46,False
+2WK9,v2 (159 crystals),homo-oligomer,lattice,1,129.41,0.0,0.0,0.0,0.0,2.27,False
+2XMZ,v2 (159 crystals),monomer (lattice only),lattice,2,273.12,7.0,0.0,7.0,25.63,-2.58,False
+2XMZ,v2 (159 crystals),monomer (lattice only),lattice,2,440.8,5.0,4.0,9.0,20.42,-2.71,False
+2XMZ,v2 (159 crystals),monomer (lattice only),lattice,1,319.25,6.0,4.0,10.0,31.32,-8.14,False
+2XMZ,v2 (159 crystals),monomer (lattice only),lattice,2,179.18,0.0,0.0,0.0,0.0,-4.07,False
+2XMZ,v2 (159 crystals),monomer (lattice only),lattice,2,436.39,2.0,3.0,5.0,11.46,4.04,False
+2XMZ,v2 (159 crystals),monomer (lattice only),lattice,1,321.0,9.0,4.0,13.0,40.5,-4.59,False
+2Z51,v2 (159 crystals),homo-oligomer,lattice,1,134.14,2.0,0.0,2.0,14.91,-3.28,False
+2Z51,v2 (159 crystals),homo-oligomer,lattice,1,1102.61,12.0,0.0,12.0,10.88,2.02,False
+2Z51,v2 (159 crystals),homo-oligomer,lattice,2,204.16,0.0,0.0,0.0,0.0,1.43,False
+2Z51,v2 (159 crystals),homo-oligomer,lattice,1,64.0,0.0,0.0,0.0,0.0,1.61,False
+2Z51,v2 (159 crystals),homo-oligomer,biological,1,1265.71,11.0,0.0,13.0,8.69,17.22,True
+2Z51,v2 (159 crystals),homo-oligomer,lattice,1,39.43,0.0,0.0,0.0,0.0,-0.44,False
+2Z51,v2 (159 crystals),homo-oligomer,lattice,1,357.17,12.0,16.0,28.0,78.39,-13.4,False
+2Z8N,v2 (159 crystals),monomer (lattice only),lattice,1,633.42,7.0,5.0,12.0,18.94,-3.04,False
+2Z8N,v2 (159 crystals),monomer (lattice only),lattice,2,281.26,5.0,4.0,9.0,32.0,-3.42,False
+2Z8N,v2 (159 crystals),monomer (lattice only),lattice,2,385.52,8.0,0.0,8.0,20.75,0.66,False
+2Z8N,v2 (159 crystals),monomer (lattice only),lattice,2,278.16,3.0,0.0,3.0,10.79,2.27,False
+2Z8N,v2 (159 crystals),monomer (lattice only),lattice,2,533.68,4.0,4.0,8.0,14.99,4.04,False
+2Z8N,v2 (159 crystals),monomer (lattice only),lattice,2,307.73,5.0,0.0,5.0,16.25,-0.21,False
+2Z8N,v2 (159 crystals),monomer (lattice only),lattice,2,392.21,6.0,0.0,6.0,15.3,0.19,False
+3AFB,v2 (159 crystals),monomer (lattice only),lattice,2,789.52,9.0,3.0,12.0,15.2,2.52,False
+3AFB,v2 (159 crystals),monomer (lattice only),lattice,1,433.58,4.0,0.0,4.0,9.23,3.49,False
+3AFB,v2 (159 crystals),monomer (lattice only),lattice,2,812.39,12.0,5.0,17.0,20.93,-0.68,False
+3AFB,v2 (159 crystals),monomer (lattice only),lattice,2,295.73,4.0,0.0,4.0,13.53,0.73,False
+3AFB,v2 (159 crystals),monomer (lattice only),lattice,2,301.66,5.0,0.0,5.0,16.58,1.51,False
+3DLQ,v2 (159 crystals),hetero-complex,biological,1,833.88,14.0,3.0,17.0,20.39,-3.41,True
+3DLQ,v2 (159 crystals),hetero-complex,lattice,1,282.0,4.0,0.0,4.0,14.18,-1.45,False
+3DLQ,v2 (159 crystals),hetero-complex,lattice,2,310.51,1.0,0.0,1.0,3.22,-6.04,False
+3DLQ,v2 (159 crystals),hetero-complex,lattice,2,259.85,0.0,1.0,1.0,3.85,-4.92,False
+3DLQ,v2 (159 crystals),hetero-complex,lattice,1,648.74,11.0,0.0,11.0,16.96,2.45,False
+3DLQ,v2 (159 crystals),hetero-complex,lattice,2,618.98,13.0,5.0,18.0,29.08,-4.65,False
+3DLQ,v2 (159 crystals),hetero-complex,lattice,2,317.76,6.0,2.0,8.0,25.18,-3.52,False
+3DLQ,v2 (159 crystals),hetero-complex,lattice,2,321.9,7.0,4.0,11.0,34.17,-1.98,False
+3DLQ,v2 (159 crystals),hetero-complex,lattice,1,59.49,1.0,0.0,1.0,16.81,-2.28,False
+3EI6,v2 (159 crystals),homo-oligomer,lattice,2,771.15,12.0,4.0,16.0,20.75,1.42,False
+3EI6,v2 (159 crystals),homo-oligomer,lattice,2,368.83,7.0,4.0,11.0,29.82,0.66,False
+3EI6,v2 (159 crystals),homo-oligomer,biological,1,3768.65,61.0,14.0,75.0,19.9,19.85,True
+3EI6,v2 (159 crystals),homo-oligomer,lattice,2,437.18,12.0,0.0,12.0,27.45,-1.16,False
+3EI6,v2 (159 crystals),homo-oligomer,lattice,1,177.73,4.0,4.0,8.0,45.01,-1.13,False
+3EI6,v2 (159 crystals),homo-oligomer,lattice,2,127.3,1.0,0.0,1.0,7.86,-2.81,False
+3F6F,v2 (159 crystals),homo-oligomer,biological,1,1382.03,10.0,0.0,10.0,7.24,17.59,True
+3F6F,v2 (159 crystals),homo-oligomer,lattice,2,206.3,2.0,0.0,2.0,9.69,-1.3,False
+3F6F,v2 (159 crystals),homo-oligomer,lattice,2,88.59,2.0,4.0,6.0,67.73,-3.86,False
+3F6F,v2 (159 crystals),homo-oligomer,lattice,1,342.14,10.0,8.0,18.0,52.61,-9.83,False
+3F6F,v2 (159 crystals),homo-oligomer,lattice,1,378.74,0.0,0.0,0.0,0.0,1.5,False
+3F6F,v2 (159 crystals),homo-oligomer,lattice,2,127.79,1.0,2.0,3.0,23.48,-3.46,False
+3F9Q,v2 (159 crystals),homo-oligomer,lattice,1,580.32,8.0,4.0,12.0,20.68,-6.56,False
+3F9Q,v2 (159 crystals),homo-oligomer,lattice,1,73.42,2.0,0.0,2.0,27.24,-1.06,False
+3F9Q,v2 (159 crystals),homo-oligomer,lattice,2,171.33,0.0,0.0,0.0,0.0,2.01,False
+3F9Q,v2 (159 crystals),homo-oligomer,lattice,2,225.58,1.0,2.0,3.0,13.3,1.5,False
+3F9Q,v2 (159 crystals),homo-oligomer,biological,1,859.47,4.0,0.0,4.0,4.65,14.56,True
+3F9Q,v2 (159 crystals),homo-oligomer,lattice,1,40.38,3.0,0.0,3.0,74.29,-0.33,False
+3GBG,v2 (159 crystals),monomer (lattice only),lattice,2,462.12,7.0,2.0,9.0,19.48,-0.14,False
+3GBG,v2 (159 crystals),monomer (lattice only),lattice,2,349.16,4.0,0.0,4.0,11.46,1.81,False
+3GBG,v2 (159 crystals),monomer (lattice only),lattice,2,267.67,9.0,3.0,12.0,44.83,-3.53,False
+3GBG,v2 (159 crystals),monomer (lattice only),lattice,2,131.03,2.0,0.0,2.0,15.26,-1.21,False
+3GBG,v2 (159 crystals),monomer (lattice only),lattice,2,138.86,0.0,0.0,0.0,0.0,2.44,False
+3KB0,v2 (159 crystals),homo-oligomer,lattice,2,520.8,10.0,0.0,10.0,19.2,-2.03,False
+3KB0,v2 (159 crystals),homo-oligomer,biological,1,668.07,8.0,4.0,12.0,17.96,6.2,True
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,170.1,1.0,0.0,1.0,5.88,0.87,False
+3LUS,v2 (159 crystals),homo-oligomer,biological,1,3439.88,69.0,0.0,69.0,20.06,42.55,True
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,123.8,1.0,0.0,1.0,8.08,-0.28,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,180.91,6.0,0.0,6.0,33.17,-1.87,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,93.18,0.0,0.0,0.0,0.0,1.8,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,708.0,5.0,4.0,9.0,12.71,5.35,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,225.1,5.0,0.0,5.0,22.21,1.88,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,130.64,3.0,2.0,5.0,38.27,-0.54,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,183.55,0.0,0.0,0.0,0.0,3.92,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,103.52,1.0,0.0,1.0,9.66,1.77,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,214.13,3.0,0.0,3.0,14.01,-3.22,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,49.28,1.0,0.0,1.0,20.29,-1.24,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,131.48,1.0,1.0,2.0,15.21,-1.88,False
+3LUS,v2 (159 crystals),homo-oligomer,lattice,2,72.78,0.0,0.0,0.0,0.0,-1.11,False
+3N4I,v2 (159 crystals),hetero-complex,lattice,2,100.94,1.0,0.0,1.0,9.91,0.12,False
+3N4I,v2 (159 crystals),hetero-complex,lattice,2,488.42,11.0,5.0,16.0,32.76,-6.42,False
+3N4I,v2 (159 crystals),hetero-complex,lattice,2,464.63,3.0,0.0,3.0,6.46,3.3,False
+3N4I,v2 (159 crystals),hetero-complex,biological,1,1287.71,28.0,7.0,35.0,27.18,-4.46,True
+3NTK,v2 (159 crystals),monomer (lattice only),lattice,2,735.36,9.0,2.0,11.0,14.96,-3.7,False
+3NTK,v2 (159 crystals),monomer (lattice only),lattice,2,36.89,1.0,0.0,1.0,27.11,-1.65,False
+3NTK,v2 (159 crystals),monomer (lattice only),lattice,1,561.69,10.0,1.0,11.0,19.58,-0.35,False
+3NTK,v2 (159 crystals),monomer (lattice only),lattice,1,349.23,4.0,0.0,4.0,11.45,-2.47,False
+3NTK,v2 (159 crystals),monomer (lattice only),lattice,2,328.48,2.0,0.0,2.0,6.09,2.79,False
+3NTK,v2 (159 crystals),monomer (lattice only),lattice,2,720.71,8.0,2.0,10.0,13.88,-1.95,False
+3NTK,v2 (159 crystals),monomer (lattice only),lattice,1,242.75,2.0,0.0,2.0,8.24,2.89,False
+3NWC,v2 (159 crystals),homo-oligomer,biological,1,1866.63,35.0,16.0,51.0,27.32,-14.32,True
+3NWC,v2 (159 crystals),homo-oligomer,lattice,2,93.52,1.0,1.0,2.0,21.39,-2.07,False
+3NWC,v2 (159 crystals),homo-oligomer,lattice,1,390.49,9.0,0.0,9.0,23.05,1.28,False
+3NWC,v2 (159 crystals),homo-oligomer,lattice,1,1513.88,18.0,0.0,18.0,11.89,5.82,False
+3NWC,v2 (159 crystals),homo-oligomer,lattice,2,383.68,9.0,0.0,9.0,23.46,-11.58,False
+3NWC,v2 (159 crystals),homo-oligomer,lattice,2,167.63,2.0,1.0,3.0,17.9,-0.92,False
+3NWC,v2 (159 crystals),homo-oligomer,lattice,2,270.03,4.0,2.0,6.0,22.22,-3.51,False
+3NWC,v2 (159 crystals),homo-oligomer,biological,1,1898.9,35.0,18.0,53.0,27.91,-15.1,True
+3NWC,v2 (159 crystals),homo-oligomer,lattice,2,90.27,0.0,0.0,0.0,0.0,-1.05,False
+3NWC,v2 (159 crystals),homo-oligomer,lattice,2,329.44,3.0,1.0,4.0,12.14,2.2,False
+3NWC,v2 (159 crystals),homo-oligomer,lattice,2,63.43,2.0,1.0,3.0,47.3,-3.65,False
+3NWC,v2 (159 crystals),homo-oligomer,lattice,1,183.2,3.0,0.0,3.0,16.38,0.87,False
+3OBH,v2 (159 crystals),homo-oligomer,biological,1,860.33,5.0,2.0,7.0,8.14,14.4,True
+3OBH,v2 (159 crystals),homo-oligomer,lattice,2,137.74,1.0,0.0,1.0,7.26,-0.76,False
+3OBH,v2 (159 crystals),homo-oligomer,lattice,2,278.91,10.0,0.0,10.0,35.85,-0.47,False
+3OBH,v2 (159 crystals),homo-oligomer,lattice,2,147.17,4.0,0.0,4.0,27.18,-1.27,False
+3OBH,v2 (159 crystals),homo-oligomer,lattice,2,305.48,8.0,0.0,8.0,26.19,-0.17,False
+3Q11,v2 (159 crystals),homo-oligomer,lattice,2,192.51,0.0,0.0,0.0,0.0,-0.35,False
+3Q11,v2 (159 crystals),homo-oligomer,lattice,2,47.06,0.0,0.0,0.0,0.0,0.51,False
+3Q11,v2 (159 crystals),homo-oligomer,lattice,2,434.22,5.0,5.0,10.0,23.03,-6.79,False
+3Q11,v2 (159 crystals),homo-oligomer,biological,1,2827.37,63.0,16.0,79.0,27.94,5.25,True
+3Q11,v2 (159 crystals),homo-oligomer,lattice,2,436.45,8.0,2.0,10.0,22.91,1.38,False
+3QFM,v2 (159 crystals),homo-oligomer,lattice,2,481.22,10.0,0.0,10.0,20.78,-5.87,False
+3QFM,v2 (159 crystals),homo-oligomer,lattice,2,421.35,8.0,5.0,13.0,30.85,-7.93,False
+3QFM,v2 (159 crystals),homo-oligomer,lattice,2,164.2,1.0,0.0,1.0,6.09,-3.28,False
+3QFM,v2 (159 crystals),homo-oligomer,biological,1,1653.13,33.0,16.0,49.0,29.64,-4.21,True
+3QFM,v2 (159 crystals),homo-oligomer,lattice,2,26.97,0.0,0.0,0.0,0.0,0.12,False
+3S9D,v2 (159 crystals),hetero-complex,biological,1,860.99,13.0,3.0,16.0,18.58,4.64,True
+3S9D,v2 (159 crystals),hetero-complex,lattice,2,365.66,3.0,0.0,3.0,8.2,3.89,False
+3S9D,v2 (159 crystals),hetero-complex,lattice,2,375.32,3.0,1.0,4.0,10.66,3.18,False
+3S9D,v2 (159 crystals),hetero-complex,lattice,2,209.78,0.0,1.0,1.0,4.77,2.56,False
+3S9D,v2 (159 crystals),hetero-complex,lattice,2,194.79,3.0,0.0,3.0,15.4,2.72,False
+3S9D,v2 (159 crystals),hetero-complex,biological,1,887.11,11.0,4.0,15.0,16.91,2.88,True
+3S9D,v2 (159 crystals),hetero-complex,lattice,1,459.09,1.0,0.0,1.0,2.18,4.94,False
+3S9D,v2 (159 crystals),hetero-complex,lattice,2,416.31,3.0,0.0,3.0,7.21,3.36,False
+3S9D,v2 (159 crystals),hetero-complex,lattice,2,237.64,3.0,0.0,3.0,12.62,2.67,False
+3S9D,v2 (159 crystals),hetero-complex,lattice,2,215.9,1.0,2.0,3.0,13.9,4.11,False
+3S9D,v2 (159 crystals),hetero-complex,lattice,2,138.82,0.0,0.0,0.0,0.0,1.33,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,1,323.8,8.0,4.0,12.0,37.06,-1.55,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,182.01,0.0,0.0,0.0,0.0,1.47,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,88.57,0.0,0.0,0.0,0.0,0.81,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,347.22,5.0,0.0,5.0,14.4,-0.11,False
+3SDE,v2 (159 crystals),hetero-complex,biological,1,4364.36,75.0,19.0,94.0,21.54,21.46,True
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,372.03,1.0,0.0,1.0,2.69,2.28,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,104.6,3.0,2.0,5.0,47.8,-4.48,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,159.31,2.0,1.0,3.0,18.83,-2.13,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,32.82,0.0,0.0,0.0,0.0,0.24,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,129.12,4.0,1.0,5.0,38.72,-3.7,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,1,990.84,10.0,0.0,10.0,10.09,-3.04,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,138.71,2.0,2.0,4.0,28.84,-2.56,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,32.84,0.0,0.0,0.0,0.0,0.2,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,267.69,6.0,3.0,9.0,33.62,-1.26,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,2,117.8,0.0,1.0,1.0,8.49,-2.89,False
+3SDE,v2 (159 crystals),hetero-complex,lattice,1,138.47,0.0,0.0,0.0,0.0,-0.18,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,2,182.25,2.0,0.0,2.0,10.97,1.34,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,2,270.12,3.0,0.0,3.0,11.11,-3.1,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,2,165.94,3.0,0.0,3.0,18.08,0.2,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,1,307.09,4.0,4.0,8.0,26.05,-7.27,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,2,352.87,5.0,5.0,10.0,28.34,-6.54,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,2,273.03,3.0,0.0,3.0,10.99,-2.97,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,1,89.51,2.0,2.0,4.0,44.69,-3.0,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,2,102.47,1.0,1.0,2.0,19.52,-2.72,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,1,477.42,6.0,0.0,6.0,12.57,-3.48,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,2,45.56,1.0,1.0,2.0,43.9,-2.64,False
+3UJ7,v2 (159 crystals),monomer (lattice only),lattice,1,367.74,5.0,0.0,5.0,13.6,-0.81,False
+3V68,v2 (159 crystals),monomer (lattice only),lattice,2,555.03,12.0,4.0,16.0,28.83,-9.47,False
+3V68,v2 (159 crystals),monomer (lattice only),lattice,2,231.24,2.0,5.0,7.0,30.27,-6.24,False
+3V68,v2 (159 crystals),monomer (lattice only),lattice,2,507.79,9.0,3.0,12.0,23.63,-4.61,False
+3V68,v2 (159 crystals),monomer (lattice only),lattice,2,388.6,10.0,4.0,14.0,36.03,-7.6,False
+4CEX,v2 (159 crystals),hetero-complex,biological,2,2148.94,40.0,14.0,54.0,25.13,12.8,True
+4CEX,v2 (159 crystals),hetero-complex,lattice,1,379.88,4.0,0.0,4.0,10.53,-1.62,False
+4CEX,v2 (159 crystals),hetero-complex,lattice,1,112.71,3.0,0.0,3.0,26.62,-1.14,False
+4CEX,v2 (159 crystals),hetero-complex,lattice,1,60.68,0.0,0.0,0.0,0.0,1.0,False
+4CEX,v2 (159 crystals),hetero-complex,biological,2,1457.16,31.0,9.0,40.0,27.45,2.24,True
+4CEX,v2 (159 crystals),hetero-complex,biological,1,883.26,14.0,6.0,20.0,22.64,2.69,True
+4CEX,v2 (159 crystals),hetero-complex,biological,2,637.99,12.0,13.0,25.0,39.19,0.05,True
+4CEX,v2 (159 crystals),hetero-complex,biological,2,847.71,13.0,9.0,22.0,25.95,-3.72,True
+4CEX,v2 (159 crystals),hetero-complex,biological,1,1773.52,33.0,8.0,41.0,23.12,6.43,True
+4CEX,v2 (159 crystals),hetero-complex,lattice,2,249.04,4.0,2.0,6.0,24.09,-2.51,False
+4CEX,v2 (159 crystals),hetero-complex,lattice,2,147.39,1.0,1.0,2.0,13.57,0.22,False
+4CEX,v2 (159 crystals),hetero-complex,lattice,1,71.94,0.0,0.0,0.0,0.0,0.4,False
+4CEX,v2 (159 crystals),hetero-complex,lattice,2,183.4,2.0,0.0,2.0,10.9,0.45,False
+4CEX,v2 (159 crystals),hetero-complex,biological,1,203.5,5.0,0.0,5.0,24.57,1.14,True
+4CEX,v2 (159 crystals),hetero-complex,lattice,1,156.27,6.0,0.0,6.0,38.4,-2.4,False
+4CXP,v2 (159 crystals),monomer (lattice only),lattice,2,38.82,1.0,0.0,1.0,25.76,0.01,False
+4CXP,v2 (159 crystals),monomer (lattice only),lattice,2,251.9,6.0,1.0,7.0,27.79,1.96,False
+4CXP,v2 (159 crystals),monomer (lattice only),lattice,2,561.46,9.0,9.0,18.0,32.06,-3.32,False
+4CZU,v2 (159 crystals),homo-oligomer,biological,1,1486.5,16.0,3.0,20.0,12.78,4.76,True
+4CZU,v2 (159 crystals),homo-oligomer,lattice,2,65.14,0.0,0.0,0.0,0.0,0.97,False
+4CZU,v2 (159 crystals),homo-oligomer,biological,1,1490.87,16.0,3.0,20.0,12.74,5.24,True
+4CZU,v2 (159 crystals),homo-oligomer,lattice,2,669.87,14.0,0.0,14.0,20.9,1.64,False
+4CZU,v2 (159 crystals),homo-oligomer,lattice,1,998.33,18.0,4.0,22.0,22.04,-2.65,False
+4CZU,v2 (159 crystals),homo-oligomer,lattice,2,415.56,7.0,1.0,8.0,19.25,-6.84,False
+4CZU,v2 (159 crystals),homo-oligomer,lattice,2,588.86,9.0,5.0,14.0,23.77,-10.03,False
+4CZU,v2 (159 crystals),homo-oligomer,lattice,2,534.84,10.0,1.0,11.0,20.57,-1.35,False
+4CZU,v2 (159 crystals),homo-oligomer,lattice,2,174.82,2.0,0.0,2.0,11.44,-0.74,False
+4CZU,v2 (159 crystals),homo-oligomer,lattice,2,58.13,0.0,0.0,0.0,0.0,-1.54,False
+4CZU,v2 (159 crystals),homo-oligomer,lattice,2,237.93,0.0,0.0,0.0,0.0,0.51,False
+4CZU,v2 (159 crystals),homo-oligomer,lattice,2,429.56,6.0,2.0,8.0,18.62,-1.81,False
+4D71,v2 (159 crystals),monomer (lattice only),lattice,2,424.3,3.0,0.0,3.0,7.07,-1.49,False
+4D71,v2 (159 crystals),monomer (lattice only),lattice,2,299.05,3.0,0.0,3.0,10.03,-0.74,False
+4D71,v2 (159 crystals),monomer (lattice only),lattice,1,63.19,1.0,0.0,1.0,15.82,-2.08,False
+4D71,v2 (159 crystals),monomer (lattice only),lattice,1,137.62,0.0,0.0,0.0,0.0,0.95,False
+4D71,v2 (159 crystals),monomer (lattice only),lattice,1,288.16,2.0,0.0,2.0,6.94,-1.79,False
+4DZ8,v2 (159 crystals),hetero-complex,lattice,2,472.5,5.0,5.0,10.0,21.16,-2.57,False
+4DZ8,v2 (159 crystals),hetero-complex,biological,1,1020.82,8.0,5.0,13.0,12.73,3.95,True
+4DZ8,v2 (159 crystals),hetero-complex,lattice,2,89.24,1.0,0.0,1.0,11.21,-0.97,False
+4DZ8,v2 (159 crystals),hetero-complex,lattice,2,321.0,5.0,2.0,7.0,21.81,-0.34,False
+4DZ8,v2 (159 crystals),hetero-complex,lattice,2,283.76,8.0,0.0,8.0,28.19,-2.23,False
+4DZ8,v2 (159 crystals),hetero-complex,lattice,2,189.03,2.0,1.0,3.0,15.87,0.01,False
+4EQ9,v2 (159 crystals),monomer (lattice only),lattice,2,177.92,1.0,0.0,1.0,5.62,-1.19,False
+4EQ9,v2 (159 crystals),monomer (lattice only),lattice,2,576.03,10.0,3.0,13.0,22.57,-6.42,False
+4EQ9,v2 (159 crystals),monomer (lattice only),lattice,2,320.3,4.0,4.0,8.0,24.98,-4.42,False
+4EQ9,v2 (159 crystals),monomer (lattice only),lattice,2,61.59,1.0,1.0,2.0,32.47,-3.37,False
+4EYS,v2 (159 crystals),monomer (lattice only),lattice,1,574.07,6.0,2.0,8.0,13.94,5.52,False
+4EYS,v2 (159 crystals),monomer (lattice only),lattice,2,621.1,13.0,4.0,17.0,27.37,-3.81,False
+4EYS,v2 (159 crystals),monomer (lattice only),lattice,1,509.21,10.0,0.0,10.0,19.64,-11.57,False
+4FTF,v2 (159 crystals),monomer (lattice only),lattice,2,254.87,3.0,0.0,3.0,11.77,-0.56,False
+4FTF,v2 (159 crystals),monomer (lattice only),lattice,2,675.64,13.0,0.0,13.0,19.24,0.35,False
+4FTF,v2 (159 crystals),monomer (lattice only),lattice,2,127.49,2.0,0.0,2.0,15.69,-0.36,False
+4FTF,v2 (159 crystals),monomer (lattice only),lattice,1,635.97,1.0,0.0,1.0,1.57,-1.81,False
+4HHX,v2 (159 crystals),monomer (lattice only),lattice,2,511.75,7.0,0.0,7.0,13.68,5.06,False
+4HHX,v2 (159 crystals),monomer (lattice only),lattice,2,67.02,1.0,0.0,1.0,14.92,-0.35,False
+4HHX,v2 (159 crystals),monomer (lattice only),lattice,1,233.27,2.0,6.0,8.0,34.29,0.3,False
+4HHX,v2 (159 crystals),monomer (lattice only),lattice,1,457.14,4.0,0.0,4.0,8.75,1.01,False
+4HHX,v2 (159 crystals),monomer (lattice only),lattice,2,76.4,1.0,0.0,1.0,13.09,-3.52,False
+4JDE,v2 (159 crystals),hetero-complex,lattice,2,426.22,8.0,0.0,8.0,18.77,1.48,False
+4JDE,v2 (159 crystals),hetero-complex,lattice,2,49.21,2.0,1.0,3.0,60.96,-2.41,False
+4JDE,v2 (159 crystals),hetero-complex,lattice,2,366.57,2.0,0.0,2.0,5.46,4.45,False
+4JDE,v2 (159 crystals),hetero-complex,biological,1,1048.73,18.0,2.0,20.0,19.07,2.85,True
+4JIV,v2 (159 crystals),hetero-complex,biological,1,3540.23,107.0,4.0,111.0,31.35,20.71,True
+4JIV,v2 (159 crystals),hetero-complex,biological,1,3586.66,107.0,6.0,113.0,31.51,18.05,True
+4JIV,v2 (159 crystals),hetero-complex,biological,1,3628.46,110.0,8.0,118.0,32.52,16.95,True
+4JIV,v2 (159 crystals),hetero-complex,biological,1,271.8,6.0,0.0,6.0,22.07,2.7,True
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,42.26,0.0,0.0,0.0,0.0,0.44,False
+4JIV,v2 (159 crystals),hetero-complex,biological,1,263.61,6.0,0.0,6.0,22.76,1.7,True
+4JIV,v2 (159 crystals),hetero-complex,biological,1,273.32,5.0,0.0,5.0,18.29,2.35,True
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,42.74,1.0,0.0,1.0,23.4,-0.22,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,100.49,2.0,0.0,2.0,19.9,-1.93,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,139.08,3.0,0.0,3.0,21.57,-0.36,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,1,125.62,2.0,0.0,2.0,15.92,-2.3,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,1,55.66,0.0,0.0,0.0,0.0,1.19,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,98.98,4.0,0.0,4.0,40.41,-0.12,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,102.25,0.0,0.0,0.0,0.0,0.95,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,105.7,2.0,0.0,2.0,18.92,-0.91,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,53.24,0.0,0.0,0.0,0.0,-1.9,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,1,142.48,6.0,2.0,8.0,56.15,-2.31,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,1,65.75,0.0,0.0,0.0,0.0,1.33,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,108.94,1.0,1.0,2.0,18.36,-2.15,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,1,174.98,5.0,0.0,5.0,28.58,-3.61,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,1,212.96,4.0,0.0,4.0,18.78,-3.2,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,76.79,1.0,0.0,1.0,13.02,0.37,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,83.55,0.0,1.0,1.0,11.97,-1.1,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,1,77.21,0.0,0.0,0.0,0.0,-0.69,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,2,64.64,0.0,0.0,0.0,0.0,1.3,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,1,63.57,0.0,0.0,0.0,0.0,0.62,False
+4JIV,v2 (159 crystals),hetero-complex,lattice,1,137.95,3.0,0.0,3.0,21.75,-2.75,False
+4OFG,v2 (159 crystals),monomer (lattice only),lattice,2,227.93,4.0,1.0,5.0,21.94,-2.42,False
+4OFG,v2 (159 crystals),monomer (lattice only),lattice,1,943.66,14.0,8.0,22.0,23.31,-6.86,False
+4OFG,v2 (159 crystals),monomer (lattice only),lattice,1,607.4,27.0,2.0,29.0,47.74,-11.06,False
+4OFG,v2 (159 crystals),monomer (lattice only),lattice,2,257.68,5.0,3.0,8.0,31.05,-4.2,False
+4R5T,v2 (159 crystals),monomer (lattice only),lattice,2,642.27,15.0,2.0,17.0,26.47,-3.99,False
+4R5T,v2 (159 crystals),monomer (lattice only),lattice,2,233.53,0.0,0.0,0.0,0.0,2.32,False
+4R5T,v2 (159 crystals),monomer (lattice only),lattice,2,305.37,1.0,0.0,1.0,3.27,0.82,False
+4R5T,v2 (159 crystals),monomer (lattice only),lattice,2,253.59,5.0,2.0,7.0,27.6,-2.84,False
+5A2R,v2 (159 crystals),monomer (lattice only),lattice,2,554.32,6.0,3.0,9.0,16.24,-5.83,False
+5A2R,v2 (159 crystals),monomer (lattice only),lattice,2,674.33,13.0,8.0,21.0,31.14,-9.48,False
+5A2R,v2 (159 crystals),monomer (lattice only),lattice,2,37.13,0.0,0.0,0.0,0.0,-1.33,False
+5B3G,v2 (159 crystals),hetero-complex,lattice,2,341.22,4.0,2.0,6.0,17.58,-5.22,False
+5B3G,v2 (159 crystals),hetero-complex,lattice,2,469.52,10.0,0.0,10.0,21.3,-3.07,False
+5B3G,v2 (159 crystals),hetero-complex,biological,1,2029.63,29.0,11.0,40.0,19.71,12.71,True
+5B3G,v2 (159 crystals),hetero-complex,lattice,2,587.78,8.0,0.0,8.0,13.61,7.09,False
+5B3G,v2 (159 crystals),hetero-complex,lattice,2,68.37,1.0,0.0,1.0,14.63,-0.54,False
+5B3G,v2 (159 crystals),hetero-complex,lattice,2,74.3,0.0,0.0,0.0,0.0,1.34,False
+5B3G,v2 (159 crystals),hetero-complex,lattice,2,182.9,3.0,7.0,10.0,54.67,-6.81,False
+5B3G,v2 (159 crystals),hetero-complex,lattice,2,171.96,1.0,2.0,3.0,17.45,-2.09,False
+5D1M,v2 (159 crystals),hetero-complex,biological,1,1512.63,19.0,1.0,20.0,13.22,3.11,True
+5D1M,v2 (159 crystals),hetero-complex,lattice,1,332.64,4.0,0.0,4.0,12.02,1.9,False
+5D1M,v2 (159 crystals),hetero-complex,lattice,2,328.87,5.0,0.0,5.0,15.2,-2.97,False
+5D1M,v2 (159 crystals),hetero-complex,lattice,2,114.92,1.0,0.0,1.0,8.7,-1.1,False
+5D1M,v2 (159 crystals),hetero-complex,lattice,2,354.07,4.0,1.0,5.0,14.12,-3.76,False
+5D1M,v2 (159 crystals),hetero-complex,lattice,1,211.09,0.0,0.0,0.0,0.0,-1.76,False
+5D1M,v2 (159 crystals),hetero-complex,lattice,2,167.38,3.0,1.0,4.0,23.9,-0.7,False
+5D1M,v2 (159 crystals),hetero-complex,lattice,2,57.94,3.0,0.0,3.0,51.77,-2.06,False
+5DNL,v2 (159 crystals),homo-oligomer,biological,1,608.54,6.0,0.0,6.0,9.86,0.17,True
+5DNL,v2 (159 crystals),homo-oligomer,biological,2,719.51,8.0,3.0,11.0,15.29,0.96,True
+5DNL,v2 (159 crystals),homo-oligomer,biological,2,466.65,10.0,9.0,19.0,40.72,-2.84,True
+5DNL,v2 (159 crystals),homo-oligomer,biological,1,724.47,8.0,3.0,11.0,15.18,1.29,True
+5DNL,v2 (159 crystals),homo-oligomer,biological,1,474.17,10.0,8.0,18.0,37.96,-2.89,True
+5DNL,v2 (159 crystals),homo-oligomer,biological,2,723.42,8.0,3.0,11.0,15.21,1.07,True
+5DNL,v2 (159 crystals),homo-oligomer,biological,1,608.5,6.0,0.0,6.0,9.86,0.07,True
+5DNL,v2 (159 crystals),homo-oligomer,biological,2,474.43,11.0,8.0,19.0,40.05,-3.0,True
+5DNL,v2 (159 crystals),homo-oligomer,lattice,1,367.42,6.0,2.0,8.0,21.77,-6.67,False
+5QUB,v2 (159 crystals),monomer (lattice only),lattice,2,109.55,0.0,0.0,0.0,0.0,-2.43,False
+5QUB,v2 (159 crystals),monomer (lattice only),lattice,2,555.23,12.0,5.0,17.0,30.62,-5.62,False
+5QUB,v2 (159 crystals),monomer (lattice only),lattice,2,448.85,6.0,2.0,8.0,17.82,2.96,False
+5QUB,v2 (159 crystals),monomer (lattice only),lattice,2,242.61,3.0,0.0,3.0,12.37,0.32,False
+5QUB,v2 (159 crystals),monomer (lattice only),lattice,1,691.57,4.0,2.0,6.0,8.68,8.88,False
+5T88,v2 (159 crystals),monomer (lattice only),lattice,2,237.64,1.0,0.0,1.0,4.21,-4.3,False
+5T88,v2 (159 crystals),monomer (lattice only),lattice,1,432.17,3.0,2.0,5.0,11.57,-2.23,False
+5T88,v2 (159 crystals),monomer (lattice only),lattice,2,449.91,1.0,0.0,1.0,2.22,-3.87,False
+5T88,v2 (159 crystals),monomer (lattice only),lattice,2,1035.15,22.0,7.0,29.0,28.02,-5.85,False
+5T88,v2 (159 crystals),monomer (lattice only),lattice,2,653.49,13.0,1.0,14.0,21.42,-7.73,False
+5T88,v2 (159 crystals),monomer (lattice only),lattice,2,964.77,19.0,5.0,24.0,24.88,-4.04,False
+5T88,v2 (159 crystals),monomer (lattice only),lattice,2,570.69,8.0,4.0,12.0,21.03,-12.21,False
+5T88,v2 (159 crystals),monomer (lattice only),lattice,2,504.82,10.0,2.0,12.0,23.77,-7.96,False
+5T88,v2 (159 crystals),monomer (lattice only),lattice,2,425.1,3.0,3.0,6.0,14.11,-6.0,False
+6FKG,v2 (159 crystals),hetero-complex,lattice,2,428.19,6.0,5.0,11.0,25.69,-4.07,False
+6FKG,v2 (159 crystals),hetero-complex,biological,1,1342.24,23.0,11.0,34.0,25.33,-1.75,True
+6FKG,v2 (159 crystals),hetero-complex,biological,1,393.21,5.0,0.0,5.0,12.72,-6.26,True
+6FKG,v2 (159 crystals),hetero-complex,lattice,2,98.53,2.0,0.0,2.0,20.3,-2.96,False
+6FKG,v2 (159 crystals),hetero-complex,biological,1,1330.67,19.0,12.0,31.0,23.3,-2.68,True
+6FKG,v2 (159 crystals),hetero-complex,lattice,2,207.7,1.0,1.0,2.0,9.63,-4.09,False
+6FKG,v2 (159 crystals),hetero-complex,biological,1,574.01,6.0,2.0,8.0,13.94,3.94,True
+6FKG,v2 (159 crystals),hetero-complex,biological,1,577.81,6.0,0.0,6.0,10.38,4.38,True
+6FKG,v2 (159 crystals),hetero-complex,lattice,2,51.66,4.0,0.0,4.0,77.42,-1.73,False
+6FKG,v2 (159 crystals),hetero-complex,biological,2,382.64,9.0,8.0,17.0,44.43,-2.71,True
+6FKG,v2 (159 crystals),hetero-complex,biological,2,374.82,8.0,4.0,12.0,32.02,-2.58,True
+6IXX,v2 (159 crystals),hetero-complex,lattice,2,317.33,3.0,2.0,5.0,15.76,1.12,False
+6IXX,v2 (159 crystals),hetero-complex,lattice,2,177.41,2.0,0.0,2.0,11.27,-2.82,False
+6IXX,v2 (159 crystals),hetero-complex,lattice,2,117.36,1.0,1.0,2.0,17.04,-1.75,False
+6IXX,v2 (159 crystals),hetero-complex,lattice,2,315.19,2.0,3.0,5.0,15.86,0.19,False
+6IXX,v2 (159 crystals),hetero-complex,biological,1,1076.29,21.0,1.0,22.0,20.44,0.13,True
+6IXX,v2 (159 crystals),hetero-complex,lattice,2,42.8,0.0,1.0,1.0,23.36,-1.09,False
+6IXX,v2 (159 crystals),hetero-complex,lattice,2,180.72,1.0,0.0,1.0,5.53,1.44,False
+6IXX,v2 (159 crystals),hetero-complex,lattice,2,387.49,3.0,0.0,3.0,7.74,-1.21,False
+6IXX,v2 (159 crystals),hetero-complex,lattice,2,125.33,3.0,0.0,3.0,23.94,0.71,False
+6M5M,v2 (159 crystals),hetero-complex,lattice,2,244.89,3.0,2.0,5.0,20.42,-3.19,False
+6M5M,v2 (159 crystals),hetero-complex,biological,1,345.92,3.0,3.0,8.0,17.34,2.65,True
+6M5M,v2 (159 crystals),hetero-complex,lattice,2,471.41,11.0,4.0,15.0,31.82,-2.77,False
+6ONB,v2 (159 crystals),hetero-complex,lattice,1,533.73,4.0,0.0,4.0,7.49,2.58,False
+6ONB,v2 (159 crystals),hetero-complex,biological,1,905.03,14.0,3.0,17.0,18.78,0.42,True
+6ONB,v2 (159 crystals),hetero-complex,lattice,1,289.17,4.0,2.0,6.0,20.75,0.24,False
+6ONB,v2 (159 crystals),hetero-complex,lattice,1,170.43,0.0,0.0,0.0,0.0,-8.03,False
+6ONB,v2 (159 crystals),hetero-complex,lattice,1,118.24,1.0,2.0,3.0,25.37,-2.0,False
+6ONB,v2 (159 crystals),hetero-complex,biological,1,898.16,17.0,5.0,22.0,24.49,-3.71,True
+6ONB,v2 (159 crystals),hetero-complex,lattice,1,120.63,1.0,2.0,3.0,24.87,-1.85,False
+6ONB,v2 (159 crystals),hetero-complex,lattice,2,612.23,9.0,0.0,9.0,14.7,3.12,False
+6ONB,v2 (159 crystals),hetero-complex,lattice,1,460.18,12.0,0.0,12.0,26.08,-1.89,False
+6ONB,v2 (159 crystals),hetero-complex,lattice,1,376.97,11.0,4.0,15.0,39.79,-9.97,False
+6ONB,v2 (159 crystals),hetero-complex,lattice,1,285.67,5.0,2.0,7.0,24.5,-1.81,False
+6ONB,v2 (159 crystals),hetero-complex,lattice,2,27.48,0.0,0.0,0.0,0.0,-1.57,False
+6OVN,v2 (159 crystals),hetero-complex,biological,1,2117.48,23.0,6.0,30.0,13.7,22.02,True
+6OVN,v2 (159 crystals),hetero-complex,lattice,2,378.21,4.0,0.0,4.0,10.58,-1.9,False
+6OVN,v2 (159 crystals),hetero-complex,lattice,2,654.74,8.0,0.0,8.0,12.22,1.33,False
+6OVN,v2 (159 crystals),hetero-complex,lattice,2,56.9,0.0,0.0,0.0,0.0,0.08,False
+6OVN,v2 (159 crystals),hetero-complex,lattice,2,471.17,9.0,0.0,9.0,19.1,1.53,False
+6OVN,v2 (159 crystals),hetero-complex,lattice,2,129.96,0.0,0.0,0.0,0.0,2.73,False
+6OVN,v2 (159 crystals),hetero-complex,lattice,2,184.15,3.0,0.0,3.0,16.29,2.05,False
+6YQ8,v2 (159 crystals),hetero-complex,biological,1,1571.48,14.0,8.0,22.0,14.0,18.11,True
+6YQ8,v2 (159 crystals),hetero-complex,lattice,2,154.38,4.0,0.0,4.0,25.91,-0.89,False
+6YQ8,v2 (159 crystals),hetero-complex,lattice,2,166.49,3.0,0.0,3.0,18.02,1.65,False
+6YQ8,v2 (159 crystals),hetero-complex,lattice,2,555.63,6.0,1.0,7.0,12.6,2.07,False
+6YQ8,v2 (159 crystals),hetero-complex,lattice,2,115.23,3.0,0.0,3.0,26.04,0.14,False
+7AE2,v2 (159 crystals),hetero-complex,lattice,2,168.6,0.0,0.0,0.0,0.0,-0.01,False
+7AE2,v2 (159 crystals),hetero-complex,lattice,2,201.07,0.0,0.0,0.0,0.0,1.66,False
+7AE2,v2 (159 crystals),hetero-complex,biological,1,828.11,11.0,8.0,19.0,22.94,1.51,True
+7AE2,v2 (159 crystals),hetero-complex,lattice,2,130.72,1.0,0.0,1.0,7.65,0.94,False
+7AE2,v2 (159 crystals),hetero-complex,biological,2,640.65,4.0,0.0,4.0,6.24,5.41,True
+7AE2,v2 (159 crystals),hetero-complex,lattice,1,253.11,7.0,0.0,7.0,27.66,-5.38,False
+7AE2,v2 (159 crystals),hetero-complex,lattice,1,33.36,1.0,0.0,1.0,29.98,-1.1,False
+7AE2,v2 (159 crystals),hetero-complex,lattice,1,274.15,7.0,0.0,7.0,25.53,-1.02,False
+7AE2,v2 (159 crystals),hetero-complex,biological,1,1021.54,19.0,8.0,27.0,26.43,-7.02,True
+7B0W,v2 (159 crystals),hetero-complex,lattice,1,244.97,5.0,3.0,8.0,32.66,-1.4,False
+7B0W,v2 (159 crystals),hetero-complex,lattice,2,94.77,5.0,0.0,5.0,52.76,-3.93,False
+7B0W,v2 (159 crystals),hetero-complex,lattice,1,187.21,4.0,0.0,4.0,21.37,-1.75,False
+7B0W,v2 (159 crystals),hetero-complex,biological,1,1781.92,46.0,1.0,47.0,26.38,7.72,True
+7B0W,v2 (159 crystals),hetero-complex,lattice,1,130.23,0.0,0.0,0.0,0.0,0.88,False
+7VBQ,v2 (159 crystals),hetero-complex,lattice,2,439.73,5.0,0.0,5.0,11.37,5.38,False
+7VBQ,v2 (159 crystals),hetero-complex,lattice,2,457.47,5.0,3.0,8.0,17.49,-1.31,False
+7VBQ,v2 (159 crystals),hetero-complex,lattice,2,256.53,2.0,0.0,2.0,7.8,-0.48,False
+7VBQ,v2 (159 crystals),hetero-complex,biological,1,1913.38,41.0,8.0,49.0,25.61,17.35,True
+7VBQ,v2 (159 crystals),hetero-complex,lattice,2,243.7,6.0,9.0,15.0,61.55,-6.73,False
+7VBQ,v2 (159 crystals),hetero-complex,lattice,2,395.27,6.0,4.0,10.0,25.3,-3.54,False
+8QEG,v2 (159 crystals),hetero-complex,lattice,2,512.16,3.0,2.0,5.0,9.76,-0.2,False
+8QEG,v2 (159 crystals),hetero-complex,biological,1,2090.63,20.0,4.0,24.0,11.48,23.61,True
+8QEG,v2 (159 crystals),hetero-complex,lattice,2,601.73,20.0,9.0,29.0,48.19,-17.15,False
+8QEG,v2 (159 crystals),hetero-complex,biological,1,1091.64,17.0,11.0,28.0,25.65,-1.33,True
+8QEG,v2 (159 crystals),hetero-complex,lattice,2,26.28,0.0,1.0,1.0,38.06,-1.59,False
+8QEG,v2 (159 crystals),hetero-complex,lattice,2,596.57,15.0,1.0,16.0,26.82,-5.16,False
+8VQ4,v2 (159 crystals),hetero-complex,lattice,1,911.89,18.0,2.0,20.0,21.93,-4.45,False
+8VQ4,v2 (159 crystals),hetero-complex,biological,1,1352.65,20.0,4.0,24.0,17.74,5.82,True
+8VQ4,v2 (159 crystals),hetero-complex,lattice,2,349.56,3.0,1.0,4.0,11.44,-0.08,False
+8VQ4,v2 (159 crystals),hetero-complex,lattice,2,398.06,2.0,0.0,2.0,5.02,1.53,False
+8VQ4,v2 (159 crystals),hetero-complex,lattice,2,327.98,0.0,1.0,1.0,3.05,2.27,False
+8VQ4,v2 (159 crystals),hetero-complex,lattice,1,1079.69,16.0,6.0,22.0,20.38,-12.98,False
+9KAN,v2 (159 crystals),hetero-complex,lattice,2,214.58,1.0,0.0,1.0,4.66,0.49,False
+9KAN,v2 (159 crystals),hetero-complex,lattice,2,128.81,4.0,0.0,4.0,31.05,1.23,False
+9KAN,v2 (159 crystals),hetero-complex,biological,2,729.89,3.0,2.0,5.0,6.85,3.97,True
+9KAN,v2 (159 crystals),hetero-complex,biological,2,626.99,4.0,0.0,4.0,6.38,5.32,True
+9KAN,v2 (159 crystals),hetero-complex,lattice,2,783.74,9.0,5.0,14.0,17.86,6.96,False
+9KAN,v2 (159 crystals),hetero-complex,biological,1,597.59,11.0,10.0,21.0,35.14,-4.02,True
+9KAN,v2 (159 crystals),hetero-complex,biological,1,1553.21,19.0,0.0,19.0,12.23,20.61,True
+9KAN,v2 (159 crystals),hetero-complex,lattice,2,98.53,0.0,0.0,0.0,0.0,0.85,False
+9KAN,v2 (159 crystals),hetero-complex,lattice,2,154.73,3.0,0.0,3.0,19.39,0.56,False
+9KAN,v2 (159 crystals),hetero-complex,lattice,2,84.14,2.0,0.0,2.0,23.77,-0.58,False
+9KAN,v2 (159 crystals),hetero-complex,lattice,1,232.22,2.0,0.0,2.0,8.61,0.13,False
+9KAN,v2 (159 crystals),hetero-complex,lattice,1,262.67,2.0,0.0,2.0,7.61,0.49,False
+9KAN,v2 (159 crystals),hetero-complex,biological,1,1218.86,14.0,0.0,14.0,11.49,15.67,True
+9KAN,v2 (159 crystals),hetero-complex,biological,1,570.67,10.0,8.0,18.0,31.54,-4.72,True
+9YO9,v2 (159 crystals),hetero-complex,lattice,2,182.58,2.0,0.0,2.0,10.95,-0.07,False
+9YO9,v2 (159 crystals),hetero-complex,lattice,2,386.96,5.0,0.0,5.0,12.92,-2.92,False
+9YO9,v2 (159 crystals),hetero-complex,lattice,2,182.16,4.0,0.0,4.0,21.96,0.18,False
+9YO9,v2 (159 crystals),hetero-complex,lattice,2,171.1,0.0,0.0,0.0,0.0,-0.5,False
+9YO9,v2 (159 crystals),hetero-complex,lattice,2,65.29,0.0,0.0,0.0,0.0,0.19,False
+9YO9,v2 (159 crystals),hetero-complex,lattice,2,148.68,1.0,1.0,2.0,13.45,-1.94,False
+9YO9,v2 (159 crystals),hetero-complex,lattice,2,160.22,2.0,0.0,2.0,12.48,-2.87,False
+9YO9,v2 (159 crystals),hetero-complex,biological,1,1373.52,15.0,0.0,15.0,10.92,12.91,True
+9YO9,v2 (159 crystals),hetero-complex,lattice,2,213.96,2.0,0.0,2.0,9.35,-1.79,False
+9YO9,v2 (159 crystals),hetero-complex,lattice,2,724.18,10.0,1.0,11.0,15.19,-5.95,False

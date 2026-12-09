@@ -156,7 +156,8 @@ report and sets the distance tolerances; read from the file header when not give
 
 **`02_derive_tables.py`** — no options; it reads the settings back from `run_config.json`.
 It also writes `chain_folding.csv`: per chain, A_rel (surface of the chain alone ÷ 4.44·M^0.77,
-Marsh & Teichmann 2011; ~1.0 folded monomer, ≥ 1.3 disordered alone) and the arm index (share
+Marsh & Teichmann 2011; < 1.20 folds alone, ≥ 1.30 needs partners, from 97 reference chains in
+`benchmarks/reference_v2/`) and the arm index (share
 of inter-chain contacts made by residues with < 5 own-chain Cα neighbours within 10 Å).
 
 **`03_make_figures.py`** — `--per-line` (350 residues) · `--colours` · `--bsa-min` ·
@@ -236,7 +237,8 @@ the pipeline writes.
    complexes 0.53–0.59, barnase–barstar 0.59, GST and TIM dimers); **loose < 0.50**
    (cytochrome c peroxidase–cytochrome c 2PCC 0.43, MADH–amicyanin 2MTA 0.44,
    FNR–ferredoxin 1EWY 0.42, CD2–CD58 1QA9 0.41, CheY–CheA 1A0O 0.48, and 16 of 20
-   lattice contacts). 22 of 23 specific interfaces score ≥ 0.50. Values read about
+   lattice contacts). 22 of 23 specific interfaces score ≥ 0.50, and the classes hold on 418
+   more interfaces from 159 crystals (`benchmarks/reference_v2/`). Values read about
    **0.10 below** the original `sc` program; `--sc-offset -0.10` puts the class edges on
    that scale. *S*<sub>c</sub> measures fit, not affinity: actin–profilin (0.56) is weak
    but scores as a typical complex. The same lattice contact measured from either side

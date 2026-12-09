@@ -597,7 +597,7 @@ with RPT.guard('chemistry tables', ok_detail='composition and density tables'):
 # Two structure-only readouts, both from the subunit as it sits in the model:
 #  * A_rel (Marsh & Teichmann 2011, Structure 19:859): surface of the chain taken out of the
 #    complex divided by the surface expected for a folded monomer of its mass,
-#    4.44 * M^0.77. Folded monomers read ~1.0 (0.93-1.07 on seven crystal structures with
+#    4.44 * M^0.77. Folded monomers read ~1.0 (0.88-1.21 on 67 crystal structures with
 #    this code); subunits that are disordered alone (histone folds, tail-tube proteins)
 #    read 1.3-1.7.
 #  * arm index: share of the chain's inter-chain atom contacts (heavy atoms <= 4 A) made by

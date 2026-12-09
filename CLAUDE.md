@@ -152,10 +152,21 @@ state a number that is not in the output.
   affinity; for a cryo-EM model, also state the resolution (benchmark is crystal
   structures at 1.2–3.2 Å).
 - S_c rises with interface size: compare categories at matched size. `fig_packing` panel b
-  plots each interface (S_c vs buried area per side, log) over the 51-interface crystal
-  benchmark (filled grey = specific complexes, open grey = weak complexes and lattice
-  contacts) and prints Spearman rho for the run. Values within ±0.02 of a class edge are
+  plots each interface (S_c vs buried area per side, log); panel d puts it over the crystal
+  benchmark (51 curated interfaces + 418 from 159 crystals, `benchmarks/reference_v2/`;
+  filled grey = specific complexes, open grey = weak complexes and lattice contacts) and prints
+  Spearman rho for the run. Dashed vertical bars mark the contact-size edges 566 / 670 Å²: below
+  ~600 Å² S_c barely separates biological from lattice contacts (AUC 0.61); above 670 Å² lattice
+  contacts are rare and loose (median 0.49 vs 0.57), so a large contact with a loose fit is weaker
+  evidence than its size alone. Values within ±0.02 of a class edge are
   on the edge (same contact measured from either side differs by up to 0.022).
+- `fig_assembly_context` (+ chain_folding.csv, interface_size_flags.csv): A_rel < 1.20 folds alone,
+  1.20–1.30 ambiguous, ≥ 1.30 needs partners (97 reference chains, AUC 0.99); arm index ≥ 0.25 =
+  contacts made by arms (no chain that folds alone reaches 0.19; misses helical coupled folding).
+  Contact size per side: < 566 Å² lattice-sized, 566–670 ambiguous, > 670 larger than 95 % of
+  lattice contacts (178 crystals, 1,342 interface types; area AUC 0.90). Small biological contacts
+  are mostly secondary contacts of rings and tetramers: never call a small contact non-biological
+  when the assembly around it has larger ones. All from `benchmarks/reference_v2/README.md`.
 - `fig_avidity` (+ interface_avidity.csv, avidity_cuts.csv): a/b cumulative solvation gain
   and specific bonds per category (strongest contact first); c sums all contacts that must
   break for one subunit or all copies of a molecule to leave. Use it when many small, low-

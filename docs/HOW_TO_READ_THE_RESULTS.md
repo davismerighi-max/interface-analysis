@@ -240,8 +240,14 @@ surfaces fit, from 0 (no fit) to 1 (perfect fit). (a) *S*c of each interface by 
 (b) *S*c against buried area. (c) The crystal-structure benchmark by kind of complex, with this
 model beside it. (d) This model among the benchmark at the same size.
 
-**Classes,** calibrated with this code on 51 crystal-structure interfaces
-(`benchmarks/sc_calibration/`):
+**Classes,** calibrated with this code on 51 curated crystal-structure interfaces
+(`benchmarks/sc_calibration/`) and checked on 418 more from 159 crystals
+(`benchmarks/reference_v2/`): 91 % of biological interfaces larger than 566 Å² score ≥ 0.50,
+and 78 % of lattice contacts score < 0.50. In panels b and d, dashed vertical bars mark the
+contact-size edges 566 and 670 Å² (section on assembly context): a loose fit means more for a
+large contact, because lattice contacts above 670 Å² are rare and mostly loose (median *S*c
+0.49, against 0.57 for biological interfaces of that size), while below ~600 Å² *S*c barely
+separates biological from lattice contacts (AUC 0.61).
 
 | class | *S*c | examples (PDB, *S*c measured here) |
 |---|---|---|
@@ -371,7 +377,7 @@ disulfide is *separable only under reducing conditions* and is a testable predic
 draws the best split, labelled *not supported by contacts alone*.
 
 **These cut-offs are a stated heuristic, not a published standard.** PISA ranks assemblies
-by ΔG_diss, which needs an entropy term this pipeline does not model. A PISA-like energy is deliberately not computed: on the 19-crystal benchmark, an energy-style score (−ΔG_solv + 0.5 kcal/mol per bond) separated biological from lattice contacts worse than buried area (AUC 0.86 vs 0.93) and recovered fewer known assemblies (6 vs 12 of 19). To compare with PISA itself, upload the model to the PDBe PISA server, or run the optional step 04 for a released PDB entry.
+by ΔG_diss, which needs an entropy term this pipeline does not model. A PISA-like energy is deliberately not computed: on the first (19-crystal) benchmark, an energy-style score (−ΔG_solv + 0.5 kcal/mol per bond) separated biological from lattice contacts worse than buried area (AUC 0.86 vs 0.93) and recovered fewer known assemblies (6 vs 12 of 19). To compare with PISA itself, upload the model to the PDBe PISA server, or run the optional step 04 for a released PDB entry.
 
 **Example (4HHB), and why it is a heuristic.** The αβ dimer keeps only 34 % of its buried
 area (825 Å² inside, 1,592 Å² across the boundary) and is called *not supported by
@@ -391,8 +397,9 @@ non-reducing SDS-PAGE, 2D classes). Each candidate is saved as `assembly_NN_*.pd
 - **A_rel** (relative accessible surface from Marsh & Teichmann 2011) = surface of the subunit
   modelled alone ÷ the surface expected for a compact folded protein of its mass
   (4.44 · M^0.77 Å²). A compact globule scores ~1.0; an extended chain that only takes its
-  shape in the assembly scores higher. Folded monomers measured with this code: 0.93–1.07
-  (green band).
+  shape in the assembly scores higher. Folded monomers measured with this code: 0.88–1.21
+  (67 crystal structures); chains shown to be disordered alone: 1.16–1.66 (20 chains).
+  Shaded zones: green < 1.20 folds alone, beige ≥ 1.30 needs partners.
 - **Arm index** = the share of a subunit's inter-chain contacts made by residues with fewer
   than 5 Cα neighbours of their own chain within 10 Å. It is high when the contacts are made
   by **arms, extensions and strands that stick out from their own fold** and are held only
@@ -402,8 +409,8 @@ The two measures catch different things and must be read together. Ranges, set f
 
 | measure | low | moderate | high |
 |---|---|---|---|
-| A_rel | < 1.10: folded monomers 0.93–1.07; Hb α 1.08, 20S β 1.06 | 1.10–1.30: subunits of stable oligomers (ferritin 1.11, 20S α 1.12, Hcp1 1.17) and elongated or multidomain proteins (GroEL 1.26) | ≥ 1.30: subunits that need partners (most tail-tube proteins 1.34–1.42, histones 1.52–1.66) |
-| arm index | < 0.10: contacts made by the fold itself (GroEL 0.03, 20S β 0.04, Hb α 0.06) | 0.10–0.25: some contacts from loops or termini (ferritin 0.15, 20S α 0.16, histones 0.09–0.19) | ≥ 0.25: contacts dominated by arms and strands (most tail-tube proteins 0.26–0.35) |
+| A_rel | < 1.20: folds alone — 75 of 77 reference chains that fold alone (folded monomers 0.88–1.21, median 1.03; Hb α 1.08, 20S β 1.06, ferritin 1.11, 20S α 1.12, Hcp1 1.17; folded partners such as cyclin A 1.00, Cdk2 1.08, KIX 1.11) and 1 of 20 that are disordered alone (P74-26 TTP 1.16) | 1.20–1.30: ambiguous — elongated or multidomain folded proteins (GroEL 1.26) and partners that are partly folded alone (ACTR–NCBD 1.23–1.30, GCN4 zipper 1.29) | ≥ 1.30: needs partners — 16 of 20 chains disordered alone and no chain that folds alone (SNAP-25 and synaptobrevin 1.47–1.57, p27 1.53, p53 tetramerisation domain 1.49, Arc 1.44, tail-tube proteins 1.34–1.42, histones 1.52–1.66) |
+| arm index | < 0.10: contacts made by the fold itself (GroEL 0.03, 20S β 0.04, Hb α 0.06) | 0.10–0.25: some contacts from loops or termini (ferritin 0.15, 20S α 0.16, Cdk2 0.19, histones 0.09–0.19, SNAREs and GCN4 0.05–0.15: helical coupled folding reads low) | ≥ 0.25: contacts dominated by arms and strands; no chain that folds alone reaches 0.19 (tail-tube proteins 0.26–0.35, pKID 0.36, E-cadherin tail 0.38, p53 tetramerisation domain 0.46, p27 0.49, Arc 0.53–0.64) |
 
 | A_rel | arm index | reading | examples (PDB, A_rel / arm index) |
 |---|---|---|---|
@@ -433,21 +440,33 @@ proteolysis.
 
 **Panels b and d — contact size.** Every contacting chain pair (b) and, for reference, the
 157 interface types of 19 crystal structures whose biological assembly is known (d). The
-zones come from that benchmark:
+zones come from that benchmark (178 crystals, 1,342 interface types: 19 hand-picked
+crystals plus 159 non-redundant X-ray structures, `benchmarks/reference_v2/`):
 
 | zone | buried area per side | meaning |
 |---|---|---|
-| lattice-sized | < 440 Å² | 95 % of crystal-lattice contacts fall here (median 190 Å²); a contact this small, *on its own*, is not evidence of a stable complex |
-| ambiguous | 440–655 Å² | both kinds occur: weak complexes, some antibody–antigen and large lattice contacts |
-| larger than any lattice contact | > 655 Å² | no lattice contact in the benchmark is this large (largest 655 Å²); 81 % of biological interfaces are ≥ 440 Å² (median 736 Å²) |
+| lattice-sized | < 566 Å² | 91 % of crystal-lattice contacts fall here (median 231 Å²); a contact this small, *on its own*, is not evidence of a stable complex. 566 Å² (95 % CI 466–655) is the size that best separates biological from lattice contacts |
+| ambiguous | 566–670 Å² | both kinds occur: weak complexes, some antibody–antigen and large lattice contacts |
+| larger than 95 % of lattice contacts | > 670 Å² | 95 % of lattice contacts are smaller (95 % CI of the edge 614–740 Å²); 78 % of biological interfaces are larger than 566 Å² (median 1,029 Å²) |
 
 Examples measured here: TIM dimer 7TIM 1,639 Å², GST dimer 1GSE 1,475 Å², barnase–barstar
 1BRS 781 Å², trypsin–BPTI 2PTC 695 Å², haemoglobin α1β1 825 Å² and α1β2 668 Å², and the
 haemoglobin α1–α2 salt-bridge clasp 260 Å² (a real, functional contact in the lattice-sized
 zone). The numbers at the top of each column are hydrogen bonds + salt bridges per 1,000 Å².
 
+**Why the zones overlap.** Of 134 biological homo-oligomer interfaces, 32 are lattice-sized.
+28 of them sit in assemblies of three or more chains, and only 3 are the largest contact of
+their crystal: they are secondary contacts of rings and tetramers (median 3 bonds, *S*c 0.45),
+held in place by the assembly's other contacts. Of 969 lattice contacts in the new crystals,
+55 are larger than 670 Å². Two thirds come from proteins the authors annotated as monomers,
+a third are exact 2-folds (against 16 % of other lattice contacts), and they are loose
+(median *S*c 0.49 against 0.57 for biological interfaces of the same size). Some are probably
+real dimers annotated as monomers (1BS0, 3,971 Å² and 74 bonds; PISA also proposes a dimer).
+So: a small contact in a ring is not evidence against the ring, and a large, loose contact is
+weaker evidence than its size suggests.
+
 **How to read it.** Area per side is the single best separator of biological and lattice
-contacts in the benchmark (AUC 0.93), but size alone does not say whether a piece is
+contacts in the benchmark (AUC 0.90; specific bonds 0.86, −ΔG_solv 0.75), but size alone does not say whether a piece is
 stable. A large assembly can be held by many small contacts acting together (see
 `fig_avidity`), and a small contact can be functional (the α1–α2 clasp). Many lattice-sized
 contacts around one subunit mean that subunit is held by avidity, not by any single
@@ -521,11 +540,11 @@ on one; a sulfate is usually cryoprotectant but sometimes marks a real anion sit
 
 | quantity | where | low | middle | high | reference examples |
 |---|---|---|---|---|---|
-| buried area per side (Å²) | inventory, assembly context b/d | < 440: lattice-sized | 440–655: ambiguous | > 655: larger than any lattice contact | lattice median 190; biological median 736 |
+| buried area per side (Å²) | inventory, assembly context b/d, packing b/d | < 566: lattice-sized | 566–670: ambiguous | > 670: larger than 95 % of lattice contacts | lattice median 231; biological median 1,029 |
 | *S*c | packing | < 0.50: loose | 0.50–0.60: typical complex | ≥ 0.60: tight | CD2–CD58 0.41; antibody–lysozyme 0.53–0.59; trypsin–BPTI 0.65 |
 | bonds per 1,000 Å² | chemistry, assembly context | descriptive only | | | lattice 15; obligate 18; enzyme–inhibitor 28 |
 | ΔG_solv | footprints, energetics, avidity | negative: burial pays (hydrophobic) | | positive: burial costs (polar seam) | 4HHB α1β1 −7.5 kcal/mol; α1–α2 +8.5 kcal/mol |
-| A_rel | assembly context a/c | < 1.10: folded alone (folded monomers 0.93–1.07) | 1.10–1.30: stable oligomer subunits; elongated or multidomain | ≥ 1.30: needs partners (or elongated) | Hb α 1.08; λ gpV 1.34–1.38; histones 1.52–1.66 |
+| A_rel | assembly context a/c | < 1.20: folds alone (folded monomers 0.88–1.21) | 1.20–1.30: ambiguous; elongated or multidomain | ≥ 1.30: needs partners | Hb α 1.08; λ gpV 1.34–1.38; p27 1.53; histones 1.52–1.66 |
 | arm index | assembly context a/c | < 0.10: contacts from the fold | 0.10–0.25: some contacts from loops and termini | ≥ 0.25: contacts from arms | 20S β 0.04; ferritin 0.15; tail-tube proteins 0.26–0.35 |
 | kept (%) | assemblies | < 50: not supported | 50–67: candidate | ≥ 67: strong candidate | heuristic, not a standard |
 | ligand buried (%) | ligands | surface-bound | | > 75: enclosed pocket | haem 75–82; dUMP 99 |

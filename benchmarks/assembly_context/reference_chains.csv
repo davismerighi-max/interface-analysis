@@ -1,0 +1,99 @@
+name,pdb,group,a_rel,arm_index,evidence
+GroEL,1KP8,"oligomer, subunit folded alone",1.261,0.025,
+Hb,4HHB,"oligomer, subunit folded alone",1.082,0.062,
+Hcp1,1Y12,"oligomer, subunit folded alone",1.167,0.061,
+ferritin,2FHA,"oligomer, subunit folded alone",1.106,0.148,
+YSD1 TTP,6XGR,"tail-tube protein, monomeric alone",1.417,0.125,
+P74-26 TTP,8ED0,"tail-tube protein, monomeric alone",1.155,0.259,
+SPP1 TTP,6YEG,"tail-tube protein, monomeric alone",1.399,0.3,
+λ gpV (7T2E),7T2E,"tail-tube protein, monomeric alone",1.343,0.307,
+λ gpV (7T4F),7T4F,"tail-tube protein, monomeric alone",1.38,0.354,
+20S α,1PMA,"oligomer, subunit folded alone",1.121,0.164,
+20S β,1PMA,"oligomer, subunit folded alone",1.062,0.044,
+H3,1KX5,"histone fold, unfolded alone",1.655,0.187,
+H4,1KX5,"histone fold, unfolded alone",1.522,0.11,
+H2A,1KX5,"histone fold, unfolded alone",1.626,0.093,
+H2B,1KX5,"histone fold, unfolded alone",1.662,0.086,
+193L,193L,folded monomer,0.926,,
+1UBQ,1UBQ,folded monomer,1.033,,
+4PTI,4PTI,folded monomer,1.036,,
+7RSA,7RSA,folded monomer,1.034,,
+1HRC,1HRC,folded monomer,1.055,,
+2CI2,2CI2,folded monomer,1.066,,
+1CRN,1CRN,folded monomer,0.991,,
+5QUB,5QUB,folded monomer,0.97,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1A53,1A53,folded monomer,0.909,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+2BK9,2BK9,folded monomer,1.043,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+4D71,4D71,folded monomer,0.952,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+3V68,3V68,folded monomer,1.072,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1UP3,1UP3,folded monomer,0.937,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+2O3F,2O3F,folded monomer,1.034,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1YUN,1YUN,folded monomer,1.038,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+2W5T,2W5T,folded monomer,0.973,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1H5Y,1H5Y,folded monomer,0.981,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1TQT,1TQT,folded monomer,1.034,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1YD2,1YD2,folded monomer,1.08,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1ZHX,1ZHX,folded monomer,1.206,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+5A2R,5A2R,folded monomer,1.039,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+4EQ9,4EQ9,folded monomer,1.04,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1B8N,1B8N,folded monomer,0.942,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1IXK,1IXK,folded monomer,0.99,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1DF7,1DF7,folded monomer,1.066,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+4OFG,4OFG,folded monomer,1.12,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1QWZ,1QWZ,folded monomer,1.105,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+4R5T,4R5T,folded monomer,1.106,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+13NC,13NC,folded monomer,1.084,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1L7M,1L7M,folded monomer,0.992,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+3AFB,3AFB,folded monomer,0.881,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+3NTK,3NTK,folded monomer,1.081,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+13ZV,13ZV,folded monomer,1.174,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1AZF,1AZF,folded monomer,0.961,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+3GBG,3GBG,folded monomer,1.05,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1QXY,1QXY,folded monomer,0.971,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1BAV,1BAV,folded monomer,0.882,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1DQG,1DQG,folded monomer,0.945,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1UJP,1UJP,folded monomer,1.006,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1WK9,1WK9,folded monomer,0.994,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1E4F,1E4F,folded monomer,1.116,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+2PLW,2PLW,folded monomer,1.002,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+4CXP,4CXP,folded monomer,0.963,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1OXS,1OXS,folded monomer,1.169,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1K2I,1K2I,folded monomer,0.969,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1XIY,1XIY,folded monomer,0.952,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+3UJ7,3UJ7,folded monomer,1.007,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1R6X,1R6X,folded monomer,1.053,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+15AX,15AX,folded monomer,0.964,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+2Z8N,2Z8N,folded monomer,0.994,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+4HHX,4HHX,folded monomer,1.065,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1F9T,1F9T,folded monomer,1.094,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1LMH,1LMH,folded monomer,1.062,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+2C1G,2C1G,folded monomer,1.196,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+5T88,5T88,folded monomer,1.093,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+2ICX,2ICX,folded monomer,1.141,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1R4Z,1R4Z,folded monomer,0.882,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1MKY,1MKY,folded monomer,1.172,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1LQU,1LQU,folded monomer,1.15,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+4FTF,4FTF,folded monomer,1.082,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1WF3,1WF3,folded monomer,1.057,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1Q1F,1Q1F,folded monomer,1.007,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+2XMZ,2XMZ,folded monomer,0.981,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1LXK,1LXK,folded monomer,1.026,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+1BS0,1BS0,folded monomer,1.146,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+4EYS,4EYS,folded monomer,0.902,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+2O04,2O04,folded monomer,0.941,,"author-defined monomeric assembly, X-ray <= 2.0 A"
+ACTR,1KBH,folds on binding,1.296,0.159,"Demarest 2004, 10.1110/ps.03366504"
+Arc repressor,1ARR,folds on binding,1.446,0.586,"Bowie 1989, 10.1021/bi00444a001"
+CBP KIX,1KDX,folded partner,1.107,0.0,
+CBP NCBD,1KBH,folds on binding,1.227,0.151,"Demarest 2004, 10.1110/ps.03366504 (molten globule alone)"
+CREB pKID,1KDX,folds on binding,1.296,0.36,"Radhakrishnan 1997, 10.1016/s0092-8674(00)80463-8"
+Cdk2,1JSU,folded partner,1.083,0.188,
+E-cadherin cytoplasmic,1I7X,folds on binding,1.435,0.383,"Huber 2001, 10.1074/jbc.M010377200"
+GCN4 leucine zipper,2ZTA,folds on binding,1.323,0.13,"Zitzewitz 1995, 10.1021/bi00039a042"
+SNAP-25 C (SNARE),1SFC,folds on binding,1.471,0.054,"Fasshauer 1997, 10.1074/jbc.272.44.28036"
+SNAP-25 N (SNARE),1SFC,folds on binding,1.568,0.066,"Fasshauer 1997, 10.1074/jbc.272.44.28036"
+beta-catenin,1I7X,folded partner,1.182,0.0,
+cyclin A,1JSU,folded partner,0.996,0.056,
+p27 KID,1JSU,folds on binding,1.53,0.493,"Bowman 2006, 10.1016/j.bbapap.2005.12.016"
+p53 tetramerisation domain,1C26,folds on binding,1.488,0.457,"Mateu 1999, 10.1038/5880"
+synaptobrevin (SNARE),1SFC,folds on binding,1.552,0.117,"Fasshauer 1997, 10.1074/jbc.272.44.28036"
+syntaxin 1A (SNARE),1SFC,partly helical alone,1.495,0.103,"Fasshauer 1997, 10.1074/jbc.272.44.28036"
