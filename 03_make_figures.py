@@ -129,6 +129,8 @@ with RPT.guard('read step 01-02 outputs', ok_detail=None, fatal=True):
         raise FileNotFoundError('run_config.json is missing: run 01_interface_analysis.py '
                                 'first, in this same folder')
     CFG = json.load(open('run_config.json'))
+_AXNOTE = (' · symmetry axis = z' if (CFG.get('group_order') or 1) > 1
+           else ' · no symmetry: coordinates as deposited')
 RPT.ok('read step 01-02 outputs', f'{CFG.get("n_chains")} chains, {CFG.get("point_group")}')
 mpl.rcParams.update({'figure.dpi': 200, 'savefig.dpi': 600, 'font.size': 8,
                      'axes.titlesize': 8, 'axes.labelsize': 8, 'legend.fontsize': 7,
@@ -3260,7 +3262,7 @@ else:
                  ha='center', va='top', fontsize=6.8, color='#333333')
         ytop = (FH - 0.42 - PW - 0.06) / FH
         if note is None:
-            note = f'residues burying ≥ {args.bsa_min:g} Å$^2$ coloured · symmetry axis = z'
+            note = f'residues burying ≥ {args.bsa_min:g} Å$^2$ coloured' + _AXNOTE
         fig.text(0.5, ytop, note, ha='center', va='top', fontsize=4.8, color='#8A8A8A')
         fig.legend(handles=handles, frameon=False, fontsize=5.4, loc='upper center',
                    ncol=ncol, bbox_to_anchor=(0.5, ytop - 0.14 / FH), handlelength=1.0,
@@ -3272,7 +3274,7 @@ else:
                              label=(lambda n_: f'{e}  ({n_} chain{"s" if n_ != 1 else ""})')(sum(1 for c in _CA if prot.get(c) == e)))
            for e in ENTS if any(prot.get(c) == e for c in _CA)]
     _render(_cp, 'coloured by molecule (shades = individual chains)', _hp,
-            'fig_render_proteins', note='symmetry axis = z')
+            'fig_render_proteins', note=_AXNOTE.lstrip(' ·'))
     _hb = [mpl.patches.Patch(fc=RCOL[e], ec='#1E1E1E', lw=0.3,
                              label=f'buried mainly by {RLAB[e]}  ({_nb[e]:,})')
            for e in RKEYS if _nb[e]]

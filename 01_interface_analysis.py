@@ -517,7 +517,7 @@ def main():
     uniq = sorted({v for v in porb.values()})
     log(f'{len(uniq)} symmetry-unique interfaces; orbit sizes '
         f'{dict(collections.Counter(len(o) for o in uniq))}')
-    pd.DataFrame([dict(orbit=i, members='/'.join(f'{a}{b}' for a, b in o), size=len(o))
+    pd.DataFrame([dict(orbit=i, members='/'.join(f'{a}:{b}' for a, b in o), size=len(o))
                   for i, o in enumerate(uniq)]).to_csv('orbits.csv', index=False)
     orb_id = {tuple(sorted(p)): i for i, o in enumerate(uniq) for p in o}
 

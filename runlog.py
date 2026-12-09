@@ -28,6 +28,32 @@ ORDER = ['ok', 'SKIPPED', 'WARNING', 'DEFAULT', 'FAILED']
 _JSON, _TXT, _ERR = 'run_report.json', 'run_report.txt', 'run_errors.log'
 MANIFEST = 'run_manifest.json'
 
+# Chain names such as '1', '2' (1LMB) or '01' must stay text when the pipeline reads its own
+# tables back: pandas would otherwise turn them into numbers. Every script that reads tables
+# imports this module, so pd.read_csv is wrapped here once.
+CHAIN_COLUMNS = {'chain', 'chainA', 'chainB', 'c1', 'c2', 'chains', 'members', 'lig_chain',
+                 'partner_chain', 'env', 'env1', 'env2', 'environment', 'penv',
+                 'covalent_unit', 'interface'}
+try:
+    import pandas as _pd
+    if not getattr(_pd.read_csv, '_chain_safe', False):
+        _orig_read_csv = _pd.read_csv
+
+        def _read_csv(path, *a, **k):
+            if 'dtype' not in k and isinstance(path, (str, os.PathLike)):
+                try:
+                    cols = _orig_read_csv(path, nrows=0, sep=k.get('sep', ',')).columns
+                except Exception:
+                    cols = []
+                d = {c: str for c in cols if c in CHAIN_COLUMNS}
+                if d:
+                    k['dtype'] = d
+            return _orig_read_csv(path, *a, **k)
+        _read_csv._chain_safe = True
+        _pd.read_csv = _read_csv
+except ImportError:
+    pass
+
 
 def _snapshot():
     """{file name: modification time} for the files in the working folder."""

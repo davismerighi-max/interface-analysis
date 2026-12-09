@@ -69,7 +69,8 @@ B = pd.read_csv('interface_bonds.csv')
 ORB = pd.read_csv('orbits.csv')
 ent_name = dict(zip(GEO.index, GEO.entity_name))
 env_of = dict(zip(GEO.index, GEO.environment))
-orb_members = {int(r.orbit): [(m[0], m[1]) for m in r.members.split('/')] for _, r in ORB.iterrows()}
+orb_members = {int(r.orbit): [tuple(m.split(':', 1)) if ':' in m else (m[0], m[1])   # 'A:B'; old tables 'AB'
+                              for m in str(r.members).split('/')] for _, r in ORB.iterrows()}
 
 # ---------------------------------------------------------------- model
 with RPT.guard('read model', ok_detail='parsed', fatal=True):
