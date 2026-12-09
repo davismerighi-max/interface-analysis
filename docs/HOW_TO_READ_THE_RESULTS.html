@@ -311,13 +311,17 @@ surfaces fit, from 0 (no fit) to 1 (perfect fit). (a) <em>S</em>c of each interf
 (b) <em>S</em>c against buried area. (c) The crystal-structure benchmark by kind of complex, with this
 model beside it. (d) This model among the benchmark at the same size.</p>
 <p><strong>Classes,</strong> calibrated with this code on 51 curated crystal-structure interfaces
-(<code>benchmarks/sc_calibration/</code>) and checked on 418 more from 159 crystals
-(<code>benchmarks/reference_v2/</code>): 91 % of biological interfaces larger than 566 Å² score ≥ 0.50,
-and 78 % of lattice contacts score &lt; 0.50. In panels b and d, dashed vertical bars mark the
-contact-size edges 566 and 670 Å² (section on assembly context): a loose fit means more for a
-large contact, because lattice contacts above 670 Å² are rare and mostly loose (median <em>S</em>c
-0.49, against 0.57 for biological interfaces of that size), while below ~600 Å² <em>S</em>c barely
-separates biological from lattice contacts (AUC 0.61).</p>
+(<code>benchmarks/sc_calibration/</code>) and checked on 378 more from 159 crystals (validated lattice
+contacts only, <code>benchmarks/reference_v2/</code>). Main interfaces score ≥ 0.50 in 88 % of cases,
+secondary ones in 52 %, lattice contacts in 24 %.</p>
+<p><strong>Panels b and d are divided by size and fit.</strong> Columns: the contact-size zones of the
+assembly-context figure (&lt; 239 Å² lattice-like, 239–814 Å² ambiguous, &gt; 814 Å² biological-like);
+rows: <em>S</em>c ≥ 0.50 or &lt; 0.50. Top right (green) = large and well fitting: 71 % of main
+interfaces and 3 % of lattice contacts fall here. Bottom left (yellow) = small and loose:
+37 % of lattice contacts, 28 % of secondary interfaces and no main interface. Top left (blue)
+= small but tight, and bottom right (peach) = large but loose: both rare (≤ 7 % of any class)
+and worth a closer look. Filled points are the model's main contacts, open points its secondary
+ones; in the reference, blue = main, yellow = secondary, open grey = lattice.</p>
 <table>
 <thead>
 <tr>
@@ -583,10 +587,16 @@ proteolysis.</p>
   histones read only 0.09–0.19.
 - YSD1 TTP (6XGR) reads 1.42 / 0.13: a high surface with few arm contacts, like the
   histones. The two measures are evidence, not a classifier.</p>
-<p><strong>Panels b and d — contact size.</strong> Every contacting chain pair (b) and, for reference, the
-157 interface types of 19 crystal structures whose biological assembly is known (d). The
-zones come from that benchmark (178 crystals, 1,342 interface types: 19 hand-picked
-crystals plus 159 non-redundant X-ray structures, <code>benchmarks/reference_v2/</code>):</p>
+<p><strong>Panels b and d — contact size.</strong> Every contacting chain pair of the model (b) and, for
+reference (d), interface types of 174 crystal structures whose biological assembly is known
+(19 hand-picked plus 159 non-redundant X-ray structures, <code>benchmarks/reference_v2/</code>): 243
+biological interfaces and 946 lattice contacts. Only <strong>validated</strong> lattice contacts are used:
+the two copies are related by a screw or a translation (such a contact repeats without end and
+cannot close into an assembly), or the authors and PISA both leave the contact out of the
+assembly. 153 lattice contacts that might be real interfaces annotated as lattice were
+removed.</p>
+<p>The zone edges are where a contact of that size is 20 % and 80 % likely to be biological
+(class-balanced logistic fit on log area; 95 % CIs 200–300 and 733–900 Å²):</p>
 <table>
 <thead>
 <tr>
@@ -597,42 +607,67 @@ crystals plus 159 non-redundant X-ray structures, <code>benchmarks/reference_v2/
 </thead>
 <tbody>
 <tr>
-<td>lattice-sized</td>
-<td>&lt; 566 Å²</td>
-<td>91 % of crystal-lattice contacts fall here (median 231 Å²); a contact this small, <em>on its own</em>, is not evidence of a stable complex. 566 Å² (95 % CI 466–655) is the size that best separates biological from lattice contacts</td>
+<td>lattice-like</td>
+<td>&lt; 239 Å²</td>
+<td>54 % of lattice contacts and 9 % of biological interfaces; no main interface is this small</td>
 </tr>
 <tr>
 <td>ambiguous</td>
-<td>566–670 Å²</td>
-<td>both kinds occur: weak complexes, some antibody–antigen and large lattice contacts</td>
+<td>239–814 Å²</td>
+<td>both kinds are common (45 % of lattice contacts, 31 % of biological interfaces)</td>
 </tr>
 <tr>
-<td>larger than 95 % of lattice contacts</td>
-<td>&gt; 670 Å²</td>
-<td>95 % of lattice contacts are smaller (95 % CI of the edge 614–740 Å²); 78 % of biological interfaces are larger than 566 Å² (median 1,029 Å²)</td>
+<td>biological-like</td>
+<td>&gt; 814 Å²</td>
+<td>60 % of biological interfaces, 2 % of lattice contacts</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Main and secondary contacts.</strong> A contact is <strong>main</strong> when it is at least half the size of
+the largest contact of either chain it joins, <strong>secondary</strong> otherwise; the model's main
+contacts are filled, secondary ones open, and the reference interfaces are blue (main) and
+yellow (secondary). The rule matters because the two behave differently:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>n</th>
+<th>&lt; 239 Å²</th>
+<th>Sc &lt; 0.50</th>
+<th>buried area AUC vs lattice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main interfaces</td>
+<td>174</td>
+<td>0 %</td>
+<td>12 %</td>
+<td>0.98</td>
+</tr>
+<tr>
+<td>secondary interfaces</td>
+<td>69</td>
+<td>30 %</td>
+<td>48 %</td>
+<td>0.72</td>
+</tr>
+</tbody>
+</table>
+<p>Every secondary interface of the 159-crystal set comes from an assembly of three or more
+chains: they are the smaller contacts of rings, tetramers and filaments, held in place by the
+assembly's main contacts. <strong>So a small or loose secondary contact is expected in a real
+assembly and is not evidence against it; the main contacts are the ones to judge.</strong> In
+haemoglobin (4HHB) the four α–β contacts are main and the α1–α2 salt-bridge clasp (260 Å²) is
+secondary.</p>
 <p>Examples measured here: TIM dimer 7TIM 1,639 Å², GST dimer 1GSE 1,475 Å², barnase–barstar
-1BRS 781 Å², trypsin–BPTI 2PTC 695 Å², haemoglobin α1β1 825 Å² and α1β2 668 Å², and the
-haemoglobin α1–α2 salt-bridge clasp 260 Å² (a real, functional contact in the lattice-sized
-zone). The numbers at the top of each column are hydrogen bonds + salt bridges per 1,000 Å².</p>
-<p><strong>Why the zones overlap.</strong> Of 134 biological homo-oligomer interfaces, 32 are lattice-sized.
-28 of them sit in assemblies of three or more chains, and only 3 are the largest contact of
-their crystal: they are secondary contacts of rings and tetramers (median 3 bonds, <em>S</em>c 0.45),
-held in place by the assembly's other contacts. Of 969 lattice contacts in the new crystals,
-55 are larger than 670 Å². Two thirds come from proteins the authors annotated as monomers,
-a third are exact 2-folds (against 16 % of other lattice contacts), and they are loose
-(median <em>S</em>c 0.49 against 0.57 for biological interfaces of the same size). Some are probably
-real dimers annotated as monomers (1BS0, 3,971 Å² and 74 bonds; PISA also proposes a dimer).
-So: a small contact in a ring is not evidence against the ring, and a large, loose contact is
-weaker evidence than its size suggests.</p>
+1BRS 781 Å², trypsin–BPTI 2PTC 695 Å², haemoglobin α1β1 825 Å² and α1β2 668 Å². The
+numbers at the top of each column are hydrogen bonds + salt bridges per 1,000 Å².</p>
 <p><strong>How to read it.</strong> Area per side is the single best separator of biological and lattice
-contacts in the benchmark (AUC 0.90; specific bonds 0.86, −ΔG_solv 0.75), but size alone does not say whether a piece is
-stable. A large assembly can be held by many small contacts acting together (see
-<code>fig_avidity</code>), and a small contact can be functional (the α1–α2 clasp). Many lattice-sized
-contacts around one subunit mean that subunit is held by avidity, not by any single
-interface.</p>
+contacts in the benchmark (AUC 0.91; for main interfaces alone 0.98), but size alone does not
+say whether a piece is stable. A large assembly can be held by many small contacts acting
+together (see <code>fig_avidity</code>). Many secondary contacts around one subunit mean that subunit is
+held by avidity, not by any single interface.</p>
 <p><code>interface_size_flags.csv</code> gives each contact's zone; <code>chain_folding.csv</code> gives A_rel and
 the arm index per chain.</p>
 <hr />
@@ -734,10 +769,10 @@ on one; a sulfate is usually cryoprotectant but sometimes marks a real anion sit
 <tr>
 <td>buried area per side (Å²)</td>
 <td>inventory, assembly context b/d, packing b/d</td>
-<td>&lt; 566: lattice-sized</td>
-<td>566–670: ambiguous</td>
-<td>&gt; 670: larger than 95 % of lattice contacts</td>
-<td>lattice median 231; biological median 1,029</td>
+<td>&lt; 239: lattice-like</td>
+<td>239–814: ambiguous</td>
+<td>&gt; 814: biological-like</td>
+<td>judge main contacts; secondary ones are often small</td>
 </tr>
 <tr>
 <td><em>S</em>c</td>

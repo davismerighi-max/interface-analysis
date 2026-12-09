@@ -26,17 +26,20 @@ All values were computed with InterACCT's Shrake-Rupley settings (probe 1.40 A, 
 
 ## crystal_contacts.csv (panel d of fig_assembly_context)
 
-Version 2 (December 2026): 1,342 interface types from 178 crystal structures, the 19 of the avidity
-crystal benchmark (`source` = v1) plus 159 non-redundant X-ray structures (`source` = v2; how they
-were chosen and measured: `../reference_v2/README.md`). Every chain pair in a cluster built from the
+Version 3 (December 2026): 1,189 interface types from 174 crystal structures, the 19 of the avidity
+crystal benchmark (`source` = v1) plus non-redundant X-ray structures (`source` = v2; how they were
+chosen and measured: `../reference_v2/README.md`). Every chain pair in a cluster built from the
 asymmetric unit plus its symmetry images is labelled **biological** (243) when it reproduces a chain
-pair of the author-defined PDB assembly, otherwise **lattice** (1,099).
+pair of the author-defined PDB assembly, otherwise **lattice**. Only validated lattice contacts are
+kept (946; column `lattice_status`): open screw/translation geometry, or authors and PISA agree, or
+the hand-picked v1 set. Biological interfaces carry `contact_role` (main = at least half the
+largest biological interface of its crystal, `rel_to_largest`).
 
 Columns: `pdb`, `source`, `class` (homo-oligomer, hetero-complex, obligate, enzyme-inhibitor,
 antibody-antigen, weak/transient, monomer (lattice only)), `truth` (biological / lattice), `copies`, `area` (Å² per side), `n_hbond`,
 `n_salt`, `bonds` (H-bonds + salt bridges + disulfides), `bond_density`, `gain` (−ΔG_solv; v2 only).
 
-The two zone edges in panels b and d come from this table: 566 Å² per side best separates biological
-from lattice contacts (95 % CI 466–655; area AUC 0.90), and 95 % of lattice contacts are below 670 Å²
-(CI 614–740). The v1 edges were 440 and 655 Å² (the largest lattice contact of 19 crystals). Bond densities in the
+The two zone edges in panels b and d come from this table: a contact of 239 Å² per side is 20 % and
+one of 814 Å² 80 % likely to be biological (class-balanced logistic fit; CIs 200–300 and 733–900).
+Earlier edges were 440 / 655 (v1, 19 crystals) and 566 / 670 (v2, before lattice validation). Bond densities in the
 top row of panel d use H-bonds + salt bridges only, the same definition as for the model in panel b.

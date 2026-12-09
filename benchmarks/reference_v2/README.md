@@ -2,6 +2,33 @@
 
 ![Reference benchmark](fig_reference_benchmark.png)
 
+## Current version: validated lattice contacts, main and secondary interfaces
+
+**Lattice contacts are kept only when validated** (`interface_types.csv`, column `lattice_status`):
+- *open geometry*: the two copies are related by a screw (translation > 2 Å along the rotation axis) or a pure translation, so the contact repeats without end and cannot be part of a finite assembly (367);
+- *authors and PISA agree*: a closed contact that neither the author-defined nor the software-defined (PISA) assembly includes, judged by equal oligomer counts (449);
+- the 19 hand-picked crystals of v1 (130), kept as curated.
+
+153 contacts were **dubious** and left out: closed rotations or contacts between different asymmetric-unit chains where PISA proposes a larger assembly or records none. They include most of the suspiciously large "lattice" contacts (1BS0, 13NC, 1ZHX, 1YUN, 1LQU). Result: 1,189 interface types from 174 crystals, 243 biological and 946 lattice.
+
+**Main and secondary interfaces.** A biological interface is *main* when it is at least half the size of the largest biological interface of its crystal, *secondary* otherwise; the pipeline applies the same rule to each chain of a model (half the largest contact of either chain it joins).
+
+| | n | < 239 Å² | 239–814 Å² | > 814 Å² | Sc < 0.50 | area AUC vs lattice |
+|---|---|---|---|---|---|---|
+| main | 174 | 0 % | 22 % | 78 % | 12 % (n 182) | 0.98 |
+| secondary | 69 | 30 % | 54 % | 16 % | 48 % (n 65) | 0.72 |
+| validated lattice | 946 | 54 % | 45 % | 2 % | 76 % (n 182) | |
+
+All 62 secondary interfaces of the 159-crystal set come from assemblies of three or more chains: they are the smaller contacts of rings, tetramers and filaments. Of the 47 biological interfaces there that score low (< 239 Å² or Sc < 0.50), 68 % are secondary and 77 % come from assemblies of 3+ chains.
+
+**Zones.** Contact-size edges are where a contact is 20 % and 80 % likely to be biological (class-balanced logistic regression on log area, 1,000 bootstraps over crystals): **239 Å² (95 % CI 200–300) and 814 Å² (733–900)**. The earlier edges (566 = best single split, 670 = 95th percentile of lattice contacts) gave a narrow "ambiguous" zone that did not describe where the two classes overlap. Buried area AUC on the validated set: 0.91 (0.88–0.94).
+
+**Size × fit quadrants** (Sc panels): large (> 814 Å²) and Sc ≥ 0.50 holds 71 % of main interfaces and 3 % of lattice contacts; small (< 239 Å²) and Sc < 0.50 holds 37 % of lattice contacts, 28 % of secondary interfaces and no main interface.
+
+Files: `../assembly_context/crystal_contacts.csv`, `../sc_calibration/sc_reference.csv` (column `sampling`: lattice contacts above 670 Å² were all measured, the rest a random sample), `interface_types.csv`, `thresholds.csv` (rows l20 / l80 = zone edges).
+
+The sections below describe the first pass (before lattice validation); their numbers are kept for the record.
+
 ## What was added
 - **Crystal contacts:** 159 new X-ray entries from RCSB PDB (resolution ≤ 2.0 Å, R-free ≤ 0.25, protein only, ≤ 4 chains in the asymmetric unit, an author-defined assembly, < 30 % sequence identity between any two entries): 60 monomers, 60 homo-oligomers, 39 hetero-complexes, from 22 organism groups. Each was rebuilt as its asymmetric unit plus every symmetry copy within 4.5 Å (`build_clusters.py`), and InterACCT step 01 was run unchanged (`--no-shape`). Pooled with the 19 crystals of v1: **178 crystals, 1,342 interface types (243 biological, 1,099 lattice)**, against 157 types before.
 - **Shape complementarity:** S_c for all 216 biological types of the new set, a random 150 of its lattice types (seed 20261209) and all 52 lattice types above 670 Å² not in that sample, with the settings of `sc_benchmark.py` (`../sc_calibration/sc_reference_v2.csv`; column `sampling`).

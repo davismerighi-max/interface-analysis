@@ -153,20 +153,22 @@ state a number that is not in the output.
   structures at 1.2–3.2 Å).
 - S_c rises with interface size: compare categories at matched size. `fig_packing` panel b
   plots each interface (S_c vs buried area per side, log); panel d puts it over the crystal
-  benchmark (51 curated interfaces + 418 from 159 crystals, `benchmarks/reference_v2/`;
-  filled grey = specific complexes, open grey = weak complexes and lattice contacts) and prints
-  Spearman rho for the run. Dashed vertical bars mark the contact-size edges 566 / 670 Å²: below
-  ~600 Å² S_c barely separates biological from lattice contacts (AUC 0.61); above 670 Å² lattice
-  contacts are rare and loose (median 0.49 vs 0.57), so a large contact with a loose fit is weaker
-  evidence than its size alone. Values within ±0.02 of a class edge are
+  benchmark (51 curated interfaces + 378 from 159 crystals, validated lattice contacts only,
+  `benchmarks/reference_v2/`; blue = main, yellow = secondary, open grey = lattice) and prints
+  Spearman rho. Panels b and d are size x fit quadrants (239 / 814 Å², Sc 0.50): top right green
+  (71 % of main interfaces, 3 % of lattice), bottom left yellow (37 % of lattice, 28 % of
+  secondary, 0 main); small-tight and large-loose are rare. Values within ±0.02 of a class edge are
   on the edge (same contact measured from either side differs by up to 0.022).
 - `fig_assembly_context` (+ chain_folding.csv, interface_size_flags.csv): A_rel < 1.20 folds alone,
   1.20–1.30 ambiguous, ≥ 1.30 needs partners (97 reference chains, AUC 0.99); arm index ≥ 0.25 =
   contacts made by arms (no chain that folds alone reaches 0.19; misses helical coupled folding).
-  Contact size per side: < 566 Å² lattice-sized, 566–670 ambiguous, > 670 larger than 95 % of
-  lattice contacts (178 crystals, 1,342 interface types; area AUC 0.90). Small biological contacts
-  are mostly secondary contacts of rings and tetramers: never call a small contact non-biological
-  when the assembly around it has larger ones. All from `benchmarks/reference_v2/README.md`.
+  Contact size per side: < 239 Å² lattice-like, 239–814 ambiguous, > 814 biological-like (20 % /
+  80 % likely biological; 174 crystals, 243 biological and 946 validated lattice contacts).
+  MAIN contact = at least half the largest contact of either chain it joins (filled points;
+  `contact_role`, `rel_to_largest` in interface_size_flags.csv), SECONDARY = smaller (open). Main
+  interfaces: 0 % < 239 Å², 12 % loose, area AUC vs lattice 0.98; secondary: 30 % and 48 %, all
+  from assemblies of 3+ chains. Judge an assembly by its main contacts; never call a small
+  secondary contact non-biological when the chains it joins have larger main contacts. All from `benchmarks/reference_v2/README.md`.
 - `fig_avidity` (+ interface_avidity.csv, avidity_cuts.csv): a/b cumulative solvation gain
   and specific bonds per category (strongest contact first); c sums all contacts that must
   break for one subunit or all copies of a molecule to leave. Use it when many small, low-

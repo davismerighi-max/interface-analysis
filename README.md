@@ -237,7 +237,7 @@ the pipeline writes.
    complexes 0.53–0.59, barnase–barstar 0.59, GST and TIM dimers); **loose < 0.50**
    (cytochrome c peroxidase–cytochrome c 2PCC 0.43, MADH–amicyanin 2MTA 0.44,
    FNR–ferredoxin 1EWY 0.42, CD2–CD58 1QA9 0.41, CheY–CheA 1A0O 0.48, and 16 of 20
-   lattice contacts). 22 of 23 specific interfaces score ≥ 0.50, and the classes hold on 418
+   lattice contacts). 22 of 23 specific interfaces score ≥ 0.50, and the classes hold on 378
    more interfaces from 159 crystals (`benchmarks/reference_v2/`). Values read about
    **0.10 below** the original `sc` program; `--sc-offset -0.10` puts the class edges on
    that scale. *S*<sub>c</sub> measures fit, not affinity: actin–profilin (0.56) is weak

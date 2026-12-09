@@ -202,6 +202,35 @@ if args.flip_axis:
                                  @ np.asarray(CFG['frame_rotation'], float)).tolist()
     RPT.ok('flip axis', 'model shown upside down (180 degrees about the frame x axis)')
 S = pd.read_csv('interfaces_summary.csv')
+# MAIN vs SECONDARY contacts. A contact is MAIN when it is at least half the size of the largest
+# contact of either chain it joins, SECONDARY otherwise. In the crystal benchmark
+# (benchmarks/reference_v2) main interfaces are never below 239 A^2 per side and 12 % have
+# Sc < 0.50, while secondary ones (smaller contacts of rings and tetramers) are 30 % below
+# 239 A^2 and 48 % loose: a small or loose SECONDARY contact is expected in a real assembly.
+_chmax = pd.concat([S[['c1', 'area']].rename(columns={'c1': 'ch'}),
+                    S[['c2', 'area']].rename(columns={'c2': 'ch'})]).groupby('ch').area.max()
+S['rel_to_largest'] = np.maximum(S.area / S.c1.map(_chmax), S.area / S.c2.map(_chmax)).round(3)
+S['contact_role'] = np.where(S.rel_to_largest >= 0.5, 'main', 'secondary')
+ROLE_MS = {'main': dict(marker='o'), 'secondary': dict(marker='o')}
+
+
+def role_scatter(ax_, x, y, cats, roles, s=16, zorder=4):
+    """Model contacts: MAIN filled in the category colour, SECONDARY open (category-coloured ring)."""
+    x, y, cats, roles = map(np.asarray, (x, y, cats, roles))
+    m = roles == 'main'
+    if m.any():
+        ax_.scatter(x[m], y[m], s=s, color=[CATCOL[c] for c in cats[m]], edgecolor='white',
+                    linewidth=0.4, zorder=zorder)
+    if (~m).any():
+        ax_.scatter(x[~m], y[~m], s=s * 0.9, facecolor='white',
+                    edgecolor=[CATCOL[c] for c in cats[~m]], linewidth=1.0, zorder=zorder)
+
+
+ROLE_HANDLES = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='#555555', mec='white',
+                                 mew=0.4, label='main contact'),
+                mpl.lines.Line2D([], [], marker='o', ls='', ms=4.0, mfc='white', mec='#555555',
+                                 mew=1.0, label='secondary contact (< ½ of the largest)')]
+REF_MAIN, REF_SEC = '#8DB3DA', '#E8C04A'     # reference interfaces: main blue, secondary yellow
 ENV = pd.read_csv('footprints_by_environment.csv')
 SS = pd.read_csv('secondary_structure.csv')
 ORBC = pd.read_csv('interface_orbit_chemistry.csv')
@@ -1788,20 +1817,23 @@ with RPT.guard('fig_packing', ok_detail='written'):
         _bench_f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks',
                                 'sc_calibration', 'sc_calibration.csv')
         BEN = pd.read_csv(_bench_f) if os.path.exists(_bench_f) else None
-        _bench2 = os.path.join(os.path.dirname(_bench_f), 'sc_reference_v2.csv')
-        if BEN is not None and os.path.exists(_bench2):
-            BEN = pd.concat([BEN.assign(sampling='all'), pd.read_csv(_bench2)], ignore_index=True)
-        if BEN is not None and 'sampling' not in BEN:
-            BEN['sampling'] = 'all'
+        _bench2 = os.path.join(os.path.dirname(_bench_f), 'sc_reference.csv')
+        if os.path.exists(_bench2):      # curated v1 + 159-crystal v2, validated lattice only
+            BEN = pd.read_csv(_bench2)
+        if BEN is not None:
+            for col_, val_ in (('sampling', 'all'), ('contact_role', 'main')):
+                if col_ not in BEN:
+                    BEN[col_] = val_
+            BEN['contact_role'] = BEN.contact_role.fillna('')
         BEN_CATS = [('homo-oligomer', 'homo-oligomer'), ('hetero-complex', 'hetero-complex'),
                     ('obligate', 'obligate oligomer'), ('enzyme-inhibitor', 'enzyme–inhibitor'),
                     ('antibody-antigen', 'antibody–antigen'), ('weak/transient', 'weak / transient'),
                     ('crystal contact', 'crystal lattice')]
         _two = BEN is not None
-        fig = plt.figure(figsize=(7.2, 6.6 if _two else 3.3))
+        fig = plt.figure(figsize=(7.2, 6.9 if _two else 3.6))
         gs = fig.add_gridspec(2 if _two else 1, 2, width_ratios=[1.15, 1.15], wspace=0.22,
                               hspace=0.85, left=0.085, right=0.975,
-                              top=0.93, bottom=0.21 if _two else 0.27)
+                              top=0.93, bottom=0.235 if _two else 0.31)
 
         def band_edges():
             for lo, hi, col, lab in SC_BANDS:
@@ -1830,19 +1862,35 @@ with RPT.guard('fig_packing', ok_detail='written'):
                             linewidth=0.35, zorder=4)
             ax_.plot([i - 0.30, i + 0.30], [np.median(v)] * 2, color=fs.INK, lw=1.3, zorder=5)
 
-        # contact-size zones of the crystal benchmark (benchmarks/reference_v2), as vertical
-        # bars: a contact below 566 A^2 is lattice-sized whatever its fit, one above 670 A^2 is
-        # larger than 95 % of lattice contacts even when its fit is loose
-        SIZE_EDGES = [(566.0, 'lattice-sized'), (670.0, 'ambiguous')]
+        # Size x fit quadrants for the Sc-vs-area panels (benchmarks/reference_v2): contact-size
+        # edges where a contact is 20 % and 80 % likely to be biological (239 / 814 A^2 per side)
+        # and the loose / typical edge Sc 0.50. In the benchmark 71 % of main interfaces are
+        # large and fitting, 37 % of lattice contacts small and loose.
+        SZ_LO, SZ_HI, SC_CUT = 239.0, 814.0, 0.50
 
-        def size_bars(ax_):
-            for x_, _l in SIZE_EDGES:
-                ax_.axvline(x_, color='#9A9A9A', lw=0.7, ls=(0, (3, 2)), zorder=1)
-            _t = mpl.transforms.blended_transform_factory(ax_.transData, ax_.transAxes)
-            ax_.text(SIZE_EDGES[0][0] / 1.06, 0.985, 'lattice-sized', transform=_t, ha='right',
-                     va='top', fontsize=5.0, color='#7A7A7A')
-            ax_.text(SIZE_EDGES[1][0] * 1.06, 0.985, '> 95 % of lattice', transform=_t,
-                     ha='left', va='top', fontsize=5.0, color='#7A7A7A')
+        def quadrants(ax_):
+            y0 = max(0.0, SC_CUT - off)
+            cells = [(1, SZ_LO, y0, SC_MAX, '#E4EDF6', 'small, tight'),
+                     (SZ_LO, SZ_HI, y0, SC_MAX, '#F1F1EE', 'ambiguous size'),
+                     (SZ_HI, 1e5, y0, SC_MAX, '#E1EEE1', 'biological-like'),
+                     (1, SZ_LO, 0, y0, '#FAF0CC', 'lattice-like'),
+                     (SZ_LO, SZ_HI, 0, y0, '#F1F1EE', ''),
+                     (SZ_HI, 1e5, 0, y0, '#F7E5D8', 'large, loose')]
+            for x0, x1, ya, yb, col, lab in cells:
+                ax_.fill_between([x0, x1], ya, yb, color=col, lw=0, zorder=0)
+            for x_ in (SZ_LO, SZ_HI):
+                ax_.axvline(x_, color='white', lw=1.1, zorder=1)
+            ax_.axhline(y0, color='white', lw=1.1, zorder=1)
+            ax_.axhline(max(0.0, 0.60 - off), color='white', lw=0.6, ls=(0, (2, 2)), zorder=1)
+            xl = ax_.get_xlim()
+            for x0, x1, ya, yb, col, lab in cells:
+                if not lab:
+                    continue
+                xa, xb = max(x0, xl[0]), min(x1, xl[1])
+                top_ = yb > y0
+                ax_.text(np.sqrt(xa * xb), (yb - 0.012) if top_ else (ya + 0.012), lab,
+                         ha='center', va='top' if top_ else 'bottom', fontsize=5.0,
+                         color='#7A7A7A', zorder=2)
 
         def sc_axis(ax_):
             ax_.set_ylim(0, SC_MAX)
@@ -1884,26 +1932,22 @@ with RPT.guard('fig_packing', ok_detail='written'):
 
         # ---- b: this model only, against interface size
         ax2 = fig.add_subplot(gs[0, 1], sharey=ax)
-        bands(ax2)
-        size_bars(ax2)
-        for c in order:
-            d = SHA[SHA.ctg == c]
-            ax2.scatter(d.area, d.sc, s=16, color=CATCOL[c], edgecolor='white',
-                        linewidth=0.4, zorder=4)
         area_axis(ax2)
+        quadrants(ax2)
+        role_scatter(ax2, SHA.area, SHA.sc, SHA.ctg, SHA.contact_role)
         plt.setp(ax2.get_yticklabels(), visible=False)
         panel(ax2, 'b', 'Fit vs interface size')
         if len(SHA) >= 5 and SHA.area.nunique() > 2:
             from scipy.stats import spearmanr
             rho, _pv = spearmanr(np.log(SHA.area), SHA.sc)
-            ax2.text(0.985, 0.03, f'this model: Spearman ρ = {rho:.2f} (n = {len(SHA)})',
+            ax2.text(0.985, 0.12, f'this model: Spearman ρ = {rho:.2f} (n = {len(SHA)})',
                      transform=ax2.transAxes, fontsize=5.4, color='#666666', ha='right',
                      va='bottom')
         tidy(ax2)
 
         hh = [mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=CATCOL[c],
                                mec='white', mew=0.4, label=c) for c in order]
-        groups = [('interface', hh)]
+        groups = [('interface', hh), ('contact', ROLE_HANDLES)]
         if _two:
             # ---- c: the crystal benchmark by kind of complex, with this model beside it
             ax3 = fig.add_subplot(gs[1, 0])
@@ -1911,15 +1955,23 @@ with RPT.guard('fig_packing', ok_detail='written'):
             bands(ax3, labels_at=_xr3 - 0.08)
             for i, (k, _lab) in enumerate(BEN_CATS):
                 # lattice contacts > 670 A^2 were all measured, not sampled: keep the strip random
-                v = BEN.sc[(BEN.category == k) & (BEN.sampling != 'all large lattice')].values
+                vv = BEN[(BEN.category == k) & (BEN.sampling != 'all large lattice')]
+                v = vv.sc.values
                 if len(v):
-                    strip(ax3, i, v, '#A8A8A8', open_=k in ('weak/transient', 'crystal contact'))
+                    if k == 'crystal contact':
+                        strip(ax3, i, v, '#A8A8A8', open_=True)
+                    else:                      # biological: main blue, secondary yellow
+                        jit = np.linspace(-0.19, 0.19, len(v)) if len(v) > 1 else np.array([0.0])
+                        ax3.scatter(i + jit, v, s=11, zorder=4, edgecolor='white', linewidth=0.35,
+                                    color=[REF_SEC if r_ == 'secondary' else REF_MAIN
+                                           for r_ in vv.contact_role])
+                        ax3.plot([i - 0.30, i + 0.30], [np.median(v)] * 2, color=fs.INK, lw=1.3,
+                                 zorder=5)
                     ax3.text(i, 0.015, f'{len(v)}', ha='center', va='bottom', fontsize=5.2,
                              color='#8A8A8A')
             _i = len(BEN_CATS)
             jit = np.linspace(-0.22, 0.22, len(SHP)) if len(SHP) > 1 else np.array([0.0])
-            ax3.scatter(_i + jit, SHP.sc.values, s=11, color=[CATCOL[c] for c in SHP.ctg],
-                        edgecolor='white', linewidth=0.35, zorder=4)
+            role_scatter(ax3, _i + jit, SHP.sc.values, SHP.ctg, SHP.contact_role, s=12)
             ax3.plot([_i - 0.30, _i + 0.30], [np.median(SHP.sc)] * 2, color=fs.INK, lw=1.3,
                      zorder=5)
             ax3.axvline(_i - 0.5, color='#CCCCCC', lw=0.6, ls=(0, (3, 2)), zorder=1)
@@ -1932,39 +1984,38 @@ with RPT.guard('fig_packing', ok_detail='written'):
             tidy(ax3)
             # ---- d: this model against the benchmark, at the same interface size
             ax4 = fig.add_subplot(gs[1, 1], sharey=ax3)
-            bands(ax4)
-            size_bars(ax4)
-            spec_ = BEN.category.isin(['obligate', 'enzyme-inhibitor', 'antibody-antigen',
-                                       'homo-oligomer', 'hetero-complex'])
-            ax4.scatter(BEN.area[spec_], BEN.sc[spec_], s=13, facecolor='#C4C4C4',
-                        edgecolor='white', linewidth=0.4, zorder=2)
-            ax4.scatter(BEN.area[~spec_], BEN.sc[~spec_], s=13, facecolor='white',
-                        edgecolor='#A8A8A8', linewidth=0.8, zorder=2)
-            for c in order:
-                d = SHA[SHA.ctg == c]
-                ax4.scatter(d.area, d.sc, s=16, color=CATCOL[c], edgecolor='white',
-                            linewidth=0.4, zorder=4)
             area_axis(ax4)
+            quadrants(ax4)
+            _lat = BEN.category == 'crystal contact'
+            ax4.scatter(BEN.area[_lat], BEN.sc[_lat], s=12, facecolor='white',
+                        edgecolor='#A8A8A8', linewidth=0.7, zorder=2)
+            for r_, col_ in (('main', REF_MAIN), ('secondary', REF_SEC)):
+                m_ = ~_lat & (BEN.contact_role == r_)
+                ax4.scatter(BEN.area[m_], BEN.sc[m_], s=12, color=col_, edgecolor='white',
+                            linewidth=0.3, zorder=3)
+            role_scatter(ax4, SHA.area, SHA.sc, SHA.ctg, SHA.contact_role, s=20, zorder=5)
             plt.setp(ax4.get_yticklabels(), visible=False)
             panel(ax4, 'd', 'Reference: this model among the benchmark')
             tidy(ax4)
             groups.append((f'reference ({len(BEN)} crystal interfaces)', [
-                mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='#C4C4C4',
-                                 mec='white', label='specific complex'),
+                mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=REF_MAIN,
+                                 mec='white', label='biological, main'),
+                mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=REF_SEC,
+                                 mec='white', label='biological, secondary'),
                 mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='white',
-                                 mec='#A8A8A8', mew=0.8,
-                                 label='weak complex or crystal-lattice contact')]))
+                                 mec='#A8A8A8', mew=0.8, label='crystal lattice (validated)')]))
 
         fig.text(0.085, 0.012,
                  'Classes calibrated with this code on crystal structures: tight ≥ 0.60 '
                  '(trypsin–BPTI 0.65), typical complex 0.50–0.60 (antibody–lysozyme '
                  '0.53–0.59), loose < 0.50\n(cyt c peroxidase–cyt c 0.43, CD2–CD58 0.41, '
                  'most crystal-lattice contacts). Values within ±0.02 of an edge are on the '
-                 'edge. Sc rises with size: read the model against\nreference interfaces of '
-                 'similar area (d); dashed bars = contact-size edges 566 / 670 Å$^2$ (above 670 Å$^2$ '
-                 'lattice contacts are rare and mostly loose: median Sc 0.49 vs 0.57).\nReference: '
-                 '51 curated interfaces plus 418 from 159 crystals (benchmarks/reference_v2; numbers at '
-                 'the foot of c = interfaces per group).\nValues '
+                 'edge.\nb, d: size × fit; size edges 239 / 814 Å$^2$ = 20 % / 80 % likely '
+                 'biological. Main contact = at least half the largest contact of either chain;\n'
+                 'secondary contacts (open) of real assemblies are often small or loose (benchmark: '
+                 '30 % < 239 Å$^2$, 48 % S$_c$ < 0.50; main 0 % and 12 %).\nReference: 51 curated '
+                 'interfaces plus 378 from 159 crystals, validated lattice contacts only '
+                 '(benchmarks/reference_v2; numbers at the foot of c =\ninterfaces per group). Values '
                  'read ~0.10 below the original sc program; Sc does not predict affinity.',
                  fontsize=5.3, color='#8A8A8A', va='bottom', linespacing=1.5)
         add_header(fig, 'Interface packing', groups)
@@ -2286,9 +2337,8 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
     # a: is each subunit folded on its own? A_rel against the arm index (step 02,
     #    chain_folding.csv), over reference subunits of known solution behaviour.
     # b: how large is each contact? Buried area per contact against the crystal-lattice
-    #    range: 566 A^2 per side best separates biological from lattice contacts in the
-    #    crystal benchmark (178 crystals, 1,342 interface types; benchmarks/reference_v2), and
-    #    95 % of its lattice contacts are below 670 A^2.
+    #    range of the crystal benchmark (benchmarks/reference_v2); the zones are where a contact is less than
+    #    20 % (< 239 A^2) or more than 80 % (> 814 A^2) likely to be biological.
     if not os.path.exists('chain_folding.csv'):
         RPT.skip('fig_assembly_context', 'chain_folding.csv missing: re-run step 02')
         raise runlog.Skip()
@@ -2296,13 +2346,15 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
     _rf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks',
                        'assembly_context', 'reference_chains.csv')
     REFC = pd.read_csv(_rf) if os.path.exists(_rf) else None
-    LAT_CUT, LAT_MAX = 566.0, 670.0
+    # zone edges: a contact of this size is 20 % / 80 % likely to be biological (class-balanced
+    # logistic fit on 243 biological and 946 validated lattice contacts, benchmarks/reference_v2)
+    LAT_CUT, LAT_MAX = 239.0, 814.0
     SZ = S.copy()
-    SZ['size_class'] = np.where(SZ.area < LAT_CUT, 'lattice-sized (< 566 Å² per side)',
-                                np.where(SZ.area <= LAT_MAX, 'ambiguous (566–670 Å²)',
-                                         'above 95 % of lattice contacts (> 670 Å²)'))
-    SZ[['c1', 'c2', 'ctg', 'area', 'n_hbond', 'n_saltbridge', 'size_class']].to_csv(
-        'interface_size_flags.csv', index=False)
+    SZ['size_class'] = np.where(SZ.area < LAT_CUT, 'lattice-like (< 239 Å² per side)',
+                                np.where(SZ.area <= LAT_MAX, 'ambiguous (239–814 Å²)',
+                                         'biological-like (> 814 Å²)'))
+    SZ[['c1', 'c2', 'ctg', 'area', 'n_hbond', 'n_saltbridge', 'size_class', 'rel_to_largest',
+        'contact_role']].to_csv('interface_size_flags.csv', index=False)
 
     _cf = os.path.join(os.path.dirname(_rf), 'crystal_contacts.csv')
     XTL = pd.read_csv(_cf) if os.path.exists(_cf) else None
@@ -2361,9 +2413,9 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
     tidy(ax)
 
     # ---- shared axes for b and d (contact size)
-    SIZE_ZONES = [(0.0, LAT_CUT, '#FAF3EA', 'lattice-sized'),
-                  (LAT_CUT, LAT_MAX, '#F2F4EF', 'ambiguous'),
-                  (LAT_MAX, np.inf, '#E8F0EA', 'larger than 95 % of\nlattice contacts')]
+    SIZE_ZONES = [(0.0, LAT_CUT, '#FAF0CC', 'lattice-like'),
+                  (LAT_CUT, LAT_MAX, '#F1F1EE', 'ambiguous'),
+                  (LAT_MAX, np.inf, '#E1EEE1', 'biological-like')]
     ytop = max(float(SZ.area.max()) if len(SZ) else 0.0, 800.0)
     if XTL is not None:      # a few huge reference contacts would squash the zones: cap at the 98th %
         ytop = max(ytop, float(XTL.area.quantile(0.98)))
@@ -2402,8 +2454,8 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
     size_axis(ax2, _xb - 0.08)
     for i, c in enumerate(cats_):
         t = SZ[SZ.ctg == c]
-        ax2.scatter(i + rng_.uniform(-0.22, 0.22, len(t)), t.area, s=10, color=CATCOL[c],
-                    edgecolor='white', linewidth=0.3, zorder=3)
+        role_scatter(ax2, i + rng_.uniform(-0.22, 0.22, len(t)), t.area, t.ctg, t.contact_role,
+                     s=11, zorder=3)
         ax2.plot([i - 0.28, i + 0.28], [t.area.median()] * 2, color=fs.INK, lw=1.1, zorder=4)
         bond_row(ax2, i, t.area, t.n_hbond + t.n_saltbridge)
     ax2.set_xticks(range(len(cats_)))
@@ -2477,16 +2529,17 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
                 if tr == 'lattice':
                     ax4.scatter(i + jit, v.area, s=9, facecolor='white', edgecolor='#A8A8A8',
                                 linewidth=0.7, zorder=3)
-                else:
-                    ax4.scatter(i + jit, v.area, s=10, color='#A8A8A8', edgecolor='white',
-                                linewidth=0.3, zorder=3)
+                else:                          # biological: main blue, secondary yellow
+                    _rc = v.contact_role if 'contact_role' in v else pd.Series('main', v.index)
+                    ax4.scatter(i + jit, v.area, s=10, edgecolor='white', linewidth=0.3, zorder=3,
+                                color=[REF_SEC if r_ == 'secondary' else REF_MAIN for r_ in _rc])
                 ax4.plot([i - 0.28, i + 0.28], [v.area.median()] * 2, color=fs.INK, lw=1.1,
                          zorder=4)
                 bond_row(ax4, i, v.area, v.n_hbond + v.n_salt)
                 labs_.append(f'{lab} ({len(v) + _over})')
         _i = len(XC)
-        ax4.scatter(_i + rng_.uniform(-0.22, 0.22, len(SZ)), SZ.area, s=10,
-                    color=[CATCOL[c] for c in SZ.ctg], edgecolor='white', linewidth=0.3, zorder=3)
+        role_scatter(ax4, _i + rng_.uniform(-0.22, 0.22, len(SZ)), SZ.area, SZ.ctg,
+                     SZ.contact_role, s=11, zorder=3)
         ax4.plot([_i - 0.28, _i + 0.28], [SZ.area.median()] * 2, color=fs.INK, lw=1.1, zorder=4)
         bond_row(ax4, _i, SZ.area, SZ.n_hbond + SZ.n_saltbridge)
         ax4.axvline(_i - 0.5, color='#CCCCCC', lw=0.6, ls=(0, (3, 2)), zorder=1)
@@ -2501,20 +2554,23 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
              'range. A$_{rel}$ (Marsh & Teichmann 2011) is computed on the whole chain and\ncatches '
              'helical folding on assembly; the arm index counts only interface contacts and catches '
              'extended arms and strands. A$_{rel}$ zones from\n97 reference chains: < 1.20 folds alone, '
-             '≥ 1.30 needs partners. b, d: every contacting chain pair; zone edges from the crystal '
-             'benchmark (178 crystals,\n1,342 interface types): 566 Å$^2$ best separates biological '
-             'from lattice contacts, 95 % of lattice contacts are below 670 Å$^2$; +n = reference '
-             'contacts\nabove the axis. Size does not say whether a piece is stable on its own.',
+             '≥ 1.30 needs partners. b, d: every contacting chain pair; filled = main contact (at least '
+             'half the largest contact\nof either chain), open = secondary. Zone edges from 174 '
+             'crystals (243 biological, 946 validated lattice contacts): a contact is 20 % likely to be '
+             'biological\nat 239 Å$^2$ and 80 % at 814 Å$^2$. Secondary contacts of real assemblies are '
+             'often lattice-like (30 %); +n = reference contacts above the axis.',
              fontsize=5.2, color='#8A8A8A', ha='left', va='bottom', linespacing=1.4)
-    groups_ = [('subunits (this model)', hm), ('contacts (this model)', hb_)]
+    groups_ = [('subunits (this model)', hm), ('contacts (this model)', hb_ + ROLE_HANDLES)]
     if hr:
         groups_.append(('reference subunits', hr))
     if XTL is not None:
         groups_.append(('reference contacts', [
-            mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='#A8A8A8', mec='white',
-                             label='biological'),
+            mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=REF_MAIN, mec='white',
+                             label='biological, main'),
+            mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc=REF_SEC, mec='white',
+                             label='biological, secondary'),
             mpl.lines.Line2D([], [], marker='o', ls='', ms=4.2, mfc='white', mec='#A8A8A8',
-                             mew=0.8, label='crystal lattice')]))
+                             mew=0.8, label='crystal lattice (validated)')]))
     add_header(fig, 'Assembly context: folding on assembly and contact size', groups_, maxrows=3)
     save(fig, 'fig_assembly_context')
 
