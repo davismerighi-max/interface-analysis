@@ -1754,10 +1754,19 @@ with RPT.guard('fig_contact_maps', ok_detail='written'):
               plt.Line2D([], [], marker='^', ls='', mfc='none', mec=fs.BOND, mew=0.6, ms=3.4,
                          label='aromatic stacking / cation–π')]
     top3 = REP.sort_values('area', ascending=False).head(3)
-    fig, axs = plt.subplots(1, len(top3), figsize=(7.2, 2.95), squeeze=False)
+    # every map is a square panel of the same size, whether the model has one interface or
+    # three: with fewer maps the figure gets narrower instead of stretching the panels
+    _nm3 = len(top3)
+    _FW = {1: 3.1, 2: 5.15}.get(_nm3, 7.2)                    # inches
+    _FH = 2.95 if _nm3 == 3 else 3.15
+    fig, axs = plt.subplots(1, _nm3, figsize=(_FW, _FH), squeeze=False)
     axs = axs[0]
-    fig.subplots_adjust(left=0.065, right=0.935, top=0.80, bottom=0.30, wspace=0.60)
-    fig.text(0.065, 0.975, 'Contact maps', fontsize=TITLE_FS, ha='left', va='top', color=fs.INK)
+    fig.subplots_adjust(left=0.47 / _FW, right=1 - 0.47 / _FW, top=1 - 0.59 / _FH,
+                        bottom=(0.885 if _nm3 == 3 else 1.05) / _FH, wspace=0.60)
+    for _a in axs:
+        _a.set_box_aspect(1)
+    fig.text(0.47 / _FW, 1 - 0.07 / _FH, 'Contact maps', fontsize=TITLE_FS, ha='left',
+             va='top', color=fs.INK)
     fig.canvas.draw()
     pm = None
     for ax, (_, r) in zip(axs, top3.iterrows()):
@@ -1772,8 +1781,9 @@ with RPT.guard('fig_contact_maps', ok_detail='written'):
             sp.set_color('#CCCCCC')
     if pm is not None:
         cb.set_label('min. heavy-atom distance (Å)', fontsize=6)
-    fig.legend(handles=MAPLEG, frameon=False, fontsize=6.0, loc='lower center', ncol=3,
-               bbox_to_anchor=(0.5, -0.015), handletextpad=0.35, columnspacing=1.4)
+    fig.legend(handles=MAPLEG, frameon=False, fontsize=6.0, loc='lower center',
+               ncol=3 if _nm3 == 3 else 1, bbox_to_anchor=(0.5, -0.015),
+               handletextpad=0.35, columnspacing=1.4)
     save(fig, 'fig_contact_maps')
 
 # ============================================================ area partition
