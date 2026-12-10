@@ -76,8 +76,13 @@ ap.add_argument('--network-min', type=int, default=3, metavar='N',
                      'carrying a covalent link are always drawn, however few.')
 ap.add_argument('--phobic-min', type=int, default=3, metavar='N',
                 help='draw a hydrophobic edge in the network figure when two residues make '
-                     'at least N apolar atom contacts (default 5). This is what holds a '
+                     'at least N apolar atom contacts (default 3; our own threshold for residue pairs). This is what holds a '
                      'non-specific interface together; set higher to thin it out.')
+ap.add_argument('--ligand-phobic-min', type=int, default=1, metavar='N',
+                help='a residue makes a hydrophobic contact with a bound ligand when it has '
+                     'at least N carbon/sulfur atom pairs with it within 4.0 A (default 1, '
+                     'as in PLIP, LigPlot+ and Arpeggio). Used by the ligand panels of the '
+                     'network figure, the 3D renders and the ChimeraX scripts.')
 ap.add_argument('--network-per-page', type=int, default=6, metavar='N',
                 help='panels per network figure; the rest spill onto further figures')
 ap.add_argument('--sc-offset', type=float, default=0.0, metavar='X',
@@ -329,12 +334,16 @@ model = p.get_structure('m', MODEL)[0]
 # bound ligands kept by step 01: their heavy atoms, for the 3D renders
 _LIGSET = set(CFG.get('ligand_resn') or [])
 LIGXYZ = collections.defaultdict(list)
+LIGINST = []                     # (code, chain, resi, centroid) of every bound ligand copy
 for ch in model:
     for r in list(ch):
         if r.id[0] != ' ':
             _nm = r.get_resname().strip().upper()
             if _nm in _LIGSET:
-                LIGXYZ[_nm].extend(a.coord for a in r if (a.element or '').upper() not in ('H', 'D'))
+                _xyz = [a.coord for a in r if (a.element or '').upper() not in ('H', 'D')]
+                LIGXYZ[_nm].extend(_xyz)
+                if _xyz:
+                    LIGINST.append((_nm, ch.id, r.id[1], np.mean(np.asarray(_xyz, float), axis=0)))
             ch.detach_child(r.id); continue
         for a in [a for a in r if a.element == 'H']:
             r.detach_child(a.get_id())
@@ -924,7 +933,7 @@ except Exception:                      # no table, or an empty one: no hydrophob
 # Residues lining a bound ligand. A ligand belongs to its chain in the surface calculation, so
 # the area it buries never shows as interface burial: take it from ligand_residues.csv, per
 # ligand code, with the contacts made with it (metal coordination, salt bridge, H-bond, and a
-# hydrophobic contact for >= --phobic-min apolar atom pairs, as between chains). Used by the
+# hydrophobic contact for >= --ligand-phobic-min apolar atom pairs, default 1). Used by the
 # 3D renders and the ChimeraX scripts, so pocket residues are coloured too.
 LIGBY = collections.defaultdict(lambda: collections.defaultdict(float))
 LIGINT = collections.defaultdict(collections.Counter)
@@ -936,7 +945,7 @@ if LIGRES is not None and len(LIGRES):
                           ('hbond', _r.n_hbond)):
             if _n:
                 LIGINT[_k][_kind] += int(_n)
-        if _r.n_apolar >= args.phobic_min:
+        if _r.n_apolar >= args.ligand_phobic_min:
             LIGINT[_k]['phob'] += 1
 
 
@@ -1416,6 +1425,36 @@ with RPT.guard('fig_architecture', ok_detail='written'):
         dark = sum(int(col[i:i + 2], 16) for i in (1, 3, 5)) / 3 < 150
         ax.text(GEO.loc[c, 'theta'], GEO.loc[c, 'z'], c, ha='center', va='center',
                 fontsize=5.4, color='white' if dark else '#333333', zorder=4, fontweight='bold')
+    # bound ligands: a diamond at the ligand's own position in the symmetry frame, in its
+    # colour, joined by a thin dashed line to every chain it touches (ligand_residues.csv)
+    _ligcodes = []
+    try:
+        _R = np.asarray(CFG['frame_rotation'], float); _O = np.asarray(CFG['frame_origin'], float)
+    except Exception:
+        _R, _O = None, None
+    _touch = collections.defaultdict(set)
+    if LIGRES is not None and len(LIGRES):
+        for _r in LIGRES.itertuples():
+            _touch[(str(_r.lig_chain), int(_r.lig_resi))].add(str(_r.chain))
+    if _R is not None and _R.shape == (3, 3):
+        for _nm, _lc, _li, _cen in LIGINST:
+            d = (_cen - _O) @ _R.T
+            lt, lz = float(np.degrees(np.arctan2(d[1], d[0]))), float(d[2])
+            for c in sorted(_touch.get((_lc, int(_li)), {_lc})):
+                if c not in GEO.index:
+                    continue
+                ct, cz = GEO.loc[c, 'theta'], GEO.loc[c, 'z']
+                _segs = [([lt, ct], [lz, cz])]
+                if abs(ct - lt) > 180:           # across +-180: draw it on both edges
+                    sh = 360 if lt > ct else -360
+                    _segs = [([lt, ct + sh], [lz, cz]), ([lt - sh, ct], [lz, cz])]
+                for _xs, _ys in _segs:
+                    ax.plot(_xs, _ys, lw=0.6, ls=(0, (2, 1.5)), color=lig_colour(_nm),
+                            zorder=2, alpha=0.9)
+            ax.scatter(lt, lz, s=42, marker='D', color=lig_colour(_nm), edgecolor='#1E1E1E',
+                       lw=0.5, zorder=5)
+            if _nm not in _ligcodes:
+                _ligcodes.append(_nm)
     ax.set_xticks(np.arange(-180, 181, 60)); ax.set_xlim(-195, 195)
     _zr = float(GEO.z.max() - GEO.z.min())
     if _zr < 10.0:
@@ -1439,6 +1478,15 @@ with RPT.guard('fig_architecture', ok_detail='written'):
                         title=e, title_fontsize=6.6)
         lg._legend_box.align = 'left'
         yy -= 0.10 + 0.055 * sum(t.count('\n') + 1 for t in labs)
+    if _ligcodes:
+        hh = [mpl.lines.Line2D([], [], marker='D', ls=(0, (2, 1.5)), lw=0.6, ms=4.2,
+                               color=lig_colour(n_), markeredgecolor='#1E1E1E', mew=0.5,
+                               label=lig_label(n_)) for n_ in _ligcodes]
+        lg = fig.legend(handles=hh, frameon=False, fontsize=6.0, loc='upper left',
+                        bbox_to_anchor=(0.775, yy), handlelength=1.6, labelspacing=0.4,
+                        title='ligands (line = chain touched)', title_fontsize=6.6)
+        lg._legend_box.align = 'left'
+        yy -= 0.10 + 0.055 * len(_ligcodes)
     # Key for the line width, drawn with the SAME mapping as the edges above, so a thickness
     # can be read back as an area instead of only being compared with its neighbours.
     _amax = max(1.0, S.area.max())
@@ -2782,7 +2830,7 @@ with RPT.guard('fig_interaction_networks', ok_detail='written'):
                 k = min(h.kind, key=lambda x: _KPRI[x])
                 eds.append(((ch, int(ri)), rn, la, '', _KCOL[k], float(h.distance.min())))
             for (ch, ri, rn), h in gg[gg.kind == 'apolar'].groupby(['chain', 'resi', 'resn']):
-                if len(h) >= args.phobic_min:
+                if len(h) >= args.ligand_phobic_min:
                     la = h.lig_atom.value_counts().index[0]
                     phob.append(((ch, int(ri)), rn, la, '', 'phobic', len(h)))
             if eds or phob:
@@ -2872,7 +2920,14 @@ with RPT.guard('fig_interaction_networks', ok_detail='written'):
                 hh.append(mpl.patches.Patch(fc=COVAL, ec='none', label='disulfide / covalent'))
             if any(p[6] for p in page):
                 hh.append(mpl.patches.Patch(fc=PHOBCOL, ec='none', alpha=0.55,
-                                            label=f'hydrophobic (≥{args.phobic_min} contacts)'))
+                                            label='hydrophobic'))
+            _lp = any(p[0] == '__ligand__' and p[6] for p in page)
+            _ip = any(p[0] != '__ligand__' and p[6] for p in page)
+            _pn = []
+            if _ip:
+                _pn.append(f'≥ {args.phobic_min} apolar atom pairs between two residues')
+            if _lp:
+                _pn.append(f'≥ {args.ligand_phobic_min} with a ligand (C/S within 4.0 Å)')
             fig.legend(handles=hh, frameon=False, fontsize=6.3, loc='upper center',
                        ncol=len(hh), bbox_to_anchor=(0.5, 1 - 0.40 / FH),
                        handlelength=1.1, columnspacing=1.4, handletextpad=0.4)
@@ -2891,6 +2946,9 @@ with RPT.guard('fig_interaction_networks', ok_detail='written'):
                          color=fs.INK, alpha=0.75)
             axk.text(DMIN - 0.06, 0, 'bond length (Å)', fontsize=5.8, ha='right',
                      va='center', color=fs.INK)
+            if _pn:
+                fig.text(0.5, 1 - 0.86 / FH, 'hydrophobic: ' + '; '.join(_pn), fontsize=5.2,
+                         ha='center', va='top', color='#8A8A8A')
             ttl = 'Residue-level interaction networks of the symmetry-unique interfaces' + \
                 (' and bound ligands' if lig_panels else '')
             if len(pages) > 1:
@@ -3183,8 +3241,8 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
 # THREE views, in the symmetry frame (z = symmetry axis): from the side with the axis
 # vertical, tilted (--render-view, default 62,20), and from the top, down the axis.
 #   proteins      each protein in its colour; neighbouring chains alternate in shade
-#   budget        the protein that buries most of each residue (the legend of the
-#                 "Interface budget" panel) or, for a pocket residue, the bound ligand (a
+#   budget        the partner that buries most of each residue: each partner chain in its
+#                 own shade up to 8 chains, else by symmetry environment; for a pocket residue the bound ligand (a
 #                 light tint of its colour); grey where the residue is not at an interface
 #   interactions  the most specific contact each residue makes, in the same priority as
 #                 chimerax_colour_by_interaction.cxc: covalent > salt bridge > cation-pi >
@@ -3215,8 +3273,22 @@ else:
     _bur = {(r.chain, int(r.resi)): float(r.buried) for r in _BUR.itertuples()}
     # area each residue loses to each partner PROTEIN, summed over the partner chains
     # (by partner SUBUNIT in shades of the molecule colour, as in the budget figures)
-    _pk = (lambda c: env_of[c]) if SUB_BUDGET else (lambda c: prot[c])
-    RKEYS, RCOL, RLAB = (ENVORD, ENVCOL, ENVLAB) if SUB_BUDGET else (ENTS, PAL, {e: e for e in ENTS})
+    # up to 8 chains: every partner CHAIN in its own shade of its molecule's colour, so the
+    # render says which subunit buries a surface (alpha1 vs alpha2, protease A vs B); more
+    # chains: by symmetry environment (or by molecule with --partner-colours molecule)
+    _chs = [c for c in GEO.index if c in prot]
+    if args.partner_colours != 'molecule' and len(_chs) <= 8:
+        RKEYS, RCOL, RLAB = [], {}, {}
+        for _e in ENTS:
+            _mine = [c for c in _chs if prot[c] == _e]
+            for _i, _c in enumerate(_mine):
+                RKEYS.append(_c)
+                RCOL[_c] = fs.shade_of(PALS[_e], _i, len(_mine))
+                RLAB[_c] = f'{_e} {_c}' if len(_mine) > 1 else _e
+        _pk = lambda c: c
+    else:
+        _pk = (lambda c: env_of[c]) if SUB_BUDGET else (lambda c: prot[c])
+        RKEYS, RCOL, RLAB = (ENVORD, ENVCOL, ENVLAB) if SUB_BUDGET else (ENTS, PAL, {e: e for e in ENTS})
     _by = collections.defaultdict(lambda: collections.defaultdict(float))
     for r in RES_ALL.itertuples():
         partner = r.c2 if r.chain == r.c1 else r.c1

@@ -100,7 +100,8 @@ state a number that is not in the output.
   type; its copies are replicates (reproducibility CV in `stats_summary.txt`).
 - Largest interface; which subunit environment buries most.
 - `fig_architecture` is the cylinder unrolled (angle around the axis vs height); line
-  width ∝ buried area, with a key in the legend.
+  width ∝ buried area, with a key in the legend. Bound ligands are diamonds in their colour
+  at their own position, joined by dashed lines to every chain they touch.
 
 ### 3.3 Buried surface — `interfaces_summary.csv`, `fig_area_partition`
 - **Always state the convention:** pairwise in isolation (A alone, B alone, AB) and
@@ -179,7 +180,9 @@ state a number that is not in the output.
 - Protein-ligand panels follow the interface panels: residues (left) to the ligand ATOMS
   they touch (right), from the copy of each site with the most bonds (ligand_bonds.csv).
   Metal bonds dark, salt bridges and H-bonds as between chains, apolar contacts drawn for
-  residues with >= --phobic-min C/S pairs within 4.0 A.
+  residues with >= --ligand-phobic-min C/S pairs within 4.0 A (default 1, as in PLIP,
+  LigPlot+ and Arpeggio; between chains it stays --phobic-min, default 3, our own threshold
+  for residue pairs). The same ligand rule feeds the 3D renders and ChimeraX scripts.
 - Residue-to-residue map of each symmetry-unique interface. Colour = interaction type;
   line width = bond length (thicker = shorter, key in the legend); yellow = covalent.
   Use it to name the residue pairs behind the numbers above.
@@ -189,7 +192,8 @@ state a number that is not in the output.
   top. Colour per residue with the --bsa-min cut-off of the ChimeraX scripts; the
   interaction colouring uses the priority covalent > metal coordination (ligand) > salt
   bridge > cation–π > stacking > H-bond > hydrophobic, and `render_residue_colours.csv`
-  lists every residue's class. Ligand pockets are included: a residue buried mainly by a
+  lists every residue's class. fig_render_budget colours each partner CHAIN in its own shade
+  of its molecule colour when the model has <= 8 chains (by symmetry environment above that). Ligand pockets are included: a residue buried mainly by a
   bound ligand takes a light tint of the ligand colour (budget render, chimerax_colour_only),
   and its contacts with the ligand count in the interaction colouring (a ligand belongs to
   its chain, so its pocket is not interface burial; the area comes from ligand_residues.csv).

@@ -180,7 +180,7 @@ alone, the AB pair) and reported per side: half of the total surface the two cha
 </tr>
 <tr>
 <td>hydrophobic contact</td>
-<td>a residue pair with ≥ 3 carbon or sulfur atom pairs within 4.5 Å (<code>--phobic-min</code>); for ligands, ≥ 3 pairs within 4.0 Å</td>
+<td>a residue pair with ≥ 3 carbon or sulfur atom pairs within 4.5 Å (<code>--phobic-min</code>); for ligands, ≥ 1 pair within 4.0 Å (<code>--ligand-phobic-min</code>, as in PLIP, LigPlot+ and Arpeggio)</td>
 </tr>
 <tr>
 <td>aromatic stacking, cation–π</td>
@@ -254,7 +254,9 @@ a contact of a few charged residues, not a packed surface.</p>
 <p><strong>What it shows.</strong> The assembly unrolled onto a cylinder around its symmetry axis: angle
 around the axis (x) against height along it (y). Each subunit is a circle labelled with its
 chain ID and coloured by environment, with contacts indicated by each line. Line width ∝ buried area (key
-at the right: 0, midpoint, maximum).</p>
+at the right: 0, midpoint, maximum). Bound ligands are diamonds in their colour at their own
+position, with a dashed line to every chain they touch (a ligand linked to two chains sits in
+a shared site).</p>
 <p><strong>How to read it.</strong> Rings appear as rows of circles at one height, helical lattices as
 diagonals, layered shells as rows at different heights. Thick lines show what holds the
 structure; thin lines are minor contacts. Lines leaving one edge re-enter at the other: the
@@ -407,7 +409,8 @@ hydrogen bonds in a symmetric cross reveal that the whole contact is four residu
 <p><strong>What it shows.</strong> The whole model in three views (side, tilted, down the symmetry axis),
 coloured three ways:
 - <code>fig_render_proteins</code> — each protein in its colour (shades = individual chains);
-- <code>fig_render_budget</code> — each interface residue in the colour of the partner that buries it;
+- <code>fig_render_budget</code> — each interface residue in the colour of the partner that buries it
+  (each partner chain in its own shade when the model has up to 8 chains);
   a residue buried mainly by a bound ligand in a light tint of the ligand's colour;
 - <code>fig_render_interactions</code> — each interface or ligand-pocket residue by the most specific
   contact it makes, with another chain or with a ligand (covalent &gt; metal coordination &gt;

@@ -84,7 +84,7 @@ alone, the AB pair) and reported per side: half of the total surface the two cha
 |---|---|
 | salt bridge | Arg NE/NH1/NH2, Lys NZ or His ND1/NE2 within 4.0 Å of an Asp/Glu carboxylate O or a phosphate O |
 | hydrogen bond | N or O within 3.5 Å of N or O. Without hydrogens in the model (usual for X-ray and cryo-EM) this is distance only and over-counts; with riding hydrogens the H···acceptor distance (< 2.6 Å) and angle (> 120°) are also checked |
-| hydrophobic contact | a residue pair with ≥ 3 carbon or sulfur atom pairs within 4.5 Å (`--phobic-min`); for ligands, ≥ 3 pairs within 4.0 Å |
+| hydrophobic contact | a residue pair with ≥ 3 carbon or sulfur atom pairs within 4.5 Å (`--phobic-min`); for ligands, ≥ 1 pair within 4.0 Å (`--ligand-phobic-min`, as in PLIP, LigPlot+ and Arpeggio) |
 | aromatic stacking, cation–π | ring geometry (centroid distance and angle) |
 | disulfide | Cys SG–SG ≤ 2.5 Å (bonded); longer pairs are listed as unbonded |
 | metal coordination (ligands) | N, O or S within 2.8 Å of a metal ion |
@@ -161,7 +161,9 @@ a contact of a few charged residues, not a packed surface.
 **What it shows.** The assembly unrolled onto a cylinder around its symmetry axis: angle
 around the axis (x) against height along it (y). Each subunit is a circle labelled with its
 chain ID and coloured by environment, with contacts indicated by each line. Line width ∝ buried area (key
-at the right: 0, midpoint, maximum).
+at the right: 0, midpoint, maximum). Bound ligands are diamonds in their colour at their own
+position, with a dashed line to every chain they touch (a ligand linked to two chains sits in
+a shared site).
 
 **How to read it.** Rings appear as rows of circles at one height, helical lattices as
 diagonals, layered shells as rows at different heights. Thick lines show what holds the
@@ -337,7 +339,8 @@ hydrogen bonds in a symmetric cross reveal that the whole contact is four residu
 **What it shows.** The whole model in three views (side, tilted, down the symmetry axis),
 coloured three ways:
 - `fig_render_proteins` — each protein in its colour (shades = individual chains);
-- `fig_render_budget` — each interface residue in the colour of the partner that buries it;
+- `fig_render_budget` — each interface residue in the colour of the partner that buries it
+  (each partner chain in its own shade when the model has up to 8 chains);
   a residue buried mainly by a bound ligand in a light tint of the ligand's colour;
 - `fig_render_interactions` — each interface or ligand-pocket residue by the most specific
   contact it makes, with another chain or with a ligand (covalent > metal coordination >
