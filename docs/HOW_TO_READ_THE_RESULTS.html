@@ -408,8 +408,10 @@ hydrogen bonds in a symmetric cross reveal that the whole contact is four residu
 coloured three ways:
 - <code>fig_render_proteins</code> — each protein in its colour (shades = individual chains);
 - <code>fig_render_budget</code> — each interface residue in the colour of the partner that buries it;
-- <code>fig_render_interactions</code> — each interface residue by the most specific contact it makes
-  (covalent &gt; salt bridge &gt; cation–π &gt; stacking &gt; H-bond &gt; hydrophobic &gt; buried only).</p>
+  a residue buried mainly by a bound ligand in a light tint of the ligand's colour;
+- <code>fig_render_interactions</code> — each interface or ligand-pocket residue by the most specific
+  contact it makes, with another chain or with a ligand (covalent &gt; metal coordination &gt;
+  salt bridge &gt; cation–π &gt; stacking &gt; H-bond &gt; hydrophobic &gt; buried only).</p>
 <p>Bound ligands are drawn as spheres in their colour. Residues burying ≥ 10 Å² are coloured
 (<code>--bsa-min</code>). <code>render_residue_colours.csv</code> lists every residue's class.</p>
 <p><strong>How to read it.</strong> These are overviews: most interfaces are inside the assembly. For any
@@ -426,11 +428,11 @@ column and the environment index in the occupancy column. Open it (or your own m
 <tbody>
 <tr>
 <td><code>chimerax_colour_only.cxc</code></td>
-<td>interface residues by burying partner</td>
+<td>interface residues by burying partner; ligand-pocket residues in a light tint of the ligand colour</td>
 </tr>
 <tr>
 <td><code>chimerax_colour_by_interaction.cxc</code></td>
-<td>interface residues by contact type</td>
+<td>interface and ligand-pocket residues by contact type</td>
 </tr>
 <tr>
 <td><code>chimerax_colour_by_subunit.cxc</code></td>

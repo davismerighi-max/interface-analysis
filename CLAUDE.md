@@ -187,8 +187,12 @@ state a number that is not in the output.
 ### 3.9b 3D renders — `fig_render_proteins`, `fig_render_budget`, `fig_render_interactions`
 - Each shows the whole model three times in the symmetry frame (z = axis): side, tilted,
   top. Colour per residue with the --bsa-min cut-off of the ChimeraX scripts; the
-  interaction colouring uses the priority covalent > salt bridge > cation–π > stacking >
-  H-bond > hydrophobic, and `render_residue_colours.csv` lists every residue's class.
+  interaction colouring uses the priority covalent > metal coordination (ligand) > salt
+  bridge > cation–π > stacking > H-bond > hydrophobic, and `render_residue_colours.csv`
+  lists every residue's class. Ligand pockets are included: a residue buried mainly by a
+  bound ligand takes a light tint of the ligand colour (budget render, chimerax_colour_only),
+  and its contacts with the ligand count in the interaction colouring (a ligand belongs to
+  its chain, so its pocket is not interface burial; the area comes from ligand_residues.csv).
   They are overviews: interfaces are mostly inside the assembly, so for any residue-level
   claim point to the footprints, networks or ChimeraX.
 

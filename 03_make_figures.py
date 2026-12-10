@@ -920,6 +920,43 @@ try:
         INTRES[(_c2, int(_r2))]['phob'] += 1
 except Exception:                      # no table, or an empty one: no hydrophobic counts
     pass
+
+# Residues lining a bound ligand. A ligand belongs to its chain in the surface calculation, so
+# the area it buries never shows as interface burial: take it from ligand_residues.csv, per
+# ligand code, with the contacts made with it (metal coordination, salt bridge, H-bond, and a
+# hydrophobic contact for >= --phobic-min apolar atom pairs, as between chains). Used by the
+# 3D renders and the ChimeraX scripts, so pocket residues are coloured too.
+LIGBY = collections.defaultdict(lambda: collections.defaultdict(float))
+LIGINT = collections.defaultdict(collections.Counter)
+if LIGRES is not None and len(LIGRES):
+    for _r in LIGRES.itertuples():
+        _k = (str(_r.chain), int(_r.resi))
+        LIGBY[_k][_r.lig_resn] += float(_r.dsasa)
+        for _kind, _n in (('metal', _r.n_coord), ('salt', _r.n_saltbridge),
+                          ('hbond', _r.n_hbond)):
+            if _n:
+                LIGINT[_k][_kind] += int(_n)
+        if _r.n_apolar >= args.phobic_min:
+            LIGINT[_k]['phob'] += 1
+
+
+def int_counts(key):
+    # contacts of a residue with other chains AND with bound ligands
+    a, b = INTRES.get(key), LIGINT.get(key)
+    if not b:
+        return a
+    c = collections.Counter(a or {}); c.update(b)
+    return c
+
+
+def lig_buried(key):
+    # area a residue loses to bound ligands, by ligand code ({} when it lines none)
+    return dict(LIGBY[key]) if key in LIGBY else {}
+
+
+def lig_tint(code):
+    # pocket residues: the ligand's colour lightened, so the ligand itself stays distinct
+    return mpl.colors.to_hex(0.6 * np.array(mpl.colors.to_rgb(lig_colour(code))) + 0.4)
 HAS_INT = bool(INTRES) and not args.no_interaction_track
 
 
@@ -2967,6 +3004,18 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
             col = mpl.colors.to_hex(ENVCOL.get(env_of.get(c), '#999999'))
             # no trailing comments: ChimeraX reads a '#' mid-line as a model specifier
             colour_cmds.append(f'color /{c}:{ranges(rs)} {col}')
+        # residues buried mainly by a bound ligand (a ligand belongs to its chain, so its
+        # pocket is not interface burial): a light tint of the ligand's colour
+        pocket = collections.defaultdict(lambda: collections.defaultdict(list))
+        for k_ in list(LIGBY):
+            lb = lig_buried(k_)
+            code = max(lb, key=lb.get)
+            if lb[code] >= bsa_min and lb[code] > bur_of.get(k_, 0.0) and k_ in bur_of:
+                pocket[code][k_[0]].append(k_[1])
+        for code, byc in pocket.items():
+            colour_cmds.append(f'# residues buried mainly by {lig_label(code)}')
+            for c, rs in sorted(byc.items()):
+                colour_cmds.append(f'color /{c}:{ranges(rs)} {lig_tint(code)}')
         key = ['', '# environment key, matching the footprint figures:']
         for ent in ENTS:
             for e in sorted({x for ch, x in env_of.items() if prot[ch] == ent}):
@@ -2979,7 +3028,8 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
                  f'# folder. Open your structure first (or {struct_name}), then run this.',
                  '#',
                  f'# Residues burying at least {bsa_min:g} A^2 are coloured by symmetry',
-                 '# environment, exactly as in the footprint figures; the rest stay grey.',
+                 '# environment, exactly as in the footprint figures; residues buried mainly',
+                 '# by a bound ligand in a light tint of its colour; the rest stay grey.',
                  '']
         # bound ligands: sticks, carbon in the ligand's colour, heteroatoms by element,
         # with the name given in --ligand-names as a label
@@ -2993,7 +3043,7 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
         if lig_cmds:
             lig_cmds = ['', '# bound ligands (sticks; heteroatoms by element)'] + lig_cmds
             key += ['# ligands:'] + [f'#   {c:<5} {LIGNAME.get(c, c):<14} '
-                                     f'{LIGCOL.get(c, "#8C6239")}'
+                                     f'{LIGCOL.get(c, "#8C6239")}   pocket residues {lig_tint(c)}'
                                      for c in CFG.get('ligand_resn') or []]
         open('chimerax_colour_only.cxc', 'w').write(
             '\n'.join(head2 + colour_cmds + lig_cmds + key) + '\n')
@@ -3005,7 +3055,8 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
         # (>= --phobic-min apolar atom contacts with one partner residue). Residues that
         # bury surface but make none of these are left in a neutral tone - the
         # "no specific contact" class.
-        PRIORITY = [('covalent', 'disulfide / covalent'), ('salt', 'salt bridge'),
+        PRIORITY = [('covalent', 'disulfide / covalent'),
+                    ('metal', 'metal coordination (ligand)'), ('salt', 'salt bridge'),
                     ('catpi', 'cation-pi'), ('stack', 'aromatic stacking'),
                     ('hbond', 'hydrogen bond'), ('phob', 'hydrophobic contact')]
         NONSPEC = '#C8C8C8'
@@ -3015,12 +3066,16 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
             for _, r in _L.iterrows():
                 covres.add((r.c1, int(r.resi1))); covres.add((r.c2, int(r.resi2)))
         by_class = collections.defaultdict(lambda: collections.defaultdict(list))
-        for _, r in sel.iterrows():
-            key = (r.chain, int(r.resi))
-            cnt = INTRES.get(key)
+        # interface residues and residues lining a bound ligand, with the contacts made with
+        # either (the ligand's own contacts included)
+        _keys = {(r.chain, int(r.resi)) for r in sel.itertuples()}
+        _keys |= {k_ for k_ in list(LIGBY) if k_ in bur_of
+                  and max(lig_buried(k_).values(), default=0.0) >= bsa_min}
+        for key in sorted(_keys):
+            cnt = int_counts(key)
             cls = 'covalent' if key in covres else \
                 next((k for k, _ in PRIORITY[1:] if cnt and cnt.get(k)), 'none')
-            by_class[cls][r.chain].append(int(r.resi))
+            by_class[cls][key[0]].append(key[1])
         # a covalently linked residue may fall below the area cut-off and still matter
         for ch, ri in covres:
             if ri not in by_class['covalent'][ch]:
@@ -3032,6 +3087,7 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
             if cls not in by_class:
                 continue
             col = NONSPEC if cls == 'none' else (fs.COVALENT if cls == 'covalent'
+                                                 else fs.INK if cls == 'metal'
                                                  else mpl.colors.to_hex(fs.INTCOL[cls]))
             lab = 'buried, no specific interaction' if cls == 'none' else \
                 dict(PRIORITY)[cls]
@@ -3061,7 +3117,8 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
         for cls, lab in PRIORITY:
             if cls in by_class:
                 n = sum(len(v) for v in by_class[cls].values())
-                cc = fs.COVALENT if cls == 'covalent' else mpl.colors.to_hex(fs.INTCOL[cls])
+                cc = fs.COVALENT if cls == 'covalent' else fs.INK if cls == 'metal' \
+                    else mpl.colors.to_hex(fs.INTCOL[cls])
                 ikey.append(f'#   {lab:<22} {cc}  {n} residues')
         if 'none' in by_class:
             n = sum(len(v) for v in by_class['none'].values())
@@ -3076,7 +3133,8 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
         open('chimerax_colour_by_interaction.cxc', 'w').write(
             '\n'.join(ihead + icmds + lig_cmds + ikey) + '\n')
         print(f'wrote chimerax_colour_only.cxc and chimerax_colour_by_interaction.cxc '
-              f'({len(sel)} residues >= {bsa_min:g} A^2 coloured)', flush=True)
+              f'({len(_keys)} residues >= {bsa_min:g} A^2 coloured, ligand pockets included)',
+              flush=True)
 
         # ---- whole chains in the colours of the figures ----
         # by_subunit: every chain in the hex colour of its symmetry environment, the colour
@@ -3126,7 +3184,8 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
 # vertical, tilted (--render-view, default 62,20), and from the top, down the axis.
 #   proteins      each protein in its colour; neighbouring chains alternate in shade
 #   budget        the protein that buries most of each residue (the legend of the
-#                 "Interface budget" panel), grey where the residue is not at an interface
+#                 "Interface budget" panel) or, for a pocket residue, the bound ligand (a
+#                 light tint of its colour); grey where the residue is not at an interface
 #   interactions  the most specific contact each residue makes, in the same priority as
 #                 chimerax_colour_by_interaction.cxc: covalent > salt bridge > cation-pi >
 #                 stacking > hydrogen bond > hydrophobic; buried without any of these in a
@@ -3175,10 +3234,11 @@ else:
             if r.c1 in prot:
                 _by[(r.c2, int(r.resi2))][_pk(r.c1)] += 0.0
     G_OUT, G_NONSPEC = '#E3E3E3', '#BDBDBD'
-    _KIND_ORDER = ('salt', 'catpi', 'stack', 'hbond', 'phob')
-    ICOL = {'covalent': fs.COVALENT, 'none': G_NONSPEC}
-    ICOL.update({k: mpl.colors.to_hex(fs.INTCOL[k]) for k in _KIND_ORDER})
-    ILAB = {'covalent': 'disulfide / covalent', 'salt': 'salt bridge', 'catpi': 'cation–π',
+    _KIND_ORDER = ('metal', 'salt', 'catpi', 'stack', 'hbond', 'phob')
+    ICOL = {'covalent': fs.COVALENT, 'none': G_NONSPEC, 'metal': fs.INK}
+    ICOL.update({k: mpl.colors.to_hex(fs.INTCOL[k]) for k in _KIND_ORDER if k != 'metal'})
+    ILAB = {'covalent': 'disulfide / covalent', 'metal': 'metal coordination (ligand)',
+            'salt': 'salt bridge', 'catpi': 'cation–π',
             'stack': 'aromatic stacking', 'hbond': 'hydrogen bond',
             'phob': 'hydrophobic contact', 'none': 'buried, no specific contact'}
     _CA, _cb, _ci, _rows = {}, {}, {}, []
@@ -3191,21 +3251,27 @@ else:
             if _ta is None:
                 continue
             key = (ch.id, res.id[1]); pts.append(res[_ta].coord)
-            at_if = _bur.get(key, 0.0) >= args.bsa_min or key in _cov
-            part = max(_by[key], key=_by[key].get) if (at_if and _by.get(key)) else None
+            _lb = lig_buried(key)                    # area lost to bound ligands, by code
+            at_if = (_bur.get(key, 0.0) >= args.bsa_min or key in _cov
+                     or max(_lb.values(), default=0.0) >= args.bsa_min)
+            _all = dict(_by.get(key, {}))
+            _all.update({('lig', c_): a_ for c_, a_ in _lb.items()})
+            part = max(_all, key=_all.get) if (at_if and _all) else None
             if key in _cov:
                 cls = 'covalent'
             elif at_if:
-                cnt = INTRES.get(key)
+                cnt = int_counts(key)
                 cls = next((k for k in _KIND_ORDER if cnt and cnt.get(k)), 'none')
             else:
                 cls = None
             if part is None and at_if:
                 part = '_multi'      # buried only when several chains are present together
-            cb.append(RCOL[part] if part in RCOL else (G_NONSPEC if part == '_multi' else G_OUT))
+            cb.append(RCOL[part] if part in RCOL else lig_tint(part[1]) if isinstance(part, tuple)
+                      else (G_NONSPEC if part == '_multi' else G_OUT))
             ci.append(ICOL[cls] if cls else G_OUT)
             _nb[part] += 1; _ni[cls] += 1
             _rows.append((ch.id, res.id[1], prot.get(ch.id, ''),
+                          f'{lig_label(part[1])} (ligand)' if isinstance(part, tuple) else
                           {None: '', '_multi': 'several chains together'}.get(part, RLAB.get(part, part)),
                           cls or ''))
         if len(pts) >= 4:
@@ -3278,6 +3344,9 @@ else:
     _hb = [mpl.patches.Patch(fc=RCOL[e], ec='#1E1E1E', lw=0.3,
                              label=f'buried mainly by {RLAB[e]}  ({_nb[e]:,})')
            for e in RKEYS if _nb[e]]
+    _hb += [mpl.patches.Patch(fc=lig_tint(p_[1]), ec='#1E1E1E', lw=0.3,
+                              label=f'buried mainly by {lig_label(p_[1])}  ({_nb[p_]:,})')
+            for p_ in sorted(k_ for k_ in _nb if isinstance(k_, tuple))]
     if _nb['_multi']:
         _hb.append(mpl.patches.Patch(fc=G_NONSPEC, ec='#1E1E1E', lw=0.3,
                                      label=f'buried only by several chains together  '

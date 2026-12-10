@@ -338,8 +338,10 @@ hydrogen bonds in a symmetric cross reveal that the whole contact is four residu
 coloured three ways:
 - `fig_render_proteins` — each protein in its colour (shades = individual chains);
 - `fig_render_budget` — each interface residue in the colour of the partner that buries it;
-- `fig_render_interactions` — each interface residue by the most specific contact it makes
-  (covalent > salt bridge > cation–π > stacking > H-bond > hydrophobic > buried only).
+  a residue buried mainly by a bound ligand in a light tint of the ligand's colour;
+- `fig_render_interactions` — each interface or ligand-pocket residue by the most specific
+  contact it makes, with another chain or with a ligand (covalent > metal coordination >
+  salt bridge > cation–π > stacking > H-bond > hydrophobic > buried only).
 
 Bound ligands are drawn as spheres in their colour. Residues burying ≥ 10 Å² are coloured
 (`--bsa-min`). `render_residue_colours.csv` lists every residue's class.
@@ -352,8 +354,8 @@ column and the environment index in the occupancy column. Open it (or your own m
 
 | script | colours |
 |---|---|
-| `chimerax_colour_only.cxc` | interface residues by burying partner |
-| `chimerax_colour_by_interaction.cxc` | interface residues by contact type |
+| `chimerax_colour_only.cxc` | interface residues by burying partner; ligand-pocket residues in a light tint of the ligand colour |
+| `chimerax_colour_by_interaction.cxc` | interface and ligand-pocket residues by contact type |
 | `chimerax_colour_by_subunit.cxc` | every whole chain in the hex colour of its symmetry environment: the colours of the contact-topology plot, the interface budgets, the footprint partner segments and the network nodes (e.g. the four belt environments of a C3 phage tail each in their own shade) |
 | `chimerax_colour_by_protein.cxc` | every whole chain in its protein colour, as in `fig_render_proteins` |
 
