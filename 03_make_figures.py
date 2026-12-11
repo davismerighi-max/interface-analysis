@@ -336,6 +336,7 @@ BKEYS, BCOL, BLAB_ = list(BKEYS), dict(BCOL), dict(BLAB_)
 LIGROWS = {}                                 # ligand code -> partner key -> area (mean per copy)
 LIGNCOPY = {}
 LIGRLAB = {}                                 # row label of each (ligand, owner) row
+LIGSEGS = {}                                 # (ligand, owner) -> [(key, area, colour, tag)]
 if LIGRES is not None and len(LIGRES):
     _keyof = (lambda c: env_of[c]) if SUB_BUDGET else (lambda c: prot[c])
     _lr = LIGRES[LIGRES.chain.isin(BUD.index)]
@@ -362,14 +363,33 @@ if LIGRES is not None and len(LIGRES):
                 continue
             _n[_own] += 1
             for _c, _v in _w.items():
-                _acc[_own][_keyof(_c)] += _lb * _v / _w.sum()
+                _acc[_own][(_keyof(_c), _c == _lc)] += _lb * _v / _w.sum()
                 _lb_rows.append((_code, lig_label(_code), _lc, _li, _c, env_of[_c],
                                  prot[_c], round(_lb * _v / _w.sum(), 1)))
         _owners = [o for o in BKEYS if o in _n] + [o for o in _n if o not in BKEYS]
         for _o in _owners:
             _lab = (f'{lig_label(_code)} (ligand)\nin {BLAB_.get(_o, _o)}'
                     if len(_owners) > 1 and _o is not None else f'{lig_label(_code)}\n(ligand)')
-            LIGROWS[(_code, _o)] = {k: v / _n[_o] for k, v in _acc[_o].items()}
+            _a = {k: v / _n[_o] for k, v in _acc[_o].items()}
+            _tot = collections.defaultdict(float)
+            for (_k, _own_c), _v in _a.items():
+                _tot[_k] += _v
+            LIGROWS[(_code, _o)] = dict(_tot)
+            # segments: the ligand's own chain first, then other chains; where both belong to
+            # the same partner key (e.g. the two chains of a homodimer around a shared site),
+            # the other chain is drawn in a lighter shade and the two are labelled
+            _sg = []
+            for _k in [k for k in BKEYS if k in _tot] + [k for k in _tot if k not in BKEYS]:
+                _both = (_k, True) in _a and (_k, False) in _a
+                for _oc in (True, False):
+                    if (_k, _oc) in _a:
+                        _col = BCOL.get(_k, '#BDBDBD')
+                        if _both and not _oc:
+                            _col = fs.lighten(_col, 0.45) if hasattr(fs, 'lighten') else \
+                                mpl.colors.to_hex(0.55 * np.array(mpl.colors.to_rgb(_col)) + 0.45)
+                        _sg.append((_k, _a[(_k, _oc)], _col,
+                                    ('own chain' if _oc else 'other chain') if _both else None))
+            LIGSEGS[(_code, _o)] = _sg
             LIGNCOPY[(_code, _o)] = _n[_o]
             LIGRLAB[(_code, _o)] = _lab
     if _lb_rows:
@@ -1490,7 +1510,10 @@ with RPT.guard('fig_architecture', ok_detail='written'):
     _touch = collections.defaultdict(set)
     if LIGRES is not None and len(LIGRES):
         for _r in LIGRES.itertuples():
-            _touch[(str(_r.lig_chain), int(_r.lig_resi))].add(str(_r.chain))
+            # a line only to chains in atom contact (<= 4 A); second-shell burial of a
+            # few A^2 (e.g. haem - beta Arg40 at 5.7 A in 4HHB) is not a contact
+            if str(_r.chain) == str(_r.lig_chain) or float(_r.min_dist) <= 4.0:
+                _touch[(str(_r.lig_chain), int(_r.lig_resi))].add(str(_r.chain))
     if _R is not None and _R.shape == (3, 3):
         for _nm, _lc, _li, _cen in LIGINST:
             d = (_cen - _O) @ _R.T
@@ -1539,7 +1562,7 @@ with RPT.guard('fig_architecture', ok_detail='written'):
                                label=lig_label(n_)) for n_ in _ligcodes]
         lg = fig.legend(handles=hh, frameon=False, fontsize=6.0, loc='upper left',
                         bbox_to_anchor=(0.775, yy), handlelength=1.6, labelspacing=0.4,
-                        title='ligands (line = chain touched)', title_fontsize=6.6)
+                        title='ligands (line = chain within 4 Å)', title_fontsize=6.6)
         lg._legend_box.align = 'left'
         yy -= 0.10 + 0.055 * len(_ligcodes)
     # Key for the line width, drawn with the SAME mapping as the edges above, so a thickness
@@ -1633,6 +1656,10 @@ with RPT.guard('fig_inventory', ok_detail='written'):
     ax2 = fig.add_subplot(gs[0, 1])
     rows = _rows
     y = np.arange(len(rows))[::-1]
+    def _lig_ink(col):
+        _cc = mpl.colors.to_rgb(col)
+        return '#333333' if (0.299 * _cc[0] + 0.587 * _cc[1] + 0.114 * _cc[2]) > 0.62 else '#FFFFFF'
+
     def _brow(e):
         if isinstance(e, tuple):
             return pd.Series(LIGROWS[e[1]])
@@ -1642,10 +1669,14 @@ with RPT.guard('fig_inventory', ok_detail='written'):
     for yy_, e in zip(y, rows):
         left = 0.0
         _row = _brow(e)
-        for part in BKEYS:
-            w = float(_row.get(part, 0.0))
+        _sgl = (LIGSEGS[e[1]] if isinstance(e, tuple)
+                else [(p_, float(_row.get(p_, 0.0)), BCOL[p_], None) for p_ in BKEYS])
+        for part, w, _col, _tag in _sgl:
             if w > 1:
-                fs.sbarh(ax2, yy_, w, left=left, height=0.62, color=BCOL[part], round_pt=2.0, gap_pt=1.1)
+                fs.sbarh(ax2, yy_, w, left=left, height=0.62, color=_col, round_pt=2.0, gap_pt=1.1)
+                if _tag and w > xmax * 0.12:
+                    ax2.text(left + w / 2, yy_, _tag, ha='center', va='center', fontsize=5.0,
+                             color=_lig_ink(_col), fontweight='bold')
             left += w
         ax2.text(left + xmax * 0.015, yy_, f'{left:.0f}', va='center', fontsize=6, color='#555555')
     ax2.set_yticks(y)
@@ -1659,6 +1690,10 @@ with RPT.guard('fig_inventory', ok_detail='written'):
     tidy(ax2)
     _used = [p_ for p_ in BKEYS if BUD[p_].sum() > 0]
     hh = [mpl.patches.Patch(fc=BCOL[p_], ec='none', label=f'buried by {BLAB_[p_]}') for p_ in _used]
+    _lt = [s for v in LIGSEGS.values() for s in v if s[3] == 'other chain']
+    if _lt:
+        hh.append(mpl.patches.Patch(fc=_lt[0][2], ec='none',
+                                    label='lighter: another chain of the\nsame subunit type (ligand rows)'))
     refit_bars(fig, gs, [], len(_rows), head=0.50, foot=0.80)
     _W, _H0 = fig.get_size_inches()
     _MINA = 1.6                                   # inches: minimum height of the dot plot
@@ -1899,13 +1934,16 @@ with RPT.guard('fig_area_partition', ok_detail='written'):
                else BUD.loc[[c for c in BUD.index if prot[c] == e]].mean())
         pct = 100 * tot / max(tot.sum(), 1e-9)
         left, span = 0.0, {}
-        for part in BKEYS:
-            w = float(pct.get(part, 0.0))
+        _sgl = ([(k_, 100 * a_ / max(tot.sum(), 1e-9), c_, t_) for k_, a_, c_, t_ in LIGSEGS[e[1]]]
+                if isinstance(e, tuple)
+                else [(p_, float(pct.get(p_, 0.0)), BCOL[p_], None) for p_ in BKEYS])
+        for part, w, _col, _tag in _sgl:
             if w > 0.4:
-                fs.sbarh(ax2, yy_, w, left=left, height=0.60, color=BCOL[part], round_pt=2.0, gap_pt=1.1)
+                fs.sbarh(ax2, yy_, w, left=left, height=0.60, color=_col, round_pt=2.0, gap_pt=1.1)
                 if w > 5:                           # every segment above 5 %, number only
-                    ax2.text(left + w / 2, yy_, f'{w:.0f}', ha='center', va='center',
-                             fontsize=5.2, color=_ink(BCOL[part]), fontweight='bold')
+                    ax2.text(left + w / 2, yy_, f'{w:.0f}' + (f' {_tag}' if _tag and w > 18 else ''),
+                             ha='center', va='center',
+                             fontsize=5.2, color=_ink(_col), fontweight='bold')
                 g = ENV_ENT.get(part, part)
                 a0, a1 = span.get(g, (left, left))
                 span[g] = (min(a0, left), left + w)
@@ -1933,6 +1971,10 @@ with RPT.guard('fig_area_partition', ok_detail='written'):
     tidy(ax2)
     _used = [p_ for p_ in BKEYS if BUD[p_].sum() > 0]
     hh = [mpl.patches.Patch(fc=BCOL[p_], ec='none', label=f'with {BLAB_[p_]}') for p_ in _used]
+    _lt = [s for v in LIGSEGS.values() for s in v if s[3] == 'other chain']
+    if _lt:
+        hh.append(mpl.patches.Patch(fc=_lt[0][2], ec='none',
+                                    label='lighter: another chain of the\nsame subunit type (ligand rows)'))
     if SUB_BUDGET:
         hh.append(mpl.patches.Patch(fc='#BDBDBD', ec='none', label='thin bar: subunits\nof one molecule together'))
     refit_bars(fig, gs, [], _N, head=0.50, foot=0.56)

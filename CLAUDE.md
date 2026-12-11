@@ -101,7 +101,8 @@ state a number that is not in the output.
 - Largest interface; which subunit environment buries most.
 - `fig_architecture` is the cylinder unrolled (angle around the axis vs height); line
   width ∝ buried area, with a key in the legend. Bound ligands are diamonds in their colour
-  at their own position, joined by dashed lines to every chain they touch.
+  at their own position, joined by dashed lines to every chain with an atom within 4 Å
+  (second-shell burial of a few Å², e.g. haem to β Arg40 at 5.7 Å in 4HHB, gets no line).
 
 ### 3.3 Buried surface — `interfaces_summary.csv`, `fig_area_partition`
 - **Always state the convention:** pairwise in isolation (A alone, B alone, AB) and
@@ -112,7 +113,9 @@ state a number that is not in the output.
 - Budgets (inventory b, area-partition b) include bound ligands: one segment per ligand on
   each subunit (pocket area lost to it, subunit_ligand_burial.csv) and one row per ligand
   site (owner subunit), its buried area split over the subunits that bury it in proportion
-  to the area each gives up (ligand_burial_by_partner.csv; mean per copy). Pocket area is NOT
+  to the area each gives up (ligand_burial_by_partner.csv; mean per copy). When the own chain
+  and another chain share a partner colour (homodimer around one site, e.g. indinavir in
+  1HSG: 52 % own chain, 48 % other chain), the other chain is drawn lighter and labelled. Pocket area is NOT
   interface area: it is absent from panel a, subunit_budget.csv and interfaces_summary.csv.
   Quote interface totals from those tables, not from the bar ends.
 - Burial inside the WHOLE assembly is in `residue_burial_assembly.csv`; use it for "how

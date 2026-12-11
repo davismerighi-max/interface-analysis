@@ -162,8 +162,9 @@ a contact of a few charged residues, not a packed surface.
 around the axis (x) against height along it (y). Each subunit is a circle labelled with its
 chain ID and coloured by environment, with contacts indicated by each line. Line width ∝ buried area (key
 at the right: 0, midpoint, maximum). Bound ligands are diamonds in their colour at their own
-position, with a dashed line to every chain they touch (a ligand linked to two chains sits in
-a shared site).
+position, with a dashed line to every chain that has an atom within 4 Å of them (a ligand
+linked to two chains sits in a shared site). Second-shell burial of a few Å² with no atom
+contact gets no line: in 4HHB, β Arg40 loses 1–2 Å² to the α haems at 5.7–5.9 Å.
 
 **How to read it.** Rings appear as rows of circles at one height, helical lattices as
 diagonals, layered shells as rows at different heights. Thick lines show what holds the
@@ -181,7 +182,9 @@ area it buries, split by partner. Bound ligands are included: each subunit has o
 segment per ligand (the pocket surface its residues lose to that ligand, in the ligand's
 colour), and each ligand site has a row of its own showing which subunits bury the ligand
 (the ligand's buried area split in proportion to the area each subunit gives up to it; mean
-per ligand copy; tables `subunit_ligand_burial.csv` and `ligand_burial_by_partner.csv`).
+per ligand copy; where the ligand's own chain and another chain of the same kind both bury
+it, as for indinavir between the two HIV protease chains in 1HSG, 52 % and 48 %, the other
+chain is drawn in a lighter shade and labelled; tables `subunit_ligand_burial.csv` and `ligand_burial_by_partner.csv`).
 A ligand belongs to its own chain, so this pocket surface is not interface area and is not
 in panel a, `subunit_budget.csv` or any other interface table.
 
