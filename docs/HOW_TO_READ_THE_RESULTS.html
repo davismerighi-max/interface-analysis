@@ -271,9 +271,10 @@ area it buries, split by partner. Bound ligands are included: each subunit has o
 segment per ligand (the pocket surface its residues lose to that ligand, in the ligand's
 colour), and each ligand site has a row of its own showing which subunits bury the ligand
 (the ligand's buried area split in proportion to the area each subunit gives up to it; mean
-per ligand copy; where the ligand's own chain and another chain of the same kind both bury
-it, as for indinavir between the two HIV protease chains in 1HSG, 52 % and 48 %, the other
-chain is drawn in a lighter shade and labelled; tables <code>subunit_ligand_burial.csv</code> and <code>ligand_burial_by_partner.csv</code>).
+per ligand copy; in models of up to 8 chains every row and every partner segment is one
+chain, in its own shade of the molecule colour, so for 1HSG the indinavir row reads chain A
+48 %, chain B 52 %; in larger models rows are symmetry environments, and a chain of the same
+kind as the ligand's own is drawn in a lighter shade; tables <code>subunit_ligand_burial.csv</code> and <code>ligand_burial_by_partner.csv</code>).
 A ligand belongs to its own chain, so this pocket surface is not interface area and is not
 in panel a, <code>subunit_budget.csv</code> or any other interface table.</p>
 <p><strong>How to read it.</strong> Panel a tells you how many distinct ways two proteins touch and whether

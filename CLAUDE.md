@@ -45,9 +45,13 @@ python 06_organise_results.py   MODEL.cif          # MODEL_results/, one folder 
   Two chain groups that match the same record (pieces of one molecule, e.g. 4I6Z's DNA
   halves C = 1-12 and D = 13-24 of one 24-mer) both take its name; downstream code works by
   entity_name, so they share one footprint figure with one environment each.
+- Budgets by CHAIN: with <= 8 chains (or `--partner-colours chain`) inventory b and
+  area-partition b have one row per chain and one shade per partner chain, as the renders.
+  Symmetry copies stay replicates, but side by side they show which copy holds a ligand that
+  breaks the symmetry (1HSG: indinavir 48 % chain A, 52 % chain B). Larger models: below.
 - Partner colours: step 03 colours partner segments by SUBUNIT (symmetry environment) in
   shades of the partner molecule (ENVCOL/ENVLAB, same as fig_architecture) in inventory b,
-  area-partition b and fig_render_budget, and in the footprints when the model has <= 6
+  area-partition b (models > 8 chains) and fig_render_budget, and in the footprints when the model has <= 6
   environments (more stay per molecule, e.g. tail1 with 10). `--partner-colours molecule`
   restores one colour per molecule. Table: subunit_budget_by_partner_subunit.csv.
 - Bonded HETATM residues (MSE, SEP, ...) are kept in the polymer by load_model, never as
@@ -113,9 +117,9 @@ state a number that is not in the output.
 - Budgets (inventory b, area-partition b) include bound ligands: one segment per ligand on
   each subunit (pocket area lost to it, subunit_ligand_burial.csv) and one row per ligand
   site (owner subunit), its buried area split over the subunits that bury it in proportion
-  to the area each gives up (ligand_burial_by_partner.csv; mean per copy). When the own chain
-  and another chain share a partner colour (homodimer around one site, e.g. indinavir in
-  1HSG: 52 % own chain, 48 % other chain), the other chain is drawn lighter and labelled. Pocket area is NOT
+  to the area each gives up (ligand_burial_by_partner.csv; mean per copy). In the subunit
+  mode (> 8 chains), when the own chain and another chain share a partner colour, the other
+  chain is drawn lighter (legend entry, no text in the bar). Pocket area is NOT
   interface area: it is absent from panel a, subunit_budget.csv and interfaces_summary.csv.
   Quote interface totals from those tables, not from the bar ends.
 - Burial inside the WHOLE assembly is in `residue_burial_assembly.csv`; use it for "how
