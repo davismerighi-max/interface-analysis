@@ -177,29 +177,38 @@ layout is only schematic. Read the lines (who touches whom), not the positions.
 
 **What it shows.** (a) One dot per symmetry-unique interface, grouped by the pair of
 proteins it joins, with the median line and *n* above. (b) For each environment, the total
-area it buries, split by partner.
+area it buries, split by partner. Bound ligands are included: each subunit has one more
+segment per ligand (the pocket surface its residues lose to that ligand, in the ligand's
+colour), and each ligand site has a row of its own showing which subunits bury the ligand
+(the ligand's buried area split in proportion to the area each subunit gives up to it; mean
+per ligand copy; tables `subunit_ligand_burial.csv` and `ligand_burial_by_partner.csv`).
+A ligand belongs to its own chain, so this pocket surface is not interface area and is not
+in panel a, `subunit_budget.csv` or any other interface table.
 
 **How to read it.** Panel a tells you how many distinct ways two proteins touch and whether
 they are similar in size. Panel b tells you which subunit is most embedded. A subunit that
 buries much more than its partners is usually the structural core.
 
 **Example.** 4HHB has three interface types: two α–β (≈ 670 and ≈ 810 Å² per side, the
-α1β2 and α1β1 contacts) and one α–α (260 Å²). An α chain buries 1,738 Å² in total, a β chain
-1,478 Å².
+α1β2 and α1β1 contacts) and one α–α (260 Å²). An α chain buries 1,738 Å² in interfaces, a β chain
+1,478 Å²; the haem pocket adds about 540 Å² (α) and 529 Å² (β), so the bars read 2,279 and
+2,007 Å². The two haem rows (671 Å² buried in α, 617 Å² in β) are buried almost entirely by
+their own chain: in this model, contacts between haems and the other subunits are 1–3 Å².
 
 ---
 
 ## 7. 05_area_partition
 
 **What it shows.** (a) Share of all buried surface in the model carried by each interface
-category. (b) For each protein, how its buried surface is spent across partners (thin bar for partner protein, thick bar for partner subunit).
+category. (b) For each protein, how its buried surface is spent across partners (thin bar for partner protein, thick bar for partner subunit), including bound-ligand pockets in the ligand's colour; then one row per ligand site, split by the subunits that bury the ligand (as in the inventory, section 6).
 
 **How to read it.** Panel a says which kind of contact dominates the assembly. Panel b says
-what a given subunit depends on. If 85 % of α-globin's buried surface is against β-globin,
+what a given subunit depends on. If 85 % of α-globin's interface surface is against β-globin,
 α-globin's place in the assembly is defined by β.
 
 **Example (4HHB).** α–β contacts carry 91.9 % of the 3,217 Å² buried in the model and α–α
-only 8.1 %. α-globin spends 85 % of its interface on β-globin.
+only 8.1 %. Counting the haem pocket, α-globin spends 65 % of its buried surface on β-globin, 11 % on
+α-globin and 24 % on its haem; without the haem, 85 % of its interface is against β-globin.
 
 ---
 

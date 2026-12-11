@@ -109,6 +109,12 @@ state a number that is not in the output.
   convention, so the numbers compare directly with PISA.
 - Panel a: which interface categories carry the surface. Panel b: how one subunit
   spends its interface budget across partners.
+- Budgets (inventory b, area-partition b) include bound ligands: one segment per ligand on
+  each subunit (pocket area lost to it, subunit_ligand_burial.csv) and one row per ligand
+  site (owner subunit), its buried area split over the subunits that bury it in proportion
+  to the area each gives up (ligand_burial_by_partner.csv; mean per copy). Pocket area is NOT
+  interface area: it is absent from panel a, subunit_budget.csv and interfaces_summary.csv.
+  Quote interface totals from those tables, not from the bar ends.
 - Burial inside the WHOLE assembly is in `residue_burial_assembly.csv`; use it for "how
   exposed is residue X really".
 

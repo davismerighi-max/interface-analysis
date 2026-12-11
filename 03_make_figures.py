@@ -327,6 +327,61 @@ if SUB_BUDGET:
 else:
     BKEYS, BCOL, BLAB_ = ENTS, PAL, {e: e for e in ENTS}
     BUD = BPE.T.groupby(lambda x: ENV_ENT[x]).sum().T.reindex(columns=ENTS).fillna(0.0)
+# Bound ligands in the budget. A ligand belongs to its own chain, so the interface tables never
+# count its pocket. Here each subunit gets one more segment per ligand (the area its residues
+# lose to that ligand, from ligand_residues.csv), and each ligand gets a row of its own: the
+# ligand's buried area (ligand_pockets.csv) split over the subunits that bury it, in proportion
+# to the area each of them gives up to the ligand. Mean per ligand copy.
+BKEYS, BCOL, BLAB_ = list(BKEYS), dict(BCOL), dict(BLAB_)
+LIGROWS = {}                                 # ligand code -> partner key -> area (mean per copy)
+LIGNCOPY = {}
+LIGRLAB = {}                                 # row label of each (ligand, owner) row
+if LIGRES is not None and len(LIGRES):
+    _keyof = (lambda c: env_of[c]) if SUB_BUDGET else (lambda c: prot[c])
+    _lr = LIGRES[LIGRES.chain.isin(BUD.index)]
+    _codes = sorted(_lr.lig_resn.unique())
+    _lb_rows = []
+    for _code in _codes:
+        _k = f'lig:{_code}'
+        BUD[_k] = (_lr[_lr.lig_resn == _code].groupby('chain').dsasa.sum()
+                   .reindex(BUD.index).fillna(0.0))
+        BKEYS.append(_k); BCOL[_k] = lig_colour(_code); BLAB_[_k] = f'{lig_label(_code)} (ligand)'
+        # one row per ligand AND the subunit that owns it: haem in Hb alpha and haem in Hb beta
+        # sit in different pockets and are not averaged together
+        _acc, _n = collections.defaultdict(lambda: collections.defaultdict(float)), \
+            collections.Counter()
+        for (_lc, _li), _g in _lr[_lr.lig_resn == _code].groupby(['lig_chain', 'lig_resi']):
+            _own = _keyof(_lc) if _lc in env_of else None
+            _lb = None
+            if LIGPOC is not None:
+                _m = LIGPOC[(LIGPOC.chain == _lc) & (LIGPOC.resi == _li) & (LIGPOC.resn == _code)]
+                if len(_m):
+                    _lb = float(_m.ligand_buried.iloc[0])
+            _w = _g.groupby('chain').dsasa.sum()
+            if _lb is None or _w.sum() <= 0:
+                continue
+            _n[_own] += 1
+            for _c, _v in _w.items():
+                _acc[_own][_keyof(_c)] += _lb * _v / _w.sum()
+                _lb_rows.append((_code, lig_label(_code), _lc, _li, _c, env_of[_c],
+                                 prot[_c], round(_lb * _v / _w.sum(), 1)))
+        _owners = [o for o in BKEYS if o in _n] + [o for o in _n if o not in BKEYS]
+        for _o in _owners:
+            _lab = (f'{lig_label(_code)} (ligand)\nin {BLAB_.get(_o, _o)}'
+                    if len(_owners) > 1 and _o is not None else f'{lig_label(_code)}\n(ligand)')
+            LIGROWS[(_code, _o)] = {k: v / _n[_o] for k, v in _acc[_o].items()}
+            LIGNCOPY[(_code, _o)] = _n[_o]
+            LIGRLAB[(_code, _o)] = _lab
+    if _lb_rows:
+        pd.DataFrame(_lb_rows, columns=['ligand', 'ligand_name', 'lig_chain', 'lig_resi',
+                                        'buried_by_chain', 'environment', 'molecule',
+                                        'ligand_area_buried']
+                     ).to_csv('ligand_burial_by_partner.csv', index=False)
+    _sl = BUD[[f'lig:{c}' for c in _codes]].copy()
+    _sl.columns = [lig_label(c) for c in _codes]
+    _sl.insert(0, 'environment', [env_of[c] for c in _sl.index])
+    _sl.insert(1, 'molecule', [prot[c] for c in _sl.index])
+    _sl.to_csv('subunit_ligand_burial.csv', index_label='chain')
 REP = S.sort_values('area', ascending=False).groupby('orbit').first().reset_index()
 
 p = MMCIFParser(QUIET=True) if MODEL.lower().endswith(('.cif', '.mmcif')) else PDBParser(QUIET=True)
@@ -1556,6 +1611,7 @@ def refit_bars(fig, gs, legs, nrows, head=0.50, foot=0.52, lg_x=0.815, lg_gap=0.
 # ============================================================ inventory
 with RPT.guard('fig_inventory', ok_detail='written'):
     _rows = sorted(set(BUDG.env), key=lambda e: (ENTS.index(prot[e[0]]), e))
+    _rows = _rows + [('lig', k) for k in LIGROWS]       # one row per bound ligand site, last
     _FH, _TOP, _BOT = bar_geom(len(_rows), head=0.50, foot=0.80)
     fig = plt.figure(figsize=(7.2, _FH))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.36,
@@ -1577,21 +1633,28 @@ with RPT.guard('fig_inventory', ok_detail='written'):
     ax2 = fig.add_subplot(gs[0, 1])
     rows = _rows
     y = np.arange(len(rows))[::-1]
-    xmax = BUDG.groupby('env').total.mean().max() * 1.25
+    def _brow(e):
+        if isinstance(e, tuple):
+            return pd.Series(LIGROWS[e[1]])
+        return BUD.loc[[c for c in BUD.index if env_of[c] == e]].mean()
+    xmax = max(_brow(e).sum() for e in rows) * 1.25
     ax2.set_xlim(0, xmax); bar_ylim(ax2, len(rows), len(rows)); fig.canvas.draw()
     for yy_, e in zip(y, rows):
         left = 0.0
-        _row = BUD.loc[[c for c in BUD.index if env_of[c] == e]].mean()
+        _row = _brow(e)
         for part in BKEYS:
             w = float(_row.get(part, 0.0))
             if w > 1:
                 fs.sbarh(ax2, yy_, w, left=left, height=0.62, color=BCOL[part], round_pt=2.0, gap_pt=1.1)
             left += w
         ax2.text(left + xmax * 0.015, yy_, f'{left:.0f}', va='center', fontsize=6, color='#555555')
-    ax2.set_yticks(y); ax2.set_yticklabels([env_str(e, 9) for e in rows], fontsize=6.2)
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([LIGRLAB[e[1]] if isinstance(e, tuple) else env_str(e, 9)
+                         for e in rows], fontsize=6.2)
     for lbl, e in zip(ax2.get_yticklabels(), rows):
-        lbl.set_color(DARK[prot[e[0]]])
-    ax2.set_xlabel('buried area per subunit (Å$^2$)')
+        lbl.set_color(lig_colour(e[1][0]) if isinstance(e, tuple) else DARK[prot[e[0]]])
+    ax2.set_xlabel('buried area per subunit or ligand copy (Å$^2$)' if LIGROWS
+                   else 'buried area per subunit (Å$^2$)')
     panel(ax2, 'b', 'Interface budget per independent subunit')
     tidy(ax2)
     _used = [p_ for p_ in BKEYS if BUD[p_].sum() > 0]
@@ -1791,7 +1854,8 @@ with RPT.guard('fig_area_partition', ok_detail='written'):
     TOT = S.area.sum()
     catsum = S.groupby('ctg').area.sum().sort_values(ascending=False)
     _STEP = 1.5 if SUB_BUDGET else 1.2          # row pitch of panel b, in panel-a rows
-    _RB = _STEP * (len(ENTS) - 1) + 1.55        # panel b height, in rows
+    _PROWS = list(ENTS) + [('lig', k) for k in LIGROWS]   # molecules, then bound ligand sites
+    _RB = _STEP * (len(_PROWS) - 1) + 1.55      # panel b height, in rows
     _N = max(len(catsum), _RB - 0.6)
     _FH, _TOP, _BOT = bar_geom(_N, head=0.50, foot=0.56)
     fig = plt.figure(figsize=(7.2, _FH))
@@ -1823,15 +1887,16 @@ with RPT.guard('fig_area_partition', ok_detail='written'):
     ax2 = fig.add_subplot(gs[0, 1])
     # Rows sit further apart than in panel a: above each bar there is a thin bar per partner
     # molecule (its subunits combined) and then the total, and both need their own room.
-    y2 = _STEP * np.arange(len(ENTS))[::-1]
-    ax2.set_xlim(0, 100); ax2.set_ylim(-0.6, _STEP * (len(ENTS) - 1) + 0.95); fig.canvas.draw()
+    y2 = _STEP * np.arange(len(_PROWS))[::-1]
+    ax2.set_xlim(0, 100); ax2.set_ylim(-0.6, _STEP * (len(_PROWS) - 1) + 0.95); fig.canvas.draw()
 
     def _ink(col):
         _cc = mpl.colors.to_rgb(col)
         return '#333333' if (0.299 * _cc[0] + 0.587 * _cc[1] + 0.114 * _cc[2]) > 0.62 else '#FFFFFF'
 
-    for yy_, e in zip(y2, ENTS):
-        tot = BUD.loc[[c for c in BUD.index if prot[c] == e]].mean()
+    for yy_, e in zip(y2, _PROWS):
+        tot = (pd.Series(LIGROWS[e[1]]) if isinstance(e, tuple)
+               else BUD.loc[[c for c in BUD.index if prot[c] == e]].mean())
         pct = 100 * tot / max(tot.sum(), 1e-9)
         left, span = 0.0, {}
         for part in BKEYS:
@@ -1849,17 +1914,21 @@ with RPT.guard('fig_area_partition', ok_detail='written'):
             # one thin bar per partner molecule, spanning its subunits: their combined share
             for g, (a0, a1) in span.items():
                 w = a1 - a0
-                fs.sbarh(ax2, yy_ + 0.44, w, left=a0, height=0.17, color=PAL[g],
+                _gc = PAL.get(g, BCOL.get(g, '#BDBDBD'))
+                fs.sbarh(ax2, yy_ + 0.44, w, left=a0, height=0.17, color=_gc,
                          round_pt=1.2, gap_pt=1.1)
                 if w > 5:
                     ax2.text(a0 + w / 2, yy_ + 0.44, f'{w:.0f}', ha='center', va='center',
-                             fontsize=4.6, color=_ink(PAL[g]), fontweight='bold')
+                             fontsize=4.6, color=_ink(_gc), fontweight='bold')
         ax2.text(50, yy_ + (0.60 if SUB_BUDGET else 0.40), f'{tot.sum():,.0f} Å$^2$ total',
                  ha='center', va='bottom', fontsize=5.8, color='#8A8A8A')
-    ax2.set_yticks(y2); ax2.set_yticklabels([f'{e}\nsubunit' for e in ENTS], fontsize=7)
-    for lbl, e in zip(ax2.get_yticklabels(), ENTS):
-        lbl.set_color(DARK[e])
-    ax2.set_xlabel('share of that subunit’s buried surface (%)'); ax2.set_xticks([0, 25, 50, 75, 100])
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels([LIGRLAB[e[1]] if isinstance(e, tuple) else f'{e}\nsubunit'
+                         for e in _PROWS], fontsize=7)
+    for lbl, e in zip(ax2.get_yticklabels(), _PROWS):
+        lbl.set_color(lig_colour(e[1][0]) if isinstance(e, tuple) else DARK[e])
+    ax2.set_xlabel('share of that row’s buried surface (%)' if LIGROWS
+                   else 'share of that subunit’s buried surface (%)'); ax2.set_xticks([0, 25, 50, 75, 100])
     panel(ax2, 'b', 'Interface budget')
     tidy(ax2)
     _used = [p_ for p_ in BKEYS if BUD[p_].sum() > 0]
