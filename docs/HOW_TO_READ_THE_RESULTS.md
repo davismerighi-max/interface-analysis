@@ -57,7 +57,7 @@ Do not interpret a figure whose item FAILED.
 | `07_packing` | `fig_packing`, `fig_avidity` | how well the surfaces fit; how many contacts must break together for it to fall apart |
 | `08_interaction_networks` | `fig_interaction_networks` | the individual bonds, residue to residue, and residue to ligand atom |
 | `09_3D_renders` | `fig_render_*`, `model_interfaces.pdb`, `chimerax_*.cxc` | 3D representations of the model coloured by chain, contacts and chemistry. It also includes the scripts to visualize the output in ChimeraX |
-| `10_assemblies` | `fig_assemblies`, `fig_assembly_context` | which pieces could exist alone; whether subunits fold alone; how large each contact is |
+| `10_assemblies` | `fig_assemblies`, `fig_assembly_context` | which pieces could exist alone; whether subunits fold alone |
 | `11_ligands` | `fig_ligands` | what each bound ligand touches and how |
 | `12_pisa` | `fig_pisa_concordance` | only if the optional step 04 was run: buried areas against PISA |
 
@@ -176,8 +176,10 @@ layout is only schematic. Read the lines (who touches whom), not the positions.
 
 ## 6. 04_inventory
 
-**What it shows.** (a) One dot per symmetry-unique interface, grouped by the pair of
-proteins it joins, with the median line and *n* above. (b) For each environment, the total
+**What it shows.** (a) Buried area of every contacting chain pair, grouped by interface
+category (number of pairs in brackets), with the median line, the hydrogen bonds + salt
+bridges per 1,000 Å² at the top of each column, and shaded zones calibrated on crystal
+structures (below). Filled points are main contacts, open points secondary. (b) For each environment, the total
 area it buries, split by partner. Bound ligands are included: each subunit has one more
 segment per ligand (the pocket surface its residues lose to that ligand, in the ligand's
 colour), and each ligand site has a row of its own showing which subunits bury the ligand
@@ -189,8 +191,9 @@ kind as the ligand's own is drawn in a lighter shade; tables `subunit_ligand_bur
 A ligand belongs to its own chain, so this pocket surface is not interface area and is not
 in panel a, `subunit_budget.csv` or any other interface table.
 
-**How to read it.** Panel a tells you how many distinct ways two proteins touch and whether
-they are similar in size. Panel b tells you which subunit is most embedded. A subunit that
+**How to read it.** Panel a tells you how many ways two proteins touch, how large each
+contact is and whether that size looks like a biological interface or a crystal-lattice
+contact. Panel b tells you which subunit is most embedded. A subunit that
 buries much more than its partners is usually the structural core.
 
 **Example.** 4HHB has three interface types: two α–β (≈ 670 and ≈ 810 Å² per side, the
@@ -198,6 +201,52 @@ buries much more than its partners is usually the structural core.
 1,478 Å²; the haem pocket adds about 540 Å² (α) and 529 Å² (β), so the bars read 2,279 and
 2,007 Å². The two haem rows (671 Å² buried in α, 617 Å² in β) are buried almost entirely by
 their own chain: in this model, contacts between haems and the other subunits are 1–3 Å².
+
+
+**Panel a — contact size, and its calibration.** The zones come from interface types of 174 crystal structures whose biological assembly is known
+(19 hand-picked plus 159 non-redundant X-ray structures, `benchmarks/reference_v2/`): 243
+biological interfaces and 946 lattice contacts. Only **validated** lattice contacts are used:
+the two copies are related by a screw or a translation (such a contact repeats without end and
+cannot close into an assembly), or the authors and PISA both leave the contact out of the
+assembly. 153 lattice contacts that might be real interfaces annotated as lattice were
+removed.
+
+The zone edges are where a contact of that size is 20 % and 80 % likely to be biological
+(class-balanced logistic fit on log area; 95 % CIs 200–300 and 733–900 Å²):
+
+| zone | buried area per side | meaning |
+|---|---|---|
+| lattice-like | < 239 Å² | 54 % of lattice contacts and 9 % of biological interfaces; no main interface is this small |
+| ambiguous | 239–814 Å² | both kinds are common (45 % of lattice contacts, 31 % of biological interfaces) |
+| biological-like | > 814 Å² | 60 % of biological interfaces, 2 % of lattice contacts |
+
+**Main and secondary contacts.** A contact is **main** when it is at least half the size of
+the largest contact of either chain it joins, **secondary** otherwise; the model's main
+contacts are filled, secondary ones open (the reference sets themselves are drawn in the
+calibration figure and in `fig_packing` d). The rule matters because the two behave differently:
+
+| | n | < 239 Å² | Sc < 0.50 | buried area AUC vs lattice |
+|---|---|---|---|---|
+| main interfaces | 174 | 0 % | 12 % | 0.98 |
+| secondary interfaces | 69 | 30 % | 48 % | 0.72 |
+
+Every secondary interface of the 159-crystal set comes from an assembly of three or more
+chains: they are the smaller contacts of rings, tetramers and filaments, held in place by the
+assembly's main contacts. **So a small or loose secondary contact is expected in a real
+assembly and is not evidence against it; the main contacts are the ones to judge.** In
+haemoglobin (4HHB) the four α–β contacts are main and the α1–α2 salt-bridge clasp (260 Å²) is
+secondary.
+
+Examples measured here: TIM dimer 7TIM 1,639 Å², GST dimer 1GSE 1,475 Å², barnase–barstar
+1BRS 781 Å², trypsin–BPTI 2PTC 695 Å², haemoglobin α1β1 825 Å² and α1β2 668 Å². The
+numbers at the top of each column are hydrogen bonds + salt bridges per 1,000 Å².
+`interface_size_flags.csv` gives each contact's zone and role.
+
+**How to read it.** Area per side is the single best separator of biological and lattice
+contacts in the benchmark (AUC 0.91; for main interfaces alone 0.98), but size alone does not
+say whether a piece is stable. A large assembly can be held by many small contacts acting
+together (see `fig_avidity`). Many secondary contacts around one subunit mean that subunit is
+held by avidity, not by any single interface.
 
 ---
 
@@ -261,7 +310,7 @@ contacts only, `benchmarks/reference_v2/`). Main interfaces score ≥ 0.50 in 88
 secondary ones in 52 %, lattice contacts in 24 %.
 
 **Panels b and d are divided by size and fit.** Columns: the contact-size zones of the
-assembly-context figure (< 239 Å² lattice-like, 239–814 Å² ambiguous, > 814 Å² biological-like);
+inventory figure (panel a) (< 239 Å² lattice-like, 239–814 Å² ambiguous, > 814 Å² biological-like);
 rows: *S*c ≥ 0.50 or < 0.50. Top right (green) = large and well fitting: 71 % of main
 interfaces and 3 % of lattice contacts fall here. Bottom left (yellow) = small and loose:
 37 % of lattice contacts, 28 % of secondary interfaces and no main interface. Top left (blue)
@@ -413,9 +462,9 @@ For a cryo-EM particle there is no crystal lattice; the question is whether a pi
 exist on its own, which only experiment settles (SEC-MALS, mass photometry, native MS,
 non-reducing SDS-PAGE, 2D classes). Each candidate is saved as `assembly_NN_*.pdb`.
 
-### 12.2 fig_assembly_context — does each subunit fold alone, and how large is each contact
+### 12.2 fig_assembly_context — does each subunit fold alone
 
-**Panels a and c -> folding on assembly.** Two complementary measures per subunit:
+**Panel a (this model) and b (reference subunits) — folding on assembly.** Two complementary measures per subunit:
 
 - **A_rel** (relative accessible surface from Marsh & Teichmann 2011) = surface of the subunit
   modelled alone ÷ the surface expected for a compact folded protein of its mass
@@ -461,53 +510,9 @@ proteolysis.
 - YSD1 TTP (6XGR) reads 1.42 / 0.13: a high surface with few arm contacts, like the
   histones. The two measures are evidence, not a classifier.
 
-**Panels b and d — contact size.** Every contacting chain pair of the model (b) and, for
-reference (d), interface types of 174 crystal structures whose biological assembly is known
-(19 hand-picked plus 159 non-redundant X-ray structures, `benchmarks/reference_v2/`): 243
-biological interfaces and 946 lattice contacts. Only **validated** lattice contacts are used:
-the two copies are related by a screw or a translation (such a contact repeats without end and
-cannot close into an assembly), or the authors and PISA both leave the contact out of the
-assembly. 153 lattice contacts that might be real interfaces annotated as lattice were
-removed.
+`chain_folding.csv` gives A_rel and the arm index per chain. Contact size is panel a of
+`fig_inventory` (section 6).
 
-The zone edges are where a contact of that size is 20 % and 80 % likely to be biological
-(class-balanced logistic fit on log area; 95 % CIs 200–300 and 733–900 Å²):
-
-| zone | buried area per side | meaning |
-|---|---|---|
-| lattice-like | < 239 Å² | 54 % of lattice contacts and 9 % of biological interfaces; no main interface is this small |
-| ambiguous | 239–814 Å² | both kinds are common (45 % of lattice contacts, 31 % of biological interfaces) |
-| biological-like | > 814 Å² | 60 % of biological interfaces, 2 % of lattice contacts |
-
-**Main and secondary contacts.** A contact is **main** when it is at least half the size of
-the largest contact of either chain it joins, **secondary** otherwise; the model's main
-contacts are filled, secondary ones open, and the reference interfaces are blue (main) and
-yellow (secondary). The rule matters because the two behave differently:
-
-| | n | < 239 Å² | Sc < 0.50 | buried area AUC vs lattice |
-|---|---|---|---|---|
-| main interfaces | 174 | 0 % | 12 % | 0.98 |
-| secondary interfaces | 69 | 30 % | 48 % | 0.72 |
-
-Every secondary interface of the 159-crystal set comes from an assembly of three or more
-chains: they are the smaller contacts of rings, tetramers and filaments, held in place by the
-assembly's main contacts. **So a small or loose secondary contact is expected in a real
-assembly and is not evidence against it; the main contacts are the ones to judge.** In
-haemoglobin (4HHB) the four α–β contacts are main and the α1–α2 salt-bridge clasp (260 Å²) is
-secondary.
-
-Examples measured here: TIM dimer 7TIM 1,639 Å², GST dimer 1GSE 1,475 Å², barnase–barstar
-1BRS 781 Å², trypsin–BPTI 2PTC 695 Å², haemoglobin α1β1 825 Å² and α1β2 668 Å². The
-numbers at the top of each column are hydrogen bonds + salt bridges per 1,000 Å².
-
-**How to read it.** Area per side is the single best separator of biological and lattice
-contacts in the benchmark (AUC 0.91; for main interfaces alone 0.98), but size alone does not
-say whether a piece is stable. A large assembly can be held by many small contacts acting
-together (see `fig_avidity`). Many secondary contacts around one subunit mean that subunit is
-held by avidity, not by any single interface.
-
-`interface_size_flags.csv` gives each contact's zone; `chain_folding.csv` gives A_rel and
-the arm index per chain.
 
 ---
 
@@ -574,12 +579,12 @@ on one; a sulfate is usually cryoprotectant but sometimes marks a real anion sit
 
 | quantity | where | low | middle | high | reference examples |
 |---|---|---|---|---|---|
-| buried area per side (Å²) | inventory, assembly context b/d, packing b/d | < 239: lattice-like | 239–814: ambiguous | > 814: biological-like | judge main contacts; secondary ones are often small |
+| buried area per side (Å²) | inventory a, packing b/d | < 239: lattice-like | 239–814: ambiguous | > 814: biological-like | judge main contacts; secondary ones are often small |
 | *S*c | packing | < 0.50: loose | 0.50–0.60: typical complex | ≥ 0.60: tight | CD2–CD58 0.41; antibody–lysozyme 0.53–0.59; trypsin–BPTI 0.65 |
-| bonds per 1,000 Å² | chemistry, assembly context | descriptive only | | | lattice 15; obligate 18; enzyme–inhibitor 28 |
+| bonds per 1,000 Å² | chemistry, inventory a | descriptive only | | | lattice 15; obligate 18; enzyme–inhibitor 28 |
 | ΔG_solv | footprints, energetics, avidity | negative: burial pays (hydrophobic) | | positive: burial costs (polar seam) | 4HHB α1β1 −7.5 kcal/mol; α1–α2 +8.5 kcal/mol |
-| A_rel | assembly context a/c | < 1.20: folds alone (folded monomers 0.88–1.21) | 1.20–1.30: ambiguous; elongated or multidomain | ≥ 1.30: needs partners | Hb α 1.08; λ gpV 1.34–1.38; p27 1.53; histones 1.52–1.66 |
-| arm index | assembly context a/c | < 0.10: contacts from the fold | 0.10–0.25: some contacts from loops and termini | ≥ 0.25: contacts from arms | 20S β 0.04; ferritin 0.15; tail-tube proteins 0.26–0.35 |
+| A_rel | assembly context a/b | < 1.20: folds alone (folded monomers 0.88–1.21) | 1.20–1.30: ambiguous; elongated or multidomain | ≥ 1.30: needs partners | Hb α 1.08; λ gpV 1.34–1.38; p27 1.53; histones 1.52–1.66 |
+| arm index | assembly context a/b | < 0.10: contacts from the fold | 0.10–0.25: some contacts from loops and termini | ≥ 0.25: contacts from arms | 20S β 0.04; ferritin 0.15; tail-tube proteins 0.26–0.35 |
 | kept (%) | assemblies | < 50: not supported | 50–67: candidate | ≥ 67: strong candidate | heuristic, not a standard |
 | ligand buried (%) | ligands | surface-bound | | > 75: enclosed pocket | haem 75–82; dUMP 99 |
 

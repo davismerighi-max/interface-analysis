@@ -108,6 +108,8 @@ state a number that is not in the output.
 ### 3.2 Interface inventory — `table_interfaces_unique.csv`, `fig_inventory`, `fig_architecture`
 - Contacting pairs and symmetry-unique interfaces (orbits). Each orbit is one interface
   type; its copies are replicates (reproducibility CV in `stats_summary.txt`).
+- `fig_inventory` a: buried area of every contacting pair against the crystal-calibrated
+  size zones (see 3.8); b: the interface budget per chain or subunit (see 3.3).
 - Largest interface; which subunit environment buries most.
 - `fig_architecture` is the cylinder unrolled (angle around the axis vs height); line
   width ∝ buried area, with a key in the legend. Bound ligands are diamonds in their colour
@@ -179,10 +181,12 @@ state a number that is not in the output.
   (71 % of main interfaces, 3 % of lattice), bottom left yellow (37 % of lattice, 28 % of
   secondary, 0 main); small-tight and large-loose are rare. Values within ±0.02 of a class edge are
   on the edge (same contact measured from either side differs by up to 0.022).
-- `fig_assembly_context` (+ chain_folding.csv, interface_size_flags.csv): A_rel < 1.20 folds alone,
+- `fig_assembly_context` (+ chain_folding.csv; subunit folding only, a = this model, b = 97
+  reference chains): A_rel < 1.20 folds alone,
   1.20–1.30 ambiguous, ≥ 1.30 needs partners (97 reference chains, AUC 0.99); arm index ≥ 0.25 =
   contacts made by arms (no chain that folds alone reaches 0.19; misses helical coupled folding).
-  Contact size per side: < 239 Å² lattice-like, 239–814 ambiguous, > 814 biological-like (20 % /
+- Contact size is `fig_inventory` panel a (+ interface_size_flags.csv; every chain pair by
+  category, bonds per 1000 Å² on top, calibrated zones). Contact size per side: < 239 Å² lattice-like, 239–814 ambiguous, > 814 biological-like (20 % /
   80 % likely biological; 174 crystals, 243 biological and 946 validated lattice contacts).
   MAIN contact = at least half the largest contact of either chain it joins (filled points;
   `contact_role`, `rel_to_largest` in interface_size_flags.csv), SECONDARY = smaller (open). Main
