@@ -49,6 +49,12 @@ python 06_organise_results.py   MODEL.cif          # MODEL_results/, one folder 
   area-partition b have one row per chain and one shade per partner chain, as the renders.
   Symmetry copies stay replicates, but side by side they show which copy holds a ligand that
   breaks the symmetry (1HSG: indinavir 48 % chain A, 52 % chain B). Larger models: below.
+- Chain colours have ONE source, `CHAINCOL`/`CHAINLAB` in 03_make_figures.py: one shade per chain
+  with <= 8 chains (or `--partner-colours chain`), else the environment shade. Budgets, contact
+  topology, network nodes (interfaces and ligand panels), assembly-context squares, renders,
+  ChimeraX scripts and model_interfaces.pdb (occupancy = chain index) all read it. Any new figure
+  that colours chains must use CHAINCOL, never ENVCOL directly. Footprints are the exception:
+  one panel per environment (replicates), partner segments by environment or interface.
 - Partner colours: step 03 colours partner segments by SUBUNIT (symmetry environment) in
   shades of the partner molecule (ENVCOL/ENVLAB, same as fig_architecture) in inventory b,
   area-partition b (models > 8 chains) and fig_render_budget, and in the footprints when the model has <= 6
@@ -246,7 +252,7 @@ state a number that is not in the output.
 ### 3.12 Files for the user's own figures
 - `model_interfaces.pdb` carries buried area in the B-factor column.
 - All ChimeraX files are in `09_3D_renders/`. `chimerax_colour_by_subunit.cxc` colours every
-  whole chain in the hex colour of its symmetry environment (the colours of fig_architecture,
+  whole chain in its CHAINCOL colour (per chain up to 8 chains, else its symmetry environment) (the colours of fig_architecture,
   the budgets and the network nodes); `chimerax_colour_by_protein.cxc` one colour per protein.
 - Contact maps: darker cell = closer contact (2.5 A darkest, 6 A palest).
 - `chimerax_colour_only.cxc` and `chimerax_colour_by_interaction.cxc`: open the model in

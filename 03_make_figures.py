@@ -428,6 +428,19 @@ if LIGRES is not None and len(LIGRES):
     _sl.insert(0, 'environment', [env_of[c] for c in _sl.index])
     _sl.insert(1, 'molecule', [prot[c] for c in _sl.index])
     _sl.to_csv('subunit_ligand_burial.csv', index_label='chain')
+# ONE colour per chain for every figure and script that colours whole chains or chain nodes
+# (budgets, contact topology, interaction networks, renders, ChimeraX): with <= 8 chains each
+# chain has its own shade of its molecule colour; above that, the shade of its symmetry
+# environment. Change the rule HERE, nowhere else.
+CHAINCOL, CHAINLAB = {}, {}
+for _c in GEO.index:
+    if _c not in prot:
+        continue
+    if CHAIN_BUDGET:
+        CHAINCOL[_c], CHAINLAB[_c] = BCOL[_c], BLAB_[_c]
+    else:
+        CHAINCOL[_c] = ENVCOL.get(env_of[_c], PAL.get(prot[_c], '#999999'))
+        CHAINLAB[_c] = ENVLAB.get(env_of[_c], prot[_c])
 THIN_BUDGET = (CHAIN_BUDGET or SUB_BUDGET) and \
     len(set(KEY_ENT.get(k) for k in BKEYS if k in KEY_ENT)) < len([k for k in BKEYS if k in KEY_ENT])
 # rows of the budget panels: chains, or symmetry environments / molecules
@@ -1527,7 +1540,7 @@ with RPT.guard('fig_architecture', ok_detail='written'):
         else:
             ax.plot([t1, t2], [z1, z2], lw=lw, color='#C9CDD2', zorder=1, solid_capstyle='round')
     for c in GEO.index:
-        col = ENVCOL[env_of[c]]
+        col = CHAINCOL.get(c, ENVCOL[env_of[c]])
         ax.scatter(GEO.loc[c, 'theta'], GEO.loc[c, 'z'], s=120, color=col,
                    edgecolor='white', lw=0.9, zorder=3)
         dark = sum(int(col[i:i + 2], 16) for i in (1, 3, 5)) / 3 < 150
@@ -1580,10 +1593,16 @@ with RPT.guard('fig_architecture', ok_detail='written'):
     tidy(ax)
     yy = 0.92
     for e in ENTS:
-        mine = [x for x in envs_all if prot[x[0]] == e]
-        labs = [env_str(x, 9) for x in mine]
-        hh = [mpl.patches.Patch(fc=ENVCOL[x], ec='white', lw=0.5, label=t)
-              for x, t in zip(mine, labs)]
+        if CHAIN_BUDGET:
+            mine = [c for c in GEO.index if prot.get(c) == e]
+            labs = [f'chain {c}' for c in mine]
+            hh = [mpl.patches.Patch(fc=CHAINCOL[c], ec='white', lw=0.5, label=t)
+                  for c, t in zip(mine, labs)]
+        else:
+            mine = [x for x in envs_all if prot[x[0]] == e]
+            labs = [env_str(x, 9) for x in mine]
+            hh = [mpl.patches.Patch(fc=ENVCOL[x], ec='white', lw=0.5, label=t)
+                  for x, t in zip(mine, labs)]
         lg = fig.legend(handles=hh, frameon=False, fontsize=6.0, loc='upper left',
                         bbox_to_anchor=(0.775, yy), handlelength=1.1, labelspacing=0.4,
                         title=e, title_fontsize=6.6)
@@ -2643,6 +2662,15 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
 
     def model_points(ax_, ms=5.5):
         hm_ = []
+        if CHAIN_BUDGET:                 # one point per chain, in the chain colours
+            for r_ in CF.itertuples():
+                c_ = str(r_.chain)
+                col = CHAINCOL.get(c_, DARK.get(r_.entity_name, '#444444'))
+                ax_.plot(r_.a_rel, r_.arm_index, 's', color=col, ms=ms, zorder=5,
+                         mec='white', mew=0.5)
+                hm_.append(mpl.lines.Line2D([], [], marker='s', color=col, ms=5, lw=0,
+                                            label=CHAINLAB.get(c_, c_)))
+            return hm_
         for e, g in CF.groupby('environment', sort=False):
             ent_ = g.entity_name.iloc[0]
             col = ENVCOL.get(e, DARK.get(ent_, '#444444')) \
@@ -2800,8 +2828,9 @@ with RPT.guard('fig_assembly_context', ok_detail='written'):
         panel(ax4, 'd', 'Reference: crystal contacts of known biology')
         tidy(ax4)
 
-    fig.text(0.095, 0.012, 'a, c: squares = mean of the copies of each environment, line = their '
-             'range. A$_{rel}$ (Marsh & Teichmann 2011) is computed on the whole chain and\ncatches '
+    fig.text(0.095, 0.012, ('a, c: one square per chain. ' if CHAIN_BUDGET else
+                            'a, c: squares = mean of the copies of each environment, line = their '
+                            'range. ') + 'A$_{rel}$ (Marsh & Teichmann 2011) is computed on the whole chain and\ncatches '
              'helical folding on assembly; the arm index counts only interface contacts and catches '
              'extended arms and strands. A$_{rel}$ zones from\n97 reference chains: < 1.20 folds alone, '
              '≥ 1.30 needs partners. b, d: every contacting chain pair; filled = main contact (at least '
@@ -2935,7 +2964,7 @@ with RPT.guard('fig_interaction_networks', ok_detail='written'):
             ax.plot([xl, xr], [yl[(a_i, a_n)], yr[(b_i, b_n)]], lw=2.6, color=COVAL,
                     zorder=2, solid_capstyle='round')
         for lst, x, yy, ch, ha in [(left, xl, yl, c1, 'right'), (right, xr, yr, c2, 'left')]:
-            col = ENVCOL.get(env_of.get(ch), '#999999')
+            col = CHAINCOL.get(ch, ENVCOL.get(env_of.get(ch), '#999999'))
             for k in lst:
                 ax.scatter([x], [yy[k]], s=64, color=col, edgecolor='white', linewidth=0.7,
                            zorder=3)
@@ -3024,7 +3053,7 @@ with RPT.guard('fig_interaction_networks', ok_detail='written'):
                     zorder=1, solid_capstyle='round', alpha=0.92)
         for k in left:
             ch, ri = k[0]
-            ax.scatter([xl], [yl[k]], s=64, color=ENVCOL.get(env_of.get(ch), '#999999'),
+            ax.scatter([xl], [yl[k]], s=64, color=CHAINCOL.get(ch, ENVCOL.get(env_of.get(ch), '#999999')),
                        edgecolor='white', linewidth=0.7, zorder=3)
             lab = f'{ONE.get(k[1], k[1])}{ri}' + ('' if ch == lch else f' ({ch})')
             ax.text(xl - 0.045, yl[k], lab, fontsize=fsz, ha='right', va='center', color=fs.INK,
@@ -3149,6 +3178,10 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
         bur_of = {(r.chain, int(r.resi)): float(r.buried) for _, r in BUR.iterrows()}
         envs_order = sorted(set(env_of.values()))
         env_idx = {e: i + 1 for i, e in enumerate(envs_order)}
+        # occupancy code: chain index with <= 8 chains (chain colours), else environment index
+        _chord = [c for e_ in ENTS for c in GEO.index if prot.get(c) == e_]
+        occ_idx = ({c: i + 1 for i, c in enumerate(_chord)} if CHAIN_BUDGET
+                   else {c: env_idx.get(env_of.get(c), 0) for c in env_of})
         have_cons = bool(CONS)
 
         def ranges(nums):
@@ -3165,7 +3198,7 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
             for r in c:
                 buried = bur_of.get((c.id, r.id[1]), 0.0)
                 bval = float(gr.get(r.id[1], 0)) if gr else buried
-                occ = float(env_idx.get(env_of.get(c.id), 0)) if buried >= bsa_min else 0.0
+                occ = float(occ_idx.get(c.id, 0)) if buried >= bsa_min else 0.0
                 for a in r:
                     a.set_bfactor(round(bval, 2))
                     a.set_occupancy(occ)
@@ -3175,19 +3208,26 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
         remarks = [
             'REMARK   1 Written by 03_make_figures.py (interface analysis pipeline).',
             f'REMARK   1 B-FACTOR  = {bcol}',
-            'REMARK   1 OCCUPANCY = index of the symmetry environment, 0 if the residue',
+            ('REMARK   1 OCCUPANCY = index of the chain, 0 if the residue' if CHAIN_BUDGET else
+             'REMARK   1 OCCUPANCY = index of the symmetry environment, 0 if the residue'),
             f'REMARK   1             buries less than {bsa_min:g} A^2 against another chain.',
             'REMARK   1 This file is self-contained: open it in ChimeraX and paste',
             'REMARK   1 either command below. No other file is needed.',
             'REMARK   1',
             'REMARK   1   continuous:  color bfactor palette "#D9D9D9:#F5C26B:#B33A3A"',
-            'REMARK   1   by environment:',
+            'REMARK   1   by chain:' if CHAIN_BUDGET else 'REMARK   1   by environment:',
             'REMARK   1   ' + 'color byattribute occupancy palette ' +
-            '/'.join(['0,#D9D9D9'] + [f'{env_idx[e]},{mpl.colors.to_hex(ENVCOL.get(e, "#999999"))}'
-                                      for e in envs_order]),
+            '/'.join(['0,#D9D9D9'] + ([f'{occ_idx[c]},{mpl.colors.to_hex(CHAINCOL[c])}' for c in _chord]
+                                      if CHAIN_BUDGET else
+                                      [f'{env_idx[e]},{mpl.colors.to_hex(ENVCOL.get(e, "#999999"))}'
+                                       for e in envs_order])),
             'REMARK   1',
-            'REMARK   1 environment key:']
-        for ent in ENTS:
+            'REMARK   1 chain key:' if CHAIN_BUDGET else 'REMARK   1 environment key:']
+        if CHAIN_BUDGET:
+            for c in _chord:
+                remarks.append(f'REMARK   1   {occ_idx[c]:>2}  {CHAINLAB[c]:<22} '
+                               f'{mpl.colors.to_hex(CHAINCOL[c])}')
+        for ent in ([] if CHAIN_BUDGET else ENTS):
             for e in sorted({x for ch, x in env_of.items() if prot[ch] == ent}):
                 chs = ','.join(sorted(ch for ch in env_of if env_of[ch] == e))
                 remarks.append(f'REMARK   1   {env_idx[e]:>2}  {ent:<12} {e:<8} '
@@ -3221,7 +3261,7 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
             rs = sel[sel.chain == c].resi
             if not len(rs):
                 continue
-            col = mpl.colors.to_hex(ENVCOL.get(env_of.get(c), '#999999'))
+            col = mpl.colors.to_hex(CHAINCOL.get(c, ENVCOL.get(env_of.get(c), '#999999')))
             # no trailing comments: ChimeraX reads a '#' mid-line as a model specifier
             colour_cmds.append(f'color /{c}:{ranges(rs)} {col}')
         # residues buried mainly by a bound ligand (a ligand belongs to its chain, so its
@@ -3236,11 +3276,16 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
             colour_cmds.append(f'# residues buried mainly by {lig_label(code)}')
             for c, rs in sorted(byc.items()):
                 colour_cmds.append(f'color /{c}:{ranges(rs)} {lig_tint(code)}')
-        key = ['', '# environment key, matching the footprint figures:']
-        for ent in ENTS:
-            for e in sorted({x for ch, x in env_of.items() if prot[ch] == ent}):
-                key.append(f'#   {ent:<12} {e:<8} '
-                           f'{mpl.colors.to_hex(ENVCOL.get(e, "#999999"))}')
+        if CHAIN_BUDGET:
+            key = ['', '# chain key, matching the budgets, contact topology and networks:']
+            for c in [c for e_ in ENTS for c in GEO.index if prot.get(c) == e_]:
+                key.append(f'#   {CHAINLAB[c]:<22} {mpl.colors.to_hex(CHAINCOL[c])}')
+        else:
+            key = ['', '# environment key, matching the footprint figures:']
+            for ent in ENTS:
+                for e in sorted({x for ch, x in env_of.items() if prot[ch] == ent}):
+                    key.append(f'#   {ent:<12} {e:<8} '
+                               f'{mpl.colors.to_hex(ENVCOL.get(e, "#999999"))}')
 
         head2 = [f'# Interface colouring for {os.path.basename(MODEL)}',
                  '#',
@@ -3363,13 +3408,20 @@ with RPT.guard('ChimeraX files', ok_detail='model_interfaces.pdb + 4 .cxc script
         chains_all = [c.id for c in model]
         sub_cmds = list(PRESET)
         sub_key = ['', '# subunit key (chain -> environment -> colour), as in the figures:']
-        for e in ENVORD:
-            chs = [c for c in chains_all if env_of.get(c) == e]
-            if not chs:
-                continue
-            col = mpl.colors.to_hex(ENVCOL.get(e, '#999999'))
-            sub_cmds.append(f'color /{",".join(chs)} {col}')
-            sub_key.append(f'#   {ENVLAB.get(e, e):<22} chains {",".join(chs):<14} {col}')
+        if CHAIN_BUDGET:
+            sub_key[1] = '# chain key (one shade per chain), as in the figures:'
+            for c in [c for e_ in ENTS for c in chains_all if prot.get(c) == e_]:
+                col = mpl.colors.to_hex(CHAINCOL[c])
+                sub_cmds.append(f'color /{c} {col}')
+                sub_key.append(f'#   {CHAINLAB[c]:<22} chain {c:<14} {col}')
+        else:
+            for e in ENVORD:
+                chs = [c for c in chains_all if env_of.get(c) == e]
+                if not chs:
+                    continue
+                col = mpl.colors.to_hex(ENVCOL.get(e, '#999999'))
+                sub_cmds.append(f'color /{",".join(chs)} {col}')
+                sub_key.append(f'#   {ENVLAB.get(e, e):<22} chains {",".join(chs):<14} {col}')
         shead = [f'# Every chain coloured by SUBUNIT (symmetry environment) for '
                  f'{os.path.basename(MODEL)}',
                  '#',
@@ -3439,14 +3491,10 @@ else:
     # render says which subunit buries a surface (alpha1 vs alpha2, protease A vs B); more
     # chains: by symmetry environment (or by molecule with --partner-colours molecule)
     _chs = [c for c in GEO.index if c in prot]
-    if args.partner_colours != 'molecule' and len(_chs) <= 8:
-        RKEYS, RCOL, RLAB = [], {}, {}
-        for _e in ENTS:
-            _mine = [c for c in _chs if prot[c] == _e]
-            for _i, _c in enumerate(_mine):
-                RKEYS.append(_c)
-                RCOL[_c] = fs.shade_of(PALS[_e], _i, len(_mine))
-                RLAB[_c] = f'{_e} {_c}' if len(_mine) > 1 else _e
+    if CHAIN_BUDGET:
+        RKEYS = [c for e_ in ENTS for c in _chs if prot[c] == e_]
+        RCOL = {c: CHAINCOL[c] for c in RKEYS}
+        RLAB = {c: CHAINLAB[c] for c in RKEYS}
         _pk = lambda c: c
     else:
         _pk = (lambda c: env_of[c]) if SUB_BUDGET else (lambda c: prot[c])

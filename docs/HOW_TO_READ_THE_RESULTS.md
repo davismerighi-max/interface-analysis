@@ -160,7 +160,7 @@ a contact of a few charged residues, not a packed surface.
 
 **What it shows.** The assembly unrolled onto a cylinder around its symmetry axis: angle
 around the axis (x) against height along it (y). Each subunit is a circle labelled with its
-chain ID and coloured by environment, with contacts indicated by each line. Line width ∝ buried area (key
+chain ID and coloured by chain (up to 8 chains) or by environment (larger models), with contacts indicated by each line. Line width ∝ buried area (key
 at the right: 0, midpoint, maximum). Bound ligands are diamonds in their colour at their own
 position, with a dashed line to every chain that has an atom within 4 Å of them (a ligand
 linked to two chains sits in a shared site). Second-shell burial of a few Å² with no atom
@@ -366,16 +366,16 @@ Bound ligands are drawn as spheres in their colour. Residues burying ≥ 10 Å²
 residue-level statement use the footprints, networks or *ChimeraX scripts*.
 
 **ChimeraX files.** `model_interfaces.pdb` is your model with buried area per residue (Å²) in the B-factor
-column and the environment index in the occupancy column. Open it (or your own model) in ChimeraX, then open one of the scripts (each only colours, so it works from any folder):
+column and the chain index (up to 8 chains) or environment index (larger models) in the occupancy column. Open it (or your own model) in ChimeraX, then open one of the scripts (each only colours, so it works from any folder):
 
 | script | colours |
 |---|---|
 | `chimerax_colour_only.cxc` | interface residues by burying partner; ligand-pocket residues in a light tint of the ligand colour |
 | `chimerax_colour_by_interaction.cxc` | interface and ligand-pocket residues by contact type |
-| `chimerax_colour_by_subunit.cxc` | every whole chain in the hex colour of its symmetry environment: the colours of the contact-topology plot, the interface budgets, the footprint partner segments and the network nodes (e.g. the four belt environments of a C3 phage tail each in their own shade) |
+| `chimerax_colour_by_subunit.cxc` | every whole chain in its own colour: one shade per chain when the model has up to 8 chains (HIV protease A and B, the four haemoglobin chains), otherwise one shade per symmetry environment (e.g. the four belt environments of a C3 phage tail). These are the colours of the contact-topology plot, the interface budgets, the network nodes, the assembly-context squares and the renders |
 | `chimerax_colour_by_protein.cxc` | every whole chain in its protein colour, as in `fig_render_proteins` |
 
-All set flat lighting, silhouettes and licorice, show ligands as sticks with their names, and end with a key (chain → environment → hex colour). `color bfactor` on `model_interfaces.pdb` gives a burial heat map.
+All set flat lighting, silhouettes and licorice, show ligands as sticks with their names, and end with a key (chain → hex colour, or chain → environment → hex colour in larger models). `color bfactor` on `model_interfaces.pdb` gives a burial heat map.
 
 ---
 
